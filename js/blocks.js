@@ -92,9 +92,9 @@
   if (shelf) {
     const tiles = [...shelf.querySelectorAll('.tile:not(.tile-empty)')];
     const empty = shelf.querySelector('.tile-empty');
-    // telefonda/dar ekranda masa kartları blok efektine girmez: görseller her zaman açıkta, slayt engellenmez
+    // masa kartları blok efektine girmez: görseller her zaman açıkta, slayt engellenmez
     const auto = matchMedia('(hover: none), (pointer: coarse), (max-width: 900px)').matches || navigator.maxTouchPoints > 0;
-    const boxes = tiles.flatMap((t) => (auto && t.classList.contains('tile-desk') ? [] : [...t.querySelectorAll('.tile-img')]));
+    const boxes = tiles.flatMap((t) => (t.classList.contains('tile-desk') ? [] : [...t.querySelectorAll('.tile-img')]));
     if (!reduce) boxes.forEach((b) => b.classList.add('px-wait'));
 
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
@@ -114,7 +114,7 @@
       tiles.forEach((t) => {
         const on = f === 'all' || t.dataset.cat === f;
         t.hidden = !on;
-        if (on) { n++; if (!reduce && !(auto && t.classList.contains('tile-desk'))) t.querySelectorAll('.tile-img').forEach((b, k) => { b.classList.add('px-wait'); setTimeout(() => assemble(b), k * 140); }); }
+        if (on) { n++; if (!reduce && !t.classList.contains('tile-desk')) t.querySelectorAll('.tile-img').forEach((b, k) => { b.classList.add('px-wait'); setTimeout(() => assemble(b), k * 140); }); }
       });
       empty.classList.toggle('only', n === 0); // boş klasörde boş alan geniş durur
       empty.classList.toggle('solo', n === 1); // tek proje: yeni iş alanı yanında durur
@@ -168,6 +168,7 @@
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
       if (t.dataset.swiped) { delete t.dataset.swiped; return; }
+      if (t.classList.contains('tile-desk')) { window.goTo ? window.goTo(t.href) : (window.location.href = t.href); return; }
       // kartın tüm görselleri ortadan dışa dağılır, sonra sayfa açılır
       const all = [...t.querySelectorAll('.tile-img')];
       let left = all.length;
