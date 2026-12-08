@@ -127,26 +127,46 @@
       folders[j].focus(); show(folders[j].dataset.f);
     });
 
-    // masa kartları: üstüne gelince projenin görselleri sırayla açılır
+    // masa kartları: masaüstünde fare üstüne gelince, telefonda/dar ekranda kart göründükçe
+    // projenin görselleri sırayla açılır; telefonda kaydırarak da değiştirilebilir
+    const auto = matchMedia('(hover: none), (pointer: coarse), (max-width: 900px)').matches || navigator.maxTouchPoints > 0;
     tiles.forEach((t) => {
-      const ims = [...t.querySelectorAll('.tile-img img')], num = t.querySelector('.desk-n b');
-      if (ims.length < 2) return;
+      const ims = [...t.querySelectorAll('.tile-img img')], num = t.querySelector('.desk-n b'), desk = t.querySelector('.desk');
+      if (ims.length < 2 || !desk) return;
+      const dots = document.createElement('span'); dots.className = 'desk-dots'; dots.setAttribute('aria-hidden', 'true');
+      dots.innerHTML = ims.map(() => '<i></i>').join(''); desk.appendChild(dots);
+      const ds = [...dots.children];
       let i = 0, timer = 0;
-      const set = (k) => { ims[i].classList.remove('on'); i = k; ims[i].classList.add('on'); if (num) num.textContent = String(i + 1).padStart(2, '0'); };
-      const start = () => { if (reduce || timer) return; ims.forEach((m) => { if (m.loading === 'lazy') m.loading = 'eager'; }); timer = setInterval(() => set((i + 1) % ims.length), 1300); };
-      const stop = () => { clearInterval(timer); timer = 0; set(0); };
-      t.addEventListener('mouseenter', start); t.addEventListener('mouseleave', stop);
-      t.addEventListener('focus', start); t.addEventListener('blur', stop);
-      // dokunmatik ekranda fare yok: kart ekranda göründüğü sürece görseller kendiliğinden döner
-      if ((matchMedia('(hover: none), (pointer: coarse)').matches || navigator.maxTouchPoints > 0) && 'IntersectionObserver' in window) {
-        new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())), { threshold: 0.6 }).observe(t);
+      const set = (k) => { ims[i].classList.remove('on'); ds[i].classList.remove('on'); i = (k + ims.length) % ims.length; ims[i].classList.add('on'); ds[i].classList.add('on'); if (num) num.textContent = String(i + 1).padStart(2, '0'); };
+      set(0);
+      const eager = () => ims.forEach((m) => { if (m.loading === 'lazy') m.loading = 'eager'; });
+      const start = () => { if (timer) return; eager(); timer = setInterval(() => set(i + 1), auto ? 2200 : 1300); };
+      const stop = (reset) => { clearInterval(timer); timer = 0; if (reset) set(0); };
+      if (!auto) {
+        if (reduce) return;
+        t.addEventListener('mouseenter', start); t.addEventListener('mouseleave', () => stop(true));
+        t.addEventListener('focus', start); t.addEventListener('blur', () => stop(true));
+        return;
       }
+      t.classList.add('auto');
+      // kart ekranda göründükçe döner
+      if ('IntersectionObserver' in window) new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop(false))), { threshold: 0.35 }).observe(t);
+      else start();
+      // parmakla sağa/sola kaydırınca görsel değişir; kaydırma sayfayı açmaz
+      let x0 = null, y0 = 0;
+      desk.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      desk.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { t.dataset.swiped = '1'; stop(false); set(i + (dx < 0 ? 1 : -1)); start(); }
+      });
     });
 
     // tıklayınca dağıl, sonra aç
     tiles.forEach((t) => t.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
+      if (t.dataset.swiped) { delete t.dataset.swiped; return; }
       // kartın tüm görselleri ortadan dışa dağılır, sonra sayfa açılır
       const all = [...t.querySelectorAll('.tile-img')];
       let left = all.length;

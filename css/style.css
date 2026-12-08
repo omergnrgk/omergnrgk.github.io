@@ -440,6 +440,12 @@ html.inspecting .snake-canvas{display:none}
 .desk-co,.desk-n{position:absolute;font-size:11px;letter-spacing:.06em;color:var(--muted);transition:opacity .3s}
 .desk-co{right:14px;top:10px}.desk-n{left:14px;bottom:10px}.desk-n b{font-weight:500;color:var(--clay-text)}
 .tile-desk:hover .desk-co,.tile-desk:hover .desk-n{opacity:0}
+.desk-dots{position:absolute;right:14px;bottom:12px;display:none;gap:6px}
+.desk-dots i{width:6px;height:6px;border-radius:50%;background:rgba(var(--ink-rgb),.25);transition:background .3s,width .3s}
+.desk-dots i.on{width:18px;border-radius:3px;background:var(--clay)}
+.tile-desk.auto .desk-dots{display:flex}
+.tile-desk.auto .desk{touch-action:pan-y}
+.tile-desk.auto:hover .frame{inset:13% 11%}.tile-desk.auto:hover .desk-co,.tile-desk.auto:hover .desk-n{opacity:1}
 /* masa kartlarıyla birlikte "yeni iş" alanı tam genişlikte, ince bir şerit */
 .shelf:has(.tile-desk) .tile-empty{grid-column:1/-1}
 .shelf:has(.tile-desk) .tile-empty .tile-img{aspect-ratio:auto;min-height:96px;flex-direction:row;gap:14px;padding:18px 22px}
@@ -449,7 +455,7 @@ html.inspecting .snake-canvas{display:none}
 .shelf:has(.tile-desk) .tile-empty.solo .tile-img{aspect-ratio:3/2;flex-direction:column}
 .shelf:has(.tile-desk) .tile-empty.only .tile-img{min-height:260px;flex-direction:column}
 .desk .tile-img.px-wait,.desk .tile-img.px-run{background:transparent}
-@media(max-width:720px){.tile-desk{grid-column:1/-1}.desk .frame{inset:16% 8%}.tile-desk:hover .frame{inset:16% 8%}.desk-co{display:none}.desk-n{bottom:6px}.shelf:has(.tile-desk) .tile-empty .tile-img{flex-direction:column;gap:6px}.shelf:has(.tile-desk) .tile-empty.solo{grid-column:1/-1}.shelf:has(.tile-desk) .tile-empty.solo .tile-img{aspect-ratio:auto}}
+@media(max-width:720px){.tile-desk{grid-column:1/-1}.desk .frame,.tile-desk:hover .frame,.tile-desk.auto:hover .frame{inset:16% 8%}.desk-dots{bottom:9px}.desk-co{display:none}.desk-n{bottom:6px}.shelf:has(.tile-desk) .tile-empty .tile-img{flex-direction:column;gap:6px}.shelf:has(.tile-desk) .tile-empty.solo{grid-column:1/-1}.shelf:has(.tile-desk) .tile-empty.solo .tile-img{aspect-ratio:auto}}
 @media (prefers-reduced-motion:reduce){.desk .frame,.desk .tile-img img{transition:none}}
 
 /* ===== SAYFALAR ARASI GEÇİŞ ===== */
