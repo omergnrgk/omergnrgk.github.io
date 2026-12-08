@@ -92,7 +92,9 @@
   if (shelf) {
     const tiles = [...shelf.querySelectorAll('.tile:not(.tile-empty)')];
     const empty = shelf.querySelector('.tile-empty');
-    const boxes = tiles.flatMap((t) => [...t.querySelectorAll('.tile-img')]);
+    // telefonda/dar ekranda masa kartları blok efektine girmez: görseller her zaman açıkta, slayt engellenmez
+    const auto = matchMedia('(hover: none), (pointer: coarse), (max-width: 900px)').matches || navigator.maxTouchPoints > 0;
+    const boxes = tiles.flatMap((t) => (auto && t.classList.contains('tile-desk') ? [] : [...t.querySelectorAll('.tile-img')]));
     if (!reduce) boxes.forEach((b) => b.classList.add('px-wait'));
 
     const io = new IntersectionObserver((ents) => ents.forEach((en) => {
@@ -112,7 +114,7 @@
       tiles.forEach((t) => {
         const on = f === 'all' || t.dataset.cat === f;
         t.hidden = !on;
-        if (on) { n++; if (!reduce) t.querySelectorAll('.tile-img').forEach((b, k) => { b.classList.add('px-wait'); setTimeout(() => assemble(b), k * 140); }); }
+        if (on) { n++; if (!reduce && !(auto && t.classList.contains('tile-desk'))) t.querySelectorAll('.tile-img').forEach((b, k) => { b.classList.add('px-wait'); setTimeout(() => assemble(b), k * 140); }); }
       });
       empty.classList.toggle('only', n === 0); // boş klasörde boş alan geniş durur
       empty.classList.toggle('solo', n === 1); // tek proje: yeni iş alanı yanında durur
@@ -129,7 +131,6 @@
 
     // masa kartları: masaüstünde fare üstüne gelince, telefonda/dar ekranda kart göründükçe
     // projenin görselleri sırayla açılır; telefonda kaydırarak da değiştirilebilir
-    const auto = matchMedia('(hover: none), (pointer: coarse), (max-width: 900px)').matches || navigator.maxTouchPoints > 0;
     tiles.forEach((t) => {
       const ims = [...t.querySelectorAll('.tile-img img')], num = t.querySelector('.desk-n b'), desk = t.querySelector('.desk');
       if (ims.length < 2 || !desk) return;
