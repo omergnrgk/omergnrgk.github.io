@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Günergök Studio — Grafik tasarım stüdyosu</title>
+<meta name="description" content="Marka kimliği, ambalaj, web tasarım ve sosyal medya tasarımı. KOBİ’ler, yeni markalar ve bağımsız işletmeler için.">
+<meta name="theme-color" content="#ECE7E1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Günergök Studio">
+<meta property="og:title" content="Günergök Studio — Grafik tasarım stüdyosu">
+<meta property="og:description" content="Marka kimliği, ambalaj, web tasarım ve sosyal medya tasarımı. KOBİ’ler, yeni markalar ve bağımsız işletmeler için.">
+<meta property="og:image" content="https://omergnrgk.github.io/img/og.png">
+<meta property="og:url" content="https://omergnrgk.github.io/">
+<link rel="canonical" href="https://omergnrgk.github.io/">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<!-- yazı tipleri sitenin içinde (fonts/) -->
+<link rel="preload" href="fonts/archivo-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/plex-sans-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // açılış ekranı: yalnızca siteye ilk girişte ve sayfa yenilenince.
+  // Site içinden (ör. 3D sayfasından) dönerken ya da geri tuşuyla gelince gösterilmez; sayfa yumuşakça belirir.
+  (function () {
+    var r = document.documentElement, skip = false;
+    try { if (sessionStorage.getItem('gs-nav')) { skip = true; sessionStorage.removeItem('gs-nav'); } } catch (e) {}
+    try { var n = performance.getEntriesByType('navigation')[0]; if (n && n.type === 'back_forward') skip = true; } catch (e) {}
+    if (skip) r.classList.add('page-in');
+    else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('intro-on');
+  })();
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<!-- AÇILIŞ: ince çizgiyle çizilen logo, içi kuyruktan başa dolar; perde kalkar, logo menüye süzülür -->
+<div class="intro" role="presentation">
+  <div class="intro-center">
+    <svg class="intro-logo" viewBox="180 150 664 724" aria-hidden="true">
+      <defs>
+        <mask id="intro-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+          <path class="intro-path" d="M511 600V484H756V785H268V239H830" pathLength="1" fill="none" stroke="#fff" stroke-width="162" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="0 2"/>
+        </mask>
+      </defs>
+      <path class="intro-line" d="M829.91,313.24v-147.9H194.09v693.32h635.82v-447.98h-390.49v202.62h145.14v-54.71s97.46,0,97.46,0v152.17h-340.07v-397.52H829.91ZM547.69,202.43h73.73v73.72h-73.73V202.43ZM402.55,202.43h73.73v73.72h-73.73V202.43Z" pathLength="1" fill="none" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+      <path class="intro-fill" d="M829.91,313.24v-147.9H194.09v693.32h635.82v-447.98h-390.49v202.62h145.14v-54.71s97.46,0,97.46,0v152.17h-340.07v-397.52H829.91ZM547.69,202.43h73.73v73.72h-73.73V202.43ZM402.55,202.43h73.73v73.72h-73.73V202.43Z" fill="currentColor" mask="url(#intro-reveal)"/>
+      <g class="intro-lids" fill="currentColor"><rect x="547.69" y="202.43" width="73.73" height="73.72"/><rect x="402.55" y="202.43" width="73.73" height="73.72"/></g>
+    </svg>
+    <p class="intro-word" aria-hidden="true"><span class="iw">günergök</span><i class="rule"></i><span class="is">studio</span></p>
+  </div>
+  <i class="intro-bar" aria-hidden="true"></i>
+  <button class="intro-skip" type="button"><span data-i18n="skip">Geç</span> →</button>
+</div>
+
+<header class="nav">
+  <a class="logo" href="#top" aria-label="Günergök Studio">
+    <svg class="logo-mark" viewBox="0 0 1024 1024" aria-hidden="true"><path fill="currentColor" d="M829.91,313.24v-147.9H194.09v693.32h635.82v-447.98h-390.49v202.62h145.14v-54.71s97.46,0,97.46,0v152.17h-340.07v-397.52H829.91ZM547.69,202.43h73.73v73.72h-73.73V202.43ZM402.55,202.43h73.73v73.72h-73.73V202.43Z"/><g class="lids" fill="currentColor"><rect x="547.69" y="202.43" width="73.73" height="73.72"/><rect x="402.55" y="202.43" width="73.73" height="73.72"/></g></svg>
+    <span class="logo-word">günergök<small>studio</small></span>
+  </a>
+  <nav class="nav-links" aria-label="Menü">
+    <a href="#isler" data-i18n="nav1">İşler</a>
+    <a href="#hizmetler" data-i18n="nav3">Hizmetler</a>
+    <a href="#hakkimda" data-i18n="nav2">Hakkımda</a>
+  </nav>
+  <a class="nav-cta" href="#iletisim" data-i18n="nav4">Proje başlat</a>
+  <button class="lang" type="button" aria-label="Switch to English">EN</button>
+</header>
+
+<main>
+<!-- 1. GİRİŞ: sayfanın ızgarasında dolaşan yılan; yemler hizmetleri gösterir -->
+<section class="hero grid-hero" id="top">
+  <canvas class="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-text">
+    <p class="mono kicker q-kicker" data-solid><span class="q" aria-hidden="true"></span><i class="caret" aria-hidden="true"></i><span class="sr-only" data-i18n="kicker2">Günergök Studio</span></p>
+    <h1 class="hero-title">
+      <span class="line"><span data-solid data-i18n="h1b">Grafik tasarım</span></span>
+      <span class="line"><span data-solid data-i18n="h2b">stüdyosu.</span></span>
+    </h1>
+    <p class="lead" data-solid data-i18n="lead2">Marka kimliği, ambalaj, web ve sosyal medya tasarımı. KOBİ'ler, yeni markalar ve bağımsız işletmeler için.</p>
+    <div class="actions" data-solid>
+      <a class="btn btn-fill" href="#isler" data-i18n="cta1">İşleri keşfet</a>
+      <a class="btn btn-line" href="#iletisim" data-i18n="nav4">Proje başlat</a>
+    </div>
+  </div>
+  <div class="play-bar" data-solid>
+    <span class="keys" aria-hidden="true"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+    <p class="mono play-hint"><span data-i18n="ph1">Logodaki yılan dolaşıyor.</span> <span class="ph-desk" data-i18n="ph2">Ok tuşlarıyla yönet, hizmetleri topla.</span></p>
+    <button class="btn btn-line play-btn" type="button" data-i18n="sn-play">Oyna</button>
+    <button class="sound-btn mono" type="button" aria-pressed="false"><svg viewBox="0 0 9 8" aria-hidden="true"><rect x="0" y="3" width="2" height="2"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="1" width="1" height="6"/><rect x="4" y="0" width="1" height="8"/><g class="wave"><rect x="6" y="2" width="1" height="4"/><rect x="8" y="1" width="1" height="6"/></g><g class="mute"><rect x="6" y="2" width="1" height="1"/><rect x="7" y="3" width="1" height="2"/><rect x="8" y="5" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/></g></svg><span class="sound-lbl">Ses kapalı</span></button>
+    <p class="mono play-score" hidden><span data-i18n="sn-score">Skor</span> <b class="sc">0</b> · <span data-i18n="sn-best">En iyi</span> <b class="hi">0</b> · <span data-i18n="ph3">Esc: bırak</span></p>
+  </div>
+  <div class="snake-pad" aria-label="Yön düğmeleri" hidden>
+    <button type="button" data-dir="up" aria-label="Yukarı">↑</button>
+    <button type="button" data-dir="left" aria-label="Sola">←</button>
+    <button type="button" data-dir="down" aria-label="Aşağı">↓</button>
+    <button type="button" data-dir="right" aria-label="Sağa">→</button>
+  </div>
+  <div class="bites" aria-live="polite"></div>
+</section>
+
+<!-- 3. ÇALIŞMALAR: alan klasörleri; görseller bloklardan birleşir, tıklayınca dağılır -->
+<section class="works" id="isler">
+  <header class="works-head">
+    <p class="mono kicker" data-i18n="w-title">Seçili işler</p>
+    <p class="works-intro" data-i18n="w-desc2">Marka kimliği, ambalaj, web ve sosyal medya için seçili işler.</p>
+  </header>
+
+  <div class="folders" role="tablist" aria-label="Klasörler">
+    <button class="folder" role="tab" type="button" data-f="all" aria-selected="true"><span data-i18n="f-all">Tümü</span><span class="f-n mono">01</span></button>
+    <button class="folder" role="tab" type="button" data-f="marka" aria-selected="false"><span data-i18n="d1">Marka kimliği</span><span class="f-n mono">00</span></button>
+    <button class="folder" role="tab" type="button" data-f="ambalaj" aria-selected="false"><span data-i18n="d2">Ambalaj</span><span class="f-n mono">01</span></button>
+    <button class="folder" role="tab" type="button" data-f="web" aria-selected="false"><span data-i18n="d3">Web tasarım</span><span class="f-n mono">00</span></button>
+    <button class="folder" role="tab" type="button" data-f="sosyal" aria-selected="false"><span data-i18n="d4">Sosyal medya</span><span class="f-n mono">00</span></button>
+  </div>
+
+  <div class="shelf" role="tabpanel">
+    <a class="tile tile-fan" data-cat="ambalaj" href="ambalaj.html">
+      <span class="fan">
+        <span class="tile-img card c-l"><img src="img/nomad-hoparlor.webp" alt="tiny Nomad hoparlör kutusu" data-i18n-alt="w2-alt" width="1600" height="2133"></span>
+        <span class="tile-img card c-r"><img src="img/nomad-termos.webp" alt="tiny Nomad termos bardak kutusu" data-i18n-alt="w3-alt" width="1600" height="2133"></span>
+        <span class="tile-img card c-m"><img src="img/nomad-cikolata.webp" alt="tiny Nomad çikolata ambalajı" data-i18n-alt="w1-alt" width="1600" height="2133"></span>
+      </span>
+      <span class="tile-meta"><span class="mono tile-cat"><span data-i18n="c1-cat">Ambalaj tasarımı</span> · <span data-i18n="c1-type">Konsept</span> · <span data-i18n="c1-n">3 ürün</span></span><span class="tile-t" data-i18n="c1-t">tiny — Nomad ürün serisi</span></span>
+    </a>
+    <div class="tile tile-empty" data-cat="*">
+      <span class="tile-img"><span class="plus" aria-hidden="true">+</span><span class="mono" data-i18n="e-k">Yeni iş</span><span class="e-t" data-i18n="e-t">Bu alan yeni çalışmalar için ayrıldı.</span></span>
+      <span class="tile-meta"><span class="mono tile-cat" data-i18n="e-soon">Yakında</span><span class="tile-t">&nbsp;</span></span>
+    </div>
+  </div>
+
+  <a class="more mono" href="https://www.behance.net/merfarukgnergk" target="_blank" rel="noopener"><span data-i18n="w-more">Tüm işler Behance'te</span> ↗</a>
+</section>
+
+<!-- 4. HİZMETLER: ızgara kâğıdı üstünde, kareli ikonlar bloklardan birleşir -->
+<section class="services band" id="hizmetler">
+  <p class="mono kicker" data-i18n="s-title">Hizmetler</p>
+  <div class="svc-grid">
+    <article class="svc"><span class="mono svc-n">01</span><svg class="pix" data-ico="marka" aria-hidden="true"></svg><h3 data-i18n="s1">Marka kimliği</h3><p data-i18n="s1p">Logo, logotip, renk ve yazı sistemi, kullanım kılavuzu.</p></article>
+    <article class="svc"><span class="mono svc-n">02</span><svg class="pix" data-ico="ambalaj" aria-hidden="true"></svg><h3 data-i18n="s2">Ambalaj tasarımı</h3><p data-i18n="s2p">Kutu, etiket ve kargo ambalajı; baskıya hazır dosya.</p></article>
+    <article class="svc"><span class="mono svc-n">03</span><svg class="pix" data-ico="web" aria-hidden="true"></svg><h3 data-i18n="s3">Web tasarım ve kodlama</h3><p data-i18n="s3p">Figma'da tasarım, HTML/CSS/JS veya WordPress ile hızlı ve yönetilebilir site.</p></article>
+    <article class="svc"><span class="mono svc-n">04</span><svg class="pix" data-ico="sosyal" aria-hidden="true"></svg><h3 data-i18n="s4">Sosyal medya ve pazarlama</h3><p data-i18n="s4p">Gönderi şablonları, kampanya görselleri, broşür ve katalog.</p></article>
+  </div>
+</section>
+
+<!-- 5. HAKKIMDA + SÜREÇ -->
+<section class="about band" id="hakkimda">
+  <div class="about-grid">
+    <div>
+      <p class="mono kicker" data-i18n="a-title">Hakkımda</p>
+      <blockquote class="quote reveal"><p data-i18n="a-quote">“Tasarlamak, düz yazıyı şiire dönüştürmektir.”</p><cite class="mono">Paul Rand</cite></blockquote>
+    </div>
+    <div class="about-text reveal">
+      <p class="about-name">Ömer Faruk Günergök</p>
+      <p class="mono muted" data-i18n="a-role">Grafik Tasarımcı</p>
+      <p data-i18n="a-body">Benim için iyi tasarım, bir markanın söylemek istediğini en kısa ve en net yoldan söylemesidir. Fazlalığı ayıklar, öze odaklanır ve bunu insanların akılda tutacağı bir biçime dönüştürürüm.</p>
+    </div>
+  </div>
+  <div class="process" id="surec">
+    <p class="mono kicker" data-i18n="p-title">Nasıl çalışıyorum</p>
+    <ol class="steps">
+      <li class="step reveal"><span class="mono">01</span><h3 data-i18n="p1">Tanışma</h3><p data-i18n="p1p">İşini, müşterini ve hedefini dinliyorum. Kısa bir brief çıkarıyoruz.</p></li>
+      <li class="step reveal"><span class="mono">02</span><h3 data-i18n="p2">Yön</h3><p data-i18n="p2p">Araştırma ve iki üç tasarım yönü. Birini birlikte seçiyoruz.</p></li>
+      <li class="step reveal"><span class="mono">03</span><h3 data-i18n="p3">Tasarım</h3><p data-i18n="p3p">Seçilen yönü tüm parçalarıyla geliştiriyor, revizyonları işliyorum.</p></li>
+      <li class="step reveal"><span class="mono">04</span><h3 data-i18n="p4">Teslim</h3><p data-i18n="p4p">Baskıya ve web'e hazır dosyalar, kullanım notlarıyla birlikte.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6. İLETİŞİM -->
+<section class="contact band" id="iletisim">
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <h2 data-i18n="c-title">Bir projen mi var?</h2>
+      <p data-i18n="c-lead">Formu doldur ya da doğrudan e-posta gönder.</p>
+      <a class="mail" href="mailto:grafikkomer@gmail.com">grafikkomer@gmail.com</a>
+      <button class="btn btn-line copy" type="button" data-mail="grafikkomer@gmail.com" data-i18n="c-copy">Adresi kopyala</button>
+      <span class="copy-msg mono" role="status"></span>
+      <ul class="socials">
+        <li><a href="https://www.linkedin.com/in/%C3%B6mer-g%C3%BCnerg%C3%B6k-07a0672b4/" target="_blank" rel="noopener">Linkedin ↗</a></li>
+        <li><a href="https://www.behance.net/merfarukgnergk" target="_blank" rel="noopener">Behance ↗</a></li>
+        <li><a href="https://www.instagram.com/omer_gunergok/" target="_blank" rel="noopener">Instagram ↗</a></li>
+      </ul>
+    </div>
+    <form class="form reveal" action="https://formspree.io/f/xwlbkgow" method="POST">
+      <label><span class="mono" data-i18n="f-name">Adın</span><input name="name" id="f-name" autocomplete="name" required></label>
+      <label><span class="mono" data-i18n="f-mail">E-posta</span><input name="email" id="f-mail" type="email" autocomplete="email" required></label>
+      <label><span class="mono" data-i18n="f-svc">Konu</span>
+        <select name="konu" id="f-svc">
+          <option data-i18n="s1">Marka kimliği</option><option data-i18n="s2">Ambalaj tasarımı</option><option data-i18n="s3">Web tasarım ve kodlama</option><option data-i18n="s4">Sosyal medya ve pazarlama</option><option data-i18n="f-other">Diğer</option>
+        </select>
+      </label>
+      <label><span class="mono" data-i18n="f-msg">Mesajın</span><textarea name="message" id="f-msg" rows="5" required></textarea></label>
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <button class="btn btn-fill" type="submit"><span data-i18n="f-send">Gönder</span> →</button>
+      <p class="form-note" data-i18n="f-note">Adın ve e-postan yalnızca sana dönüş yapmak için kullanılır; başka biriyle paylaşılmaz. Form, Formspree aracılığıyla gönderilir.</p>
+      <p class="form-msg mono" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <span>© <span id="yil">2026</span> Günergök Studio</span>
+  <span class="foot-links">
+    <a href="https://www.linkedin.com/in/%C3%B6mer-g%C3%BCnerg%C3%B6k-07a0672b4/" target="_blank" rel="noopener">Linkedin</a>
+    <a href="https://www.behance.net/merfarukgnergk" target="_blank" rel="noopener">Behance</a>
+    <a href="https://www.instagram.com/omer_gunergok/" target="_blank" rel="noopener">Instagram</a>
+    <a href="#top" data-i18n="top">Başa dön ↑</a>
+  </span>
+</footer>
+
+<!-- Fotoğraf ışık kutusu -->
+<dialog class="lightbox" aria-label="Görsel önizleme">
+  <button class="lb-close" type="button" aria-label="Kapat">×</button>
+  <button class="lb-nav lb-prev" type="button" aria-label="Önceki">←</button>
+  <img src="" alt="">
+  <button class="lb-nav lb-next" type="button" aria-label="Sonraki">→</button>
+</dialog>
+<div class="photo-src" hidden>
+  <img src="img/nomad-cikolata.webp" alt="tiny Nomad çikolata ambalajı: kraft kâğıt üzerinde siyah dağ ve yamaç paraşütü illüstrasyonu" data-i18n-alt="w1-alt">
+  <img src="img/nomad-hoparlor.webp" alt="tiny Nomad taşınabilir hoparlör kutusu: motosiklet sürücüsü ve noktasal ses dalgası" data-i18n-alt="w2-alt">
+  <img src="img/nomad-termos.webp" alt="tiny Nomad termos bardak kutusu: kano kürek çeken figür ve su sıçramaları" data-i18n-alt="w3-alt">
+</div>
+
+<canvas class="gl" aria-hidden="true"></canvas>
+
+<script src="js/intro.js"></script>
+<script src="js/main.js"></script>
+<script src="js/snake.js"></script>
+<script src="js/cursor.js"></script>
+<script src="js/blocks.js"></script>
+</body>
+</html>

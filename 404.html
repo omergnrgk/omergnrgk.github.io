@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sayfa bulunamadı — Günergök Studio</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ECE7E1">
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/fonts.css">
+<style>
+  :root{--paper:#ECE7E1;--ink:#2A2522;--muted:#6B5F56;--clay:#8A5538;--dot:rgba(42,37,34,.13);--on:#FFF6EF}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--paper);color:var(--ink);
+    background-image:radial-gradient(circle,var(--dot) 1.1px,transparent 1.6px);background-size:26px 26px;
+    font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+  main{max-width:520px}
+  .k{font:13px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--clay)}
+  .k::before{content:"";display:inline-block;width:10px;height:10px;background:var(--clay);margin-right:10px}
+  h1{margin:12px 0 10px;font:800 clamp(40px,9vw,72px)/.95 "Archivo",system-ui,sans-serif;letter-spacing:-.02em}
+  p{color:var(--muted)}
+  .snake{display:flex;gap:0;margin:28px 0}
+  .snake i{width:26px;height:26px;background:var(--ink)}
+  .snake i:last-of-type{position:relative}
+  .snake i:last-of-type::before,.snake i:last-of-type::after{content:"";position:absolute;top:5px;width:5px;height:5px;background:var(--paper)}
+  .snake i:last-of-type::before{left:5px}.snake i:last-of-type::after{left:5px;top:16px}
+  .snake b{width:26px;height:26px;margin-left:52px;position:relative}
+  .snake b::before{content:"";position:absolute;inset:5px;background:var(--clay)}
+  a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:99px;background:var(--clay);color:var(--on);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <p class="k">404</p>
+  <h1>Bu sayfa yok.</h1>
+  <p>Yılan buraya kadar gelmiş ama aradığın sayfayı bulamamış. Bağlantı değişmiş ya da yanlış yazılmış olabilir.<br><span lang="en">This page doesn’t exist.</span></p>
+  <div class="snake" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div>
+  <a href="/">Ana sayfaya dön →</a>
+</main>
+</body>
+</html>
