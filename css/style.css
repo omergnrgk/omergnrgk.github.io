@@ -424,26 +424,33 @@ html.inspecting .snake-canvas{display:none}
 .form input:focus,.form select:focus,.form textarea:focus{border-color:var(--ink)}
 .foot{border-top:1px solid var(--ink);color:var(--muted);margin-inline:max(5vw,18px);padding-inline:0}
 
-/* ===== tiny Nomad: tek klasör, oyun kartı gibi yelpaze ===== */
-.tile-fan{grid-column:span 2}
-.fan{position:relative;display:block;aspect-ratio:3/2;border-radius:12px;background:var(--paper2);overflow:hidden}
-.fan .card{position:absolute;left:50%;top:9%;height:84%;width:auto;aspect-ratio:3/4;border-radius:10px;
-  box-shadow:0 10px 24px rgba(var(--ink-rgb),.18);transform-origin:50% 115%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.fan .c-m{transform:translateX(-50%);z-index:3}
-.fan .c-l{transform:translateX(-50%) rotate(-11deg);z-index:1}
-.fan .c-r{transform:translateX(-50%) rotate(11deg);z-index:2}
-.tile-fan:hover .c-l,.tile-fan:focus-visible .c-l{transform:translateX(-50%) rotate(-17deg)}
-.tile-fan:hover .c-r,.tile-fan:focus-visible .c-r{transform:translateX(-50%) rotate(17deg)}
-.tile-fan:hover .c-m,.tile-fan:focus-visible .c-m{transform:translateX(-50%) translateY(-3%)}
-.tile-fan:hover .tile-img img{transform:none}
-@media(max-width:720px){.tile-fan{grid-column:1/-1}}
-/* yelpaze: yan kartlar görünür olsun */
-.fan .card{transform-origin:50% 100%}
-.fan .c-l{transform:translateX(-88%) rotate(-7deg)}
-.fan .c-r{transform:translateX(-12%) rotate(7deg)}
-.tile-fan:hover .c-l,.tile-fan:focus-visible .c-l{transform:translateX(-98%) rotate(-11deg)}
-.tile-fan:hover .c-r,.tile-fan:focus-visible .c-r{transform:translateX(-2%) rotate(11deg)}
-.fan .card.px-wait,.fan .card.px-run{box-shadow:none}
+/* ===== İş kartları: tasarım masası (noktalı ızgara, kesim işaretleri, koordinat) ===== */
+.tile-desk{grid-column:span 2}
+.desk{position:relative;display:block;aspect-ratio:3/2;border-radius:12px;background-color:var(--paper2);
+  background-image:radial-gradient(rgba(var(--ink-rgb),.22) 1px,transparent 1.2px);background-size:13px 13px;background-position:6px 6px}
+.desk .frame{position:absolute;inset:13% 11%;transition:inset .55s cubic-bezier(.2,.8,.2,1)}
+.tile-desk:hover .frame,.tile-desk:focus-visible .frame{inset:7% 6%}
+.desk .tile-img{position:absolute;inset:0;aspect-ratio:auto;border-radius:3px;background:var(--paper)}
+.desk .tile-img img{opacity:0;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.desk .tile-img img.on{opacity:1}
+.tile-desk:hover .tile-img img{transform:none}
+.desk .k{position:absolute;width:14px;height:14px;border:0 solid var(--clay);pointer-events:none}
+.desk .k1{left:-9px;top:-9px;border-width:1.5px 0 0 1.5px}.desk .k2{right:-9px;top:-9px;border-width:1.5px 1.5px 0 0}
+.desk .k3{left:-9px;bottom:-9px;border-width:0 0 1.5px 1.5px}.desk .k4{right:-9px;bottom:-9px;border-width:0 1.5px 1.5px 0}
+.desk-co,.desk-n{position:absolute;font-size:11px;letter-spacing:.06em;color:var(--muted);transition:opacity .3s}
+.desk-co{right:14px;top:10px}.desk-n{left:14px;bottom:10px}.desk-n b{font-weight:500;color:var(--clay-text)}
+.tile-desk:hover .desk-co,.tile-desk:hover .desk-n{opacity:0}
+/* masa kartlarıyla birlikte "yeni iş" alanı tam genişlikte, ince bir şerit */
+.shelf:has(.tile-desk) .tile-empty{grid-column:1/-1}
+.shelf:has(.tile-desk) .tile-empty .tile-img{aspect-ratio:auto;min-height:96px;flex-direction:row;gap:14px;padding:18px 22px}
+.shelf:has(.tile-desk) .tile-empty .plus{font-size:32px}
+.shelf:has(.tile-desk) .tile-empty .tile-meta{display:none}
+.shelf:has(.tile-desk) .tile-empty.solo{grid-column:span 2}
+.shelf:has(.tile-desk) .tile-empty.solo .tile-img{aspect-ratio:3/2;flex-direction:column}
+.shelf:has(.tile-desk) .tile-empty.only .tile-img{min-height:260px;flex-direction:column}
+.desk .tile-img.px-wait,.desk .tile-img.px-run{background:transparent}
+@media(max-width:720px){.tile-desk{grid-column:1/-1}.desk .frame{inset:16% 8%}.tile-desk:hover .frame{inset:16% 8%}.desk-co{display:none}.desk-n{bottom:6px}.shelf:has(.tile-desk) .tile-empty .tile-img{flex-direction:column;gap:6px}.shelf:has(.tile-desk) .tile-empty.solo{grid-column:1/-1}.shelf:has(.tile-desk) .tile-empty.solo .tile-img{aspect-ratio:auto}}
+@media (prefers-reduced-motion:reduce){.desk .frame,.desk .tile-img img{transition:none}}
 
 /* ===== SAYFALAR ARASI GEÇİŞ ===== */
 @keyframes pageIn{from{opacity:0}to{opacity:1}}
@@ -467,12 +474,6 @@ html.leaving body{opacity:0;transition:opacity .3s ease}
 @media(max-width:880px){.works-3d .product,.works-3d .product.flip{grid-template-columns:1fr}.works-3d .product-text{padding:4px 4px 8px}}
 
 /* ===== Warp Weft: yatay görseller ===== */
-.fan-wide .fan .card{aspect-ratio:16/9;height:48%;top:24%}
-.fan-wide .fan .c-l{transform:translateX(-84%) rotate(-6deg)}
-.fan-wide .fan .c-r{transform:translateX(-16%) rotate(6deg)}
-.fan-wide:hover .c-l,.fan-wide:focus-visible .c-l{transform:translateX(-90%) rotate(-9deg)}
-.fan-wide:hover .c-r,.fan-wide:focus-visible .c-r{transform:translateX(-10%) rotate(9deg)}
-.fan-wide:hover .c-m,.fan-wide:focus-visible .c-m{transform:translateX(-50%) translateY(-4%)}
 .shot{display:block;position:relative;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--paper2);cursor:zoom-in}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 .shot:hover img{transform:scale(1.02)}

@@ -37,7 +37,7 @@
   const ready = (img) => (img.complete && img.naturalWidth ? Promise.resolve() : new Promise((res) => { img.onload = res; img.onerror = res; }));
 
   const assemble = async (box) => {
-    const img = box.querySelector('img');
+    const img = box.querySelector('img.on') || box.querySelector('img');
     if (!img) return;
     if (reduce) { box.classList.remove('px-wait'); return; }
     await ready(img);
@@ -61,7 +61,7 @@
   };
 
   const disperse = async (box, cx, cy, done) => {
-    const img = box.querySelector('img');
+    const img = box.querySelector('img.on') || box.querySelector('img');
     if (reduce || !img || !img.naturalWidth) { done(); return; }
     cancelAnimationFrame(anim.get(box));
     const st = setup(box), t0 = performance.now(), DUR = 560;
@@ -115,6 +115,7 @@
         if (on) { n++; if (!reduce) t.querySelectorAll('.tile-img').forEach((b, k) => { b.classList.add('px-wait'); setTimeout(() => assemble(b), k * 140); }); }
       });
       empty.classList.toggle('only', n === 0); // boş klasörde boş alan geniş durur
+      empty.classList.toggle('solo', n === 1); // tek proje: yeni iş alanı yanında durur
     };
     folders.forEach((b) => b.addEventListener('click', () => show(b.dataset.f)));
     // ok tuşlarıyla klasörler arası (sekme listesi)
@@ -124,6 +125,18 @@
       e.preventDefault(); e.stopPropagation();
       const j = (i + (e.key === 'ArrowRight' ? 1 : -1) + folders.length) % folders.length;
       folders[j].focus(); show(folders[j].dataset.f);
+    });
+
+    // masa kartları: üstüne gelince projenin görselleri sırayla açılır
+    tiles.forEach((t) => {
+      const ims = [...t.querySelectorAll('.tile-img img')], num = t.querySelector('.desk-n b');
+      if (ims.length < 2) return;
+      let i = 0, timer = 0;
+      const set = (k) => { ims[i].classList.remove('on'); i = k; ims[i].classList.add('on'); if (num) num.textContent = String(i + 1).padStart(2, '0'); };
+      const start = () => { if (reduce || timer) return; ims.forEach((m) => { if (m.loading === 'lazy') m.loading = 'eager'; }); timer = setInterval(() => set((i + 1) % ims.length), 1300); };
+      const stop = () => { clearInterval(timer); timer = 0; set(0); };
+      t.addEventListener('mouseenter', start); t.addEventListener('mouseleave', stop);
+      t.addEventListener('focus', start); t.addEventListener('blur', stop);
     });
 
     // tıklayınca dağıl, sonra aç

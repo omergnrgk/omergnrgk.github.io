@@ -35,7 +35,7 @@
     const labelOf = (el) => {
       if (el.dataset.cursor) return el.dataset.cursor;
       if (el.matches('.view-product, .view-inspect')) return T('Sürükle · çevir', 'Drag · turn');
-      if (el.matches('.tile-fan')) return T('3D incele →', 'Inspect in 3D →');
+      if (el.matches('.tile-desk')) return T(el.dataset.curTr, el.dataset.curEn);
       if (el.matches('a[target="_blank"]')) return T('Yeni sekmede aç ↗', 'Open in new tab ↗');
       return '';
     };
