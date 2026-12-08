@@ -445,7 +445,6 @@ html.inspecting .snake-canvas{display:none}
 .desk-dots i.on{width:18px;border-radius:3px;background:var(--clay)}
 .tile-desk.auto .desk-dots{display:flex}
 .tile-desk.auto .desk{touch-action:pan-y}
-.tile-desk.auto:hover .frame{inset:13% 11%}.tile-desk.auto:hover .desk-co,.tile-desk.auto:hover .desk-n{opacity:1}
 /* masa kartlarıyla birlikte "yeni iş" alanı tam genişlikte, ince bir şerit */
 .shelf:has(.tile-desk) .tile-empty{grid-column:1/-1}
 .shelf:has(.tile-desk) .tile-empty .tile-img{aspect-ratio:auto;min-height:96px;flex-direction:row;gap:14px;padding:18px 22px}

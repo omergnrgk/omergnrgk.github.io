@@ -93,7 +93,7 @@
     const tiles = [...shelf.querySelectorAll('.tile:not(.tile-empty)')];
     const empty = shelf.querySelector('.tile-empty');
     // masa kartları blok efektine girmez: görseller her zaman açıkta, slayt engellenmez
-    const auto = matchMedia('(hover: none), (pointer: coarse), (max-width: 900px)').matches || navigator.maxTouchPoints > 0;
+    const auto = true; // her ekranda: kart göründükçe görseller kendiliğinden döner
     const boxes = tiles.flatMap((t) => (t.classList.contains('tile-desk') ? [] : [...t.querySelectorAll('.tile-img')]));
     if (!reduce) boxes.forEach((b) => b.classList.add('px-wait'));
 
