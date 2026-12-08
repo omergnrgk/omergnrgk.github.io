@@ -47,19 +47,26 @@
     nxt.onload = () => {
       if (id !== busy) return;
       nxt.classList.add('on');
-      setTimeout(() => { if (id !== busy) return; cur.src = s; nxt.classList.remove('on'); }, 220);
+      setTimeout(() => { if (id !== busy) return; cur.src = s; nxt.classList.remove('on'); }, 400);
     };
     nxt.src = s;
   };
   const turn = (d) => show(c, (v + d + 4) % 4);
 
+  // seçim ekranı: eskisi söner, yenisi yüklenince belirir
+  const swapImg = (im, url) => {
+    if (im.getAttribute('src') === url) return;
+    if (!im.complete || !im.getAttribute('src')) { im.src = url; return; }
+    im.classList.add('fading');
+    setTimeout(() => { im.onload = () => { im.onload = null; requestAnimationFrame(() => im.classList.remove('fading')); }; im.src = url; if (im.complete) im.onload(); }, 260);
+  };
   const pick = (ch) => {
     const i = CH.indexOf(ch);
     tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.c === ch)));
     hots.forEach((h) => h.setAttribute('aria-pressed', String(h.dataset.c === ch)));
     nameEl.textContent = NAME[ch]; numEl.textContent = `${i + 1} / 5`;
     strip.forEach((b, k) => { b.querySelector('img').src = src(ch, k); });
-    selImg.src = `img/ww/ch-${ch}-secim.webp`;
+    swapImg(selImg, `img/ww/ch-${ch}-secim.webp`);
     selImg.alt = lang() === 'en' ? `${NAME[ch]} character select screen` : `${NAME[ch]} karakter seçim ekranı`;
     pre(ch);
     show(ch, 0);

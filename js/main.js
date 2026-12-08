@@ -164,7 +164,14 @@
   const lb = document.querySelector('.lightbox');
   const lbImg = lb.querySelector('img');
   let cur = 0;
-  const show = (i) => { cur = (i + imgs.length) % imgs.length; lbImg.src = imgs[cur].src; lbImg.alt = imgs[cur].alt; };
+  const show = (i) => {
+    cur = (i + imgs.length) % imgs.length;
+    const next = imgs[cur];
+    if (!lb.open || !lbImg.getAttribute('src')) { lbImg.src = next.src; lbImg.alt = next.alt; return; }
+    // açıkken geçiş: eski görsel söner, yenisi yüklenince belirir
+    lbImg.classList.add('fading');
+    setTimeout(() => { lbImg.onload = () => { lbImg.onload = null; requestAnimationFrame(() => lbImg.classList.remove('fading')); }; lbImg.src = next.src; lbImg.alt = next.alt; if (lbImg.complete) lbImg.onload(); }, 220);
+  };
   window.openWork = (i) => { show(i); lb.showModal(); };
   document.querySelectorAll('.photo-open').forEach((b) => b.addEventListener('click', () => window.openWork(+b.dataset.w)));
   lb.querySelector('.lb-close').addEventListener('click', () => lb.close());
