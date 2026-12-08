@@ -1,0 +1,170 @@
+{
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let hasGsap = false; // GSAP aşağıda sayfayı bekletmeden yüklenir
+
+  /* ================= DİL (TR / EN) ================= */
+  const EN = {
+    nav1: 'Work', nav2: 'About', nav3: 'Services', nav4: 'Start a project', nav5: 'Process',
+    'st-label': 'Drawing no. 01 — G mark', 'st-scale': 'Scale 1:1',
+    h1: 'Tell your brand', h2: 'clear, warm and bold.',
+    lead: 'Günergök Studio designs brand identities, packaging, websites and social media for small businesses, new brands and independent shops.',
+    cta1: 'Explore the work',
+    m1: 'Brand identity', m2: 'Packaging', m3: 'Web design', m4: 'Coding', m5: 'Social media', m6: 'Marketing materials',
+    mw1: 'Clear.', mw2: 'Warm.', mw3: 'Bold.',
+    ms1: 'Few words, a clear message.', ms2: 'Close to people, sincere.', ms3: 'A stance that stays in mind.',
+    'w-title': 'Selected work',
+    'w-desc': 'tiny — a concept packaging study for the Nomad product line. One-colour print, hand-drawn illustration and scenes built around movement.',
+    w1: 'Nomad Chocolate', w2: 'Nomad Portable Speaker', w3: 'Nomad Thermal Cup',
+    'w1-d': 'A seven-piece chocolate made for sharing. A one-colour mountain and paraglider scene on kraft paper.',
+    'w2-d': 'Shipping box for a portable speaker. A motorcycle rider and a sound wave drawn in dots.',
+    'w3-d': 'Box for a thermal cup that keeps drinks hot or cold. A kayaker paddling through splashing water.',
+    'w1-tags': 'Concept · Packaging · Illustration', 'w2-tags': 'Concept · Shipping box · Illustration', 'w3-tags': 'Concept · Product box · Illustration',
+    'w1-aria': 'Enlarge Nomad Chocolate image', 'w2-aria': 'Enlarge Nomad Speaker image', 'w3-aria': 'Enlarge Nomad Thermal Cup image',
+    'w1-alt': 'tiny Nomad chocolate wrapper: black mountain and paraglider illustration on kraft paper',
+    'w2-alt': 'tiny Nomad portable speaker box: motorcycle rider and a dotted sound wave',
+    'w3-alt': 'tiny Nomad thermal cup box: kayaker paddling through splashing water',
+    'w-desc2': 'Selected work in brand identity, packaging, web and social media.',
+    d1: 'Brand identity', d2: 'Packaging', d3: 'Web design', d4: 'Social media',
+    'c1-cat': 'Packaging design', 'c1-type': 'Concept', 'c1-t': 'tiny — Nomad product line',
+    'c1-d': 'Three boxes for a chocolate, a portable speaker and a thermal cup. One-colour print, kraft paper and hand-drawn illustrations built around movement.',
+    'c1-tags': 'Box design · Shipping box · Illustration', 'c-3d': 'Inspect in 3D', 'c1-n': '3 products', 'c-photos': 'Photos',
+    'pg-back': 'All work', 'pg-d': 'Turn each of the three boxes in any direction and see how they unfold. Click a box or choose "Inspect in 3D"; use the wheel to open and close it.',
+    'f-all': 'All', 'e-k': 'New work', 'e-t': 'This space is set aside for new work.', 'e-soon': 'Coming soon',
+    'f-note': 'Your name and email are used only to reply to you and are never shared. The form is sent via Formspree.',
+    'w-more': 'All work on Behance', 'w-hint': 'Hover to paint it in colour',
+    's-title': 'Services', s1k: 'Identity', s2k: 'Packaging', s3k: 'Web', s4k: 'Social',
+    s1: 'Brand identity', s1p: 'Logo, logotype, colour and type system, brand guidelines.',
+    s2: 'Packaging design', s2p: 'Boxes, labels and shipping packaging; print-ready files.',
+    s3: 'Web design & coding', s3p: 'Designed in Figma, built fast and easy to manage with HTML/CSS/JS or WordPress.',
+    s4: 'Social media & marketing', s4p: 'Post templates, campaign visuals, brochures and catalogues.',
+    'a-title': 'About', 'a-role': 'Graphic Designer',
+    'a-quote': '“To design is to transform prose into poetry.”',
+    'a-body': 'To me, good design says what a brand wants to say in the shortest, clearest way. I strip away the excess, focus on the essence and shape it into something people remember.',
+    'p-title': 'How I work',
+    p1: 'Meet', p1p: 'I listen to your business, your customers and your goals. We write a short brief.',
+    p2: 'Direction', p2p: 'Research and two or three design directions. We pick one together.',
+    p3: 'Design', p3p: 'I develop the chosen direction in full and work through revisions.',
+    p4: 'Delivery', p4p: 'Print- and web-ready files, with usage notes.',
+    'c-title': 'Got a project?', 'c-lead': 'Fill in the form or send an email directly.', 'c-copy': 'Copy address',
+    'f-name': 'Your name', 'f-mail': 'Email', 'f-svc': 'Subject', 'f-other': 'Other', 'f-msg': 'Your message', 'f-send': 'Send',
+    'ft-studio': 'Studio', 'ft-blurb': 'Brand identity, packaging, web and social media design.', 'ft-menu': 'Menu', 'ft-social': 'Social', 'ft-mail': 'Email',
+    top: 'Back to top ↑', skip: 'Skip',
+    kicker: 'Graphic design studio', drag: 'Drag to turn 360°', 'insp-open': 'Inspect the boxes in 3D', 'insp-k': '3D view', 'insp-photo': 'See the photo', 'insp-hint': 'Drag: turn · Wheel: open / close the box · + − or two fingers: zoom · Double-click: reset · Esc: close', 'insp-unfold': 'Dieline', 'fc-on': 'Front', 'fc-arka': 'Back', 'fc-sol': 'Left', 'fc-sag': 'Right', 'fc-ust': 'Top', 'fc-alt': 'Bottom', nav6: 'Process', 'fold-k': 'From dieline to box', 'fold-t': 'Every box starts as a flat sheet.', fs1: 'Dieline', fs1p: 'Cut and fold lines, front, back, sides and flaps on a single surface.', fs2: 'Folding', fs2p: 'The sides and back panel fold in; the illustration wraps around the box.', fs3: 'Closing', fs3p: 'The lid and bottom flap close, and the hologram sticker holds two faces together.', 'p-insp': 'Inspect in 3D', 'p-photo': 'Photo', nav7: 'Play', kicker2: 'Günergök Studio', h1b: 'Graphic design', h2b: 'studio.', lead2: 'Brand identity, packaging, web and social media design. For small businesses, new brands and independent shops.', ph1: 'The snake from the logo is roaming.', ph2: 'Steer it with the arrow keys and collect the services.', ph3: 'Esc: let go', 'sn-k': 'The snake in the logo', 'sn-t': 'This G is a coiled snake.', 'sn-p': 'Its tail is the short stub inside, its head is the top bar, and the two squares are its eyes. The square kufic lines recall the snake game on old mobile phones. Play a little and collect the food.', 'sn-replay': 'Draw the logo again', 'sn-score': 'Score', 'sn-best': 'Best', 'sn-msg': 'Play with the snake in the logo: collect the food, don’t hit the walls or yourself.', 'sn-note': 'This G is a coiled snake: its tail is the inner stub, its head the top bar, and the two squares are its eyes.', 'sn-play': 'Play', 'sn-keys': 'Arrow keys / WASD · Space: pause · Swipe on phones', scroll: 'Scroll', 'gal-hint': 'Scroll or drag · Click to enlarge'
+  };
+  const MSG = {
+    tr: { copied: 'Adres kopyalandı.', copyFail: 'Kopyalanamadı: ', sending: 'Gönderiliyor…', sent: 'Teşekkürler, mesajın ulaştı. En kısa sürede dönüş yapacağım.', fail: 'Gönderilemedi. Lütfen grafikkomer@gmail.com adresine e-posta gönder.', langBtn: 'EN', langAria: 'Switch to English' },
+    en: { copied: 'Address copied.', copyFail: 'Could not copy: ', sending: 'Sending…', sent: 'Thanks, your message arrived. I will get back to you soon.', fail: 'Could not send. Please email grafikkomer@gmail.com.', langBtn: 'TR', langAria: 'Türkçeye geç' }
+  };
+  const TR = {};
+  document.querySelectorAll('[data-i18n]').forEach((el) => { TR[el.dataset.i18n] = el.textContent; });
+  document.querySelectorAll('[data-i18n-alt]').forEach((el) => { TR[el.dataset.i18nAlt] = el.alt; });
+  let lang = 'tr';
+  const langBtn = document.querySelector('.lang');
+  const setLang = (l) => {
+    lang = l;
+    const d = l === 'en' ? EN : TR;
+    document.documentElement.lang = l;
+    document.querySelectorAll('[data-i18n]').forEach((el) => { const v = d[el.dataset.i18n]; if (v != null) el.textContent = v; });
+    document.querySelectorAll('[data-i18n-alt]').forEach((el) => { const v = d[el.dataset.i18nAlt]; if (v != null) el.alt = v; });
+    langBtn.textContent = MSG[l].langBtn;
+    langBtn.setAttribute('aria-label', MSG[l].langAria);
+    try { localStorage.setItem('gs-lang', l); } catch (e) {}
+    if (hasGsap) ScrollTrigger.refresh();
+  };
+  langBtn.addEventListener('click', () => setLang(lang === 'tr' ? 'en' : 'tr'));
+  let saved = null;
+  try { saved = localStorage.getItem('gs-lang'); } catch (e) {}
+  const browserEn = !(navigator.language || 'tr').toLowerCase().startsWith('tr');
+  if (saved === 'en' || (!saved && browserEn)) setLang('en');
+
+  /* ================= SAYFALAR ARASI GEÇİŞ ================= */
+  // site içi bir sayfaya giderken sayfa yumuşakça solar; açılış ekranı tekrar gösterilmez
+  window.goTo = (href) => {
+    try { sessionStorage.setItem('gs-nav', '1'); } catch (e) {}
+    if (reduce) { location.href = href; return; }
+    document.documentElement.classList.add('leaving');
+    setTimeout(() => { location.href = href; }, 300);
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname === location.pathname) return; // aynı sayfa içi bağlantılar normal
+    if (!/\.html$|\/$/.test(url.pathname)) return;
+    e.preventDefault(); window.goTo(url.href);
+  });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) document.documentElement.classList.remove('leaving'); });
+
+  /* ================= KÜÇÜK İŞLER ================= */
+  document.getElementById('yil').textContent = new Date().getFullYear();
+  document.querySelectorAll('a[href="#top"]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  }));
+  const nav = document.querySelector('.nav');
+  // sayfa kaydırılınca üst çubuk buzlu cama döner; yazılar altında bulanıklaşır
+  const navGlass = () => nav.classList.toggle('solid', window.scrollY > 6);
+  window.addEventListener('scroll', navGlass, { passive: true }); navGlass();
+
+  const copyBtn = document.querySelector('.copy');
+  const copyMsg = document.querySelector('.copy-msg');
+  if (copyBtn) copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(copyBtn.dataset.mail); copyMsg.textContent = MSG[lang].copied; }
+    catch (err) { copyMsg.textContent = MSG[lang].copyFail + copyBtn.dataset.mail; }
+  });
+
+  const form = document.querySelector('.form');
+  const formMsg = form && form.querySelector('.form-msg');
+  const sendBtn = form && form.querySelector('button[type=submit]');
+  if (form) form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    sendBtn.disabled = true; formMsg.textContent = MSG[lang].sending;
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(res.status);
+      form.reset(); formMsg.textContent = MSG[lang].sent;
+    } catch (err) { formMsg.textContent = MSG[lang].fail; }
+    finally { sendBtn.disabled = false; }
+  });
+
+  /* ================= IŞIK KUTUSU (3D galeri de kullanır) ================= */
+  const imgs = [...document.querySelectorAll('.photo-src img')];
+  const lb = document.querySelector('.lightbox');
+  const lbImg = lb.querySelector('img');
+  let cur = 0;
+  const show = (i) => { cur = (i + imgs.length) % imgs.length; lbImg.src = imgs[cur].src; lbImg.alt = imgs[cur].alt; };
+  window.openWork = (i) => { show(i); lb.showModal(); };
+  document.querySelectorAll('.photo-open').forEach((b) => b.addEventListener('click', () => window.openWork(+b.dataset.w)));
+  lb.querySelector('.lb-close').addEventListener('click', () => lb.close());
+  lb.querySelector('.lb-prev').addEventListener('click', () => show(cur - 1));
+  lb.querySelector('.lb-next').addEventListener('click', () => show(cur + 1));
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+
+  /* ================= YAZI ANİMASYONLARI ================= */
+  // GSAP dış sunucudan (cdnjs) sayfayı bekletmeden yüklenir. Erişilemezse ya da geç gelirse
+  // (bazı ülkelerde/ağlarda) animasyonsuz devam edilir; yazılar zaten görünür durumdadır.
+  const anims = () => {
+    hasGsap = true;
+    gsap.registerPlugin(ScrollTrigger);
+    const heroIn = () => {
+      gsap.from('.hero-title .line > span', { yPercent: 110, duration: 1.1, stagger: 0.12, ease: 'power4.out' });
+      gsap.from('.hero .kicker, .hero .lead, .hero .actions, .play-bar', { y: 20, opacity: 0, duration: 0.8, stagger: 0.1, delay: 0.35, ease: 'power3.out' });
+      gsap.from('.nav > *:not(.logo)', { y: -16, opacity: 0, duration: 0.6, stagger: 0.05 });
+    };
+    if (window.__introDone) { if (document.querySelector('.intro') && performance.now() < 2500) heroIn(); }
+    else window.addEventListener('intro-done', heroIn, { once: true });
+    gsap.utils.toArray('.reveal, .svc, .product-text, .works-head, .case, .page-head > *').forEach((el) => {
+      if (el.getBoundingClientRect().top < innerHeight) return; // ekranda olanı sonradan gizleme
+      gsap.from(el, { y: 36, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+    });
+    ScrollTrigger.refresh();
+  };
+  if (!reduce) {
+    const t0 = performance.now();
+    const load = (src) => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/';
+    load(CDN + 'gsap.min.js').then(() => load(CDN + 'ScrollTrigger.min.js'))
+      .then(() => { if (performance.now() - t0 < 4000) anims(); })
+      .catch(() => {});
+  }
+}

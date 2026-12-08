@@ -1,0 +1,524 @@
+// Günergök Studio — 3D sahneler (Three.js r160)
+// Tek bir tuval sayfanın üstünde sabit durur; her sahne kendi .view kutusunun
+// konumuna "makas" (scissor) ile çizilir. Böylece tek WebGL bağlamı yeter.
+import * as THREE from 'three';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { ACILIM } from './acilim.js';
+
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C = { kraft: 0x9e6943, clay: 0xa6654e, sand: 0xe2c0ae, ink: 0x413b36, sage: 0x9faa9c, cap: 0xb47a4e, side: 0x6e4a33, inside: 0xb8956a };
+const G_PATH = 'M829.91,313.24v-147.9H194.09v693.32h635.82v-447.98h-390.49v202.62h145.14v-54.71s97.46,0,97.46,0v152.17h-340.07v-397.52H829.91ZM547.69,202.43h73.73v73.72h-73.73V202.43ZM402.55,202.43h73.73v73.72h-73.73V202.43Z';
+const lerp = (a, b, k) => a + (b - a) * k;
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const bounceOut = (x) => {
+  const n = 7.5625, d = 2.75;
+  if (x < 1 / d) return n * x * x;
+  if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75;
+  if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375;
+  return n * (x -= 2.625 / d) * x + 0.984375;
+};
+
+// Kutu ölçüleri dieline'lardan (150 dpi piksel). work = galeri/fotoğraf sırası.
+// Hologram etiket yerleri: kullanıcının işaretlediği noktalar.
+const S = 1 / 300;
+const BOX = {
+  termos:   { W: 446, D: 234, H: 728, work: 2, sticker: { edge: 'on-ust', x: 0, size: 0.27 } },            // ön yüz ↔ kapak, ortada
+  hoparlor: { W: 518, D: 530, H: 190, work: 1, sticker: { edge: 'on-alt', x: -0.45, size: 0.27 } },        // siyah ön kanat ↔ alt yüz; logoyu kapatmasın diye solda
+  cikolata: { W: 386, D: 54, H: 812, work: 0, sticker: { edge: 'arka-duz', x: 0.225, y: -0.02, size: 0.24, turn: true } } // arka yüz, kanatların birleşim çizgisindeki boş alan; sağa 90° döndürülmüş
+};
+const INSPECT_ORDER = ['termos', 'hoparlor', 'cikolata'];
+
+function init() {
+  const canvas = document.querySelector('canvas.gl');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  const tl = new THREE.TextureLoader();
+
+  // ---------- yardımcılar ----------
+  const keyLight = (scene, x, y, z, intensity, shadow = false, size = 4) => {
+    const l = new THREE.DirectionalLight(0xffe4cc, intensity);
+    l.position.set(x, y, z);
+    if (shadow) {
+      // gölge kamerası sahnenin boyutuna göre sıkı tutulur: çözünürlük yüksek, gölge nesneye yapışık
+      l.castShadow = true;
+      l.shadow.mapSize.set(2048, 2048);
+      l.shadow.camera.left = -size; l.shadow.camera.right = size; l.shadow.camera.top = size; l.shadow.camera.bottom = -size;
+      l.shadow.camera.near = 0.5; l.shadow.camera.far = 40;
+      l.shadow.radius = 4; l.shadow.bias = -0.0002; l.shadow.normalBias = 0.02;
+    }
+    scene.add(l);
+    return l;
+  };
+  const studioLights = (scene, shadow, size) => {
+    keyLight(scene, 3, 6, 5, 1.35, shadow, size);
+    const fill = new THREE.DirectionalLight(0xfff1e6, 0.4); fill.position.set(-4, 2, 4); scene.add(fill);
+    const rim = new THREE.DirectionalLight(C.clay, 0.8); rim.position.set(-5, 2, -4); scene.add(rim);
+  };
+  const shadowFloor = (y, opacity = 0.38) => {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity }));
+    f.rotation.x = -Math.PI / 2; f.position.y = y; f.receiveShadow = true;
+    return f;
+  };
+  // Temas gölgesi: kutunun yere değdiği yerde yumuşak koyuluk (boşluk görünmesin)
+  const blobTex = (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    const c = cv.getContext('2d'); const g = c.createRadialGradient(64, 64, 4, 64, 64, 64);
+    g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.55, 'rgba(0,0,0,0.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(cv);
+  })();
+  const contactShadow = (w, d, y) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.35, d * 1.35 + 0.15), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, toneMapped: false }));
+    m.rotation.x = -Math.PI / 2; m.position.y = y + 0.002; m.renderOrder = -1;
+    return m;
+  };
+  const texCache = {};
+  const tex = (name, rot180 = false) => {
+    const k = name + (rot180 ? ':r' : '');
+    if (texCache[k]) return texCache[k];
+    const t = tl.load(`img/kutu/${name}.webp`);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+    if (rot180) { t.center.set(0.5, 0.5); t.rotation = Math.PI; }
+    return (texCache[k] = t);
+  };
+  // Kutu malzemesi: renk tonu düzeltmesi dışında, ölçülü ışıkla → fotoğraflardaki gibi canlı kraft
+  const printMat = (t) => new THREE.MeshStandardMaterial({ map: t, roughness: 0.82, metalness: 0, envMapIntensity: 0.28, toneMapped: false });
+  const insideMat = new THREE.MeshStandardMaterial({ color: C.inside, roughness: 0.9, envMapIntensity: 0.25, toneMapped: false });
+
+  // ---------- hologram etiket ----------
+  const holoMat = (part) => {
+    const t = tl.load('img/kutu/hologram.png');
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+    if (part === 'alt') { t.repeat.set(1, 0.5); t.offset.set(0, 0); }
+    if (part === 'ust') { t.repeat.set(1, 0.5); t.offset.set(0, 0.5); }
+    return new THREE.MeshPhysicalMaterial({
+      map: t, transparent: true, alphaTest: 0.4,
+      metalness: 0.85, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.08,
+      iridescence: 1, iridescenceIOR: 1.7, iridescenceThicknessRange: [180, 900],
+      envMapIntensity: 1.8, side: THREE.DoubleSide
+    });
+  };
+  const HOLO = { alt: holoMat('alt'), ust: holoMat('ust'), tam: holoMat('tam') };
+  const addSticker = (box, st) => {
+    const { width: W, height: H, depth: D } = box.geometry.parameters;
+    const s = st.size, e = 0.003;
+    const half = () => new THREE.PlaneGeometry(s, s / 2);
+    if (st.edge === 'on-ust') {          // ön yüzde alt yarı, kapakta üst yarı
+      const a = new THREE.Mesh(half(), HOLO.alt); a.position.set(st.x, H / 2 - s / 4, D / 2 + e);
+      const b = new THREE.Mesh(half(), HOLO.ust); b.rotation.x = -Math.PI / 2; b.position.set(st.x, H / 2 + e, D / 2 - s / 4);
+      box.add(a, b);
+    } else if (st.edge === 'on-alt') {   // ön yüzde üst yarı, alt yüzde alt yarı
+      const a = new THREE.Mesh(half(), HOLO.ust); a.position.set(st.x, -H / 2 + s / 4, D / 2 + e);
+      const b = new THREE.Mesh(half(), HOLO.alt); b.rotation.x = Math.PI / 2; b.position.set(st.x, -H / 2 - e, D / 2 - s / 4);
+      box.add(a, b);
+    } else if (st.edge === 'arka-duz') { // arka yüzde düz
+      const a = new THREE.Mesh(new THREE.PlaneGeometry(s, s), HOLO.tam);
+      // arkadan bakana göre saat yönünde 90° (sağa) döndürülmüş
+      a.rotation.set(0, Math.PI, st.turn ? Math.PI / 2 : 0); a.position.set(st.x, st.y, -D / 2 - e);
+      box.add(a);
+    }
+  };
+
+  // ---------- kutu fabrikası (malzemeler paylaşılır) ----------
+  const matCache = {};
+  const makeBox = (key) => {
+    const b = BOX[key];
+    if (!matCache[key]) matCache[key] = ['sag', 'sol', 'ust', 'alt', 'on', 'arka'].map((f) => printMat(tex(`${key}-${f}`)));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(b.W * S, b.H * S, b.D * S), matCache[key]);
+    m.castShadow = true; m.receiveShadow = true;
+    addSticker(m, b.sticker);
+    return m;
+  };
+  const dims = (key) => ({ W: BOX[key].W * S, H: BOX[key].H * S, D: BOX[key].D * S });
+
+  // ---------- G işareti (hizmetler bölümünde) ----------
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path d="${G_PATH}"/></svg>`;
+  const shapes = new SVGLoader().parse(svg).paths.flatMap((p) => SVGLoader.createShapes(p));
+  const gGeo = new THREE.ExtrudeGeometry(shapes, { depth: 150, bevelEnabled: true, bevelThickness: 16, bevelSize: 10, bevelSegments: 5, curveSegments: 6 });
+  gGeo.center();
+  const gMats = [
+    new THREE.MeshPhysicalMaterial({ color: C.cap, roughness: 0.38, metalness: 0.05, clearcoat: 0.5, clearcoatRoughness: 0.3 }),
+    new THREE.MeshPhysicalMaterial({ color: C.side, roughness: 0.55, metalness: 0.05 })
+  ];
+  const makeG = (size) => { const m = new THREE.Mesh(gGeo, gMats); const s = size / 700; m.scale.set(s, -s, s); return m; };
+
+  const views = [];
+  const pointer = { x: 0, y: 0 };
+  window.addEventListener('pointermove', (e) => {
+    pointer.x = (e.clientX / innerWidth) * 2 - 1;
+    pointer.y = (e.clientY / innerHeight) * 2 - 1;
+  }, { passive: true });
+  let openInspect = () => {};
+
+  // Sürükleme + tıklama ayrımı (6 px'den az hareket = tıklama)
+  const dragArea = (el, { onDrag, onClick, onHover }) => {
+    let d = null;
+    el.addEventListener('pointerdown', (e) => { d = { x: e.clientX, y: e.clientY, m: 0 }; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', (e) => {
+      if (d) { const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; d.m += Math.abs(dx) + Math.abs(dy); onDrag && onDrag(dx, dy); }
+      else if (onHover) onHover(e);
+    });
+    el.addEventListener('pointerup', (e) => { const click = d && d.m < 6; d = null; if (click && onClick) onClick(e); });
+    el.addEventListener('pointercancel', () => { d = null; });
+    return () => !!d;
+  };
+  const ndcOf = (e, el, out) => { const r = el.getBoundingClientRect(); return out.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); };
+
+  // =====================================================================
+  // 3) İŞLER: her ürün kendi sahnesinde döner; sürükle, tıkla → 3D inceleme
+  // =====================================================================
+  ['cikolata', 'hoparlor', 'termos'].forEach((key, i) => {
+    const el = document.querySelector(`[data-view="product-${i}"]`);
+    if (!el) return;
+    const scene = new THREE.Scene(); scene.environment = env;
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+    const { W, H, D } = dims(key);
+    const r = 0.5 * Math.sqrt(W * W + H * H + D * D);
+    studioLights(scene, true, r * 1.8);
+    const box = makeBox(key);
+    const holder = new THREE.Group(); holder.add(box, contactShadow(W, D, -H / 2)); scene.add(holder);
+    scene.add(shadowFloor(-H / 2, 0.3));
+    let spin = i * 0.9, vel = 0, tilt = 0, hov = 0, hovT = 0;
+    const dragging = dragArea(el, {
+      onDrag: (dx, dy) => { vel = dx * 0.008; spin += vel; tilt = THREE.MathUtils.clamp(tilt + dy * 0.004, -0.35, 0.5); },
+      onClick: () => openInspect(INSPECT_ORDER.indexOf(key))
+    });
+    el.addEventListener('pointerenter', () => { hovT = 1; });
+    el.addEventListener('pointerleave', () => { hovT = 0; });
+    views.push({
+      el, scene, camera,
+      update(dt, t, rect) {
+        hov = lerp(hov, hovT, 0.08);
+        if (!dragging()) { spin += vel + (reduce ? 0 : dt * (0.25 - hov * 0.2)); vel *= 0.93; }
+        holder.rotation.y = spin;
+        const aspect = rect.width / rect.height;
+        const vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * aspect);
+        const dist = Math.max(r / Math.sin(vf), r / Math.sin(hf)) * (1.12 - hov * 0.08);
+        camera.position.set(0, Math.sin(0.28 + tilt) * dist, Math.cos(0.28 + tilt) * dist);
+        camera.lookAt(0, 0, 0);
+      }
+    });
+  });
+
+  // =====================================================================
+  // 4) İNCELEME: tek kutuyu tam ekranda her yönden çevirme ve yakınlaşma
+  // =====================================================================
+  if (document.querySelector('.inspect')) {
+    const overlay = document.querySelector('.inspect');
+    const el = overlay.querySelector('[data-view="inspect"]');
+    const scene = new THREE.Scene(); scene.environment = env;
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100);
+    keyLight(scene, 3, 5, 6, 1.35);
+    const fill = new THREE.DirectionalLight(0xfff1e6, 0.45); fill.position.set(-4, -1, 4); scene.add(fill);
+    const back = new THREE.DirectionalLight(0xffffff, 0.5); back.position.set(0, 3, -6); scene.add(back);
+    const head = new THREE.DirectionalLight(0xffffff, 0.35); camera.add(head); head.position.set(0, 0, 1); scene.add(camera);
+    const pivot = new THREE.Group(); scene.add(pivot);
+    const Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0);
+
+    // ---- Açılım modeli: PDF'teki parçalar (kanatlar, dil kapaklar, tutkal payı) menteşelerle bağlı ----
+    const SIGN = { L: 1, R: -1, T: 1, B: -1 }; // baskılı yüz dışarıda kalacak yöne katla
+    const insideColor = new THREE.Color(C.inside);
+    const pieceMats = {};
+    const pieceMat = (key, n) => {
+      const id = key + '-' + n;
+      if (pieceMats[id]) return pieceMats[id];
+      const t = tl.load(`img/acilim/${id}.webp`);
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
+      const front = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, roughness: 0.82, envMapIntensity: 0.28, toneMapped: false, side: THREE.FrontSide });
+      // iç yüz: aynı kesim şekli, düz kraft rengi (baskı içten görünmez)
+      const back = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, roughness: 0.9, envMapIntensity: 0.25, toneMapped: false, side: THREE.BackSide });
+      back.onBeforeCompile = (sh) => {
+        sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
+          `#include <map_fragment>\n diffuseColor.rgb = vec3(${insideColor.r.toFixed(4)}, ${insideColor.g.toFixed(4)}, ${insideColor.b.toFixed(4)});`);
+      };
+      return (pieceMats[id] = [front, back]);
+    };
+    const buildFold = (key) => {
+      const list = ACILIM[key], nodes = {}, model = new THREE.Group();
+      let left = list.slice();
+      while (left.length) {                      // ebeveyn önce kurulsun
+        const next = [];
+        left.forEach((d) => {
+          if (d.p && !nodes[d.p]) { next.push(d); return; }
+          const [x0, y0, x1, y1] = d.r, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+          let px = cx, py = cy;
+          if (d.h === 'L') px = x0; else if (d.h === 'R') px = x1; else if (d.h === 'T') py = y0; else if (d.h === 'B') py = y1;
+          const piv = new THREE.Group();
+          const geo = new THREE.PlaneGeometry((x1 - x0) * S, (y1 - y0) * S);
+          const [mf, mb] = pieceMat(key, d.n);
+          const f = new THREE.Mesh(geo, mf), b = new THREE.Mesh(geo, mb);
+          f.position.set((cx - px) * S, -(cy - py) * S, d.z); b.position.copy(f.position);
+          piv.add(f, b);
+          if (!d.p) model.add(piv);
+          else { const par = nodes[d.p]; piv.position.set((px - par.px) * S, -(py - par.py) * S, 0); par.piv.add(piv); }
+          nodes[d.n] = { piv, d, px, py };
+        });
+        if (next.length === left.length) break;  // güvenlik
+        left = next;
+      }
+      const xs = list.flatMap((d) => [d.r[0], d.r[2]]), ys = list.flatMap((d) => [d.r[1], d.r[3]]);
+      const flatR = 0.5 * Math.hypot((Math.max(...xs) - Math.min(...xs)) * S, (Math.max(...ys) - Math.min(...ys)) * S);
+      // p: 1 = kapalı kutu, 0 = düz açılım
+      const fold = (p) => {
+        Object.values(nodes).forEach(({ piv, d }) => {
+          if (!d.p) return;
+          const ang = smooth(d.t[0], d.t[1], p) * d.a * Math.PI / 180 * SIGN[d.h];
+          if (d.h === 'L' || d.h === 'R') piv.rotation.y = ang; else piv.rotation.x = ang;
+        });
+      };
+      return { model, fold, flatR };
+    };
+    const folds = {};
+    const box3 = new THREE.Box3(), ctr = new THREE.Vector3();
+    const E = (x, y) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, 0, 'YXZ'));
+    const FACES = { on: E(0, 0), arka: E(0, Math.PI), sol: E(0, Math.PI / 2), sag: E(0, -Math.PI / 2), ust: E(Math.PI / 2, 0), alt: E(-Math.PI / 2, 0) };
+    const HOME = E(0.32, -0.55);
+    let cur = 0, obj = null, fm = null, curKey = 'termos', dist = 6, homeD = 6, zoom = 1, rClosed = 1, target = null, vx = 0, vy = 0;
+    let unfold = 0, unfoldT = 0, lastWheel = 0;
+    const slider = overlay.querySelector('#unfold'), pct = overlay.querySelector('.insp-pct');
+    const fitDist = (r) => {
+      const vf = THREE.MathUtils.degToRad(camera.fov) / 2;
+      const rr = el.getBoundingClientRect();
+      const hf = Math.atan(Math.tan(vf) * (rr.width / Math.max(1, rr.height)));
+      return Math.max(r / Math.sin(vf), r / Math.sin(hf)) * 1.25;
+    };
+    const setUnfold = (v) => { unfoldT = THREE.MathUtils.clamp(v, 0, 1); slider.value = Math.round(unfoldT * 100); pct.textContent = Math.round(unfoldT * 100) + '%'; };
+    slider.addEventListener('input', () => { setUnfold(slider.value / 100); lastWheel = performance.now(); });
+    overlay.querySelector('.zoom-in').addEventListener('click', () => { zoom = THREE.MathUtils.clamp(zoom * 0.8, 0.35, 2.2); });
+    overlay.querySelector('.zoom-out').addEventListener('click', () => { zoom = THREE.MathUtils.clamp(zoom * 1.25, 0.35, 2.2); });
+    const ptrs = new Map(); let pinch = 0, last = null;
+    const names = [...overlay.querySelectorAll('.insp-name')];
+    const count = overlay.querySelector('.insp-count');
+    const faceBtns = [...overlay.querySelectorAll('[data-face]')];
+    const load = (i) => {
+      cur = (i + INSPECT_ORDER.length) % INSPECT_ORDER.length;
+      const key = INSPECT_ORDER[cur];
+      pivot.clear();
+      obj = makeBox(key); pivot.add(obj);                       // kapalı kutu (etiketli)
+      fm = folds[key] || (folds[key] = buildFold(key));         // açılım modeli
+      pivot.add(fm.model);
+      curKey = key; unfold = unfoldT = 0; slider.value = 0; pct.textContent = '0%';
+      const { W, H, D } = dims(key);
+      rClosed = 0.5 * Math.sqrt(W * W + H * H + D * D);
+      zoom = 1; homeD = fitDist(rClosed); dist = homeD;
+      pivot.quaternion.copy(HOME); target = null; vx = vy = 0;
+      names.forEach((n) => n.classList.toggle('on', +n.dataset.n === BOX[key].work));
+      count.textContent = `${cur + 1} / ${INSPECT_ORDER.length}`;
+      faceBtns.forEach((b) => b.classList.remove('on'));
+    };
+    let lastFocus = null;
+    openInspect = (i) => {
+      lastFocus = document.activeElement;
+      overlay.hidden = false;
+      document.documentElement.classList.add('inspecting');
+      requestAnimationFrame(() => {
+        try { load(i); } catch (err) { console.error('İnceleme açılamadı:', err); }
+        overlay.querySelector('.insp-close').focus();
+      });
+    };
+    const close = () => {
+      overlay.hidden = true;
+      document.documentElement.classList.remove('inspecting');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    };
+    overlay.querySelector('.insp-close').addEventListener('click', close);
+    overlay.querySelector('.insp-prev').addEventListener('click', () => load(cur - 1));
+    overlay.querySelector('.insp-next').addEventListener('click', () => load(cur + 1));
+    overlay.querySelector('.insp-photo').addEventListener('click', () => { if (window.openWork) window.openWork(BOX[INSPECT_ORDER[cur]].work); });
+    faceBtns.forEach((b) => b.addEventListener('click', () => {
+      target = FACES[b.dataset.face]; vx = vy = 0;
+      faceBtns.forEach((x) => x.classList.toggle('on', x === b));
+    }));
+    document.addEventListener('keydown', (e) => {
+      if (overlay.hidden) return;
+      if (e.key === 'Escape' && !document.querySelector('.lightbox[open]')) close();
+      if (e.key === 'ArrowLeft') load(cur - 1);
+      if (e.key === 'ArrowRight') load(cur + 1);
+    });
+    document.querySelectorAll('.insp-open').forEach((b) => b.addEventListener('click', () => openInspect(+b.dataset.i || 0)));
+    const turn = (dx, dy) => {
+      pivot.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Y, dx * 0.008));
+      pivot.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(X, dy * 0.008));
+    };
+    el.addEventListener('pointerdown', (e) => {
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      el.setPointerCapture(e.pointerId);
+      target = null; faceBtns.forEach((b) => b.classList.remove('on'));
+      if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
+      last = { x: e.clientX, y: e.clientY };
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size === 2) {
+        const [a, b] = [...ptrs.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch) zoom = THREE.MathUtils.clamp(zoom * (pinch / d), 0.35, 2.2);
+        pinch = d; return;
+      }
+      const dx = e.clientX - last.x, dy = e.clientY - last.y;
+      last = { x: e.clientX, y: e.clientY };
+      vx = dx; vy = dy; turn(dx, dy);
+    });
+    const up = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (ptrs.size === 1) last = { ...[...ptrs.values()][0] }; };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    // tekerlek: aşağı = kutuyu aç, yukarı = kapat; Ctrl + tekerlek: yakınlaş
+    overlay.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.ctrlKey) { zoom = THREE.MathUtils.clamp(zoom * (1 + e.deltaY * 0.004), 0.35, 2.2); return; }
+      setUnfold(unfoldT + e.deltaY * 0.0011); lastWheel = performance.now();
+    }, { passive: false });
+    el.addEventListener('dblclick', () => { target = HOME; zoom = 1; setUnfold(0); });
+    views.push({
+      el, scene, camera, modal: true,
+      update() {
+        if (target) {
+          pivot.quaternion.slerp(target, 0.14);
+          if (pivot.quaternion.angleTo(target) < 0.002) { pivot.quaternion.copy(target); target = null; }
+        } else if (!ptrs.size && (Math.abs(vx) > 0.05 || Math.abs(vy) > 0.05)) {
+          turn(vx, vy); vx *= 0.92; vy *= 0.92;
+        }
+        // açılım: 0 = kapalı (etiketli kutu), 1 = düz dieline
+        unfold = lerp(unfold, unfoldT, 0.12);
+        if (fm) {
+          const open = unfold > 0.003;
+          obj.visible = !open; fm.model.visible = open;
+          if (open) {
+            fm.fold(1 - unfold);
+            // hoparlör kutusu tabanı yere bakar; açıldıkça dieline düz ve önden görünür
+            fm.model.rotation.x = curKey === 'hoparlor' ? (Math.PI / 2) * (1 - smooth(0.05, 0.6, unfold)) : 0;
+            fm.model.position.set(0, 0, 0);
+            fm.model.updateMatrixWorld(true);
+            pivot.updateMatrixWorld(true);
+            box3.setFromObject(fm.model).getCenter(ctr);
+            pivot.worldToLocal(ctr);
+            fm.model.position.copy(ctr).negate();
+            // tekerlekle açarken kutu yavaşça önden görünüme döner (sürüklerken değil)
+            if (!ptrs.size && !target && performance.now() - lastWheel < 900) pivot.quaternion.slerp(FACES.on, 0.06);
+          }
+        }
+        const r = fm ? lerp(rClosed, fm.flatR, smooth(0, 1, unfold)) : rClosed;
+        dist = lerp(dist, fitDist(r) * zoom, 0.15);
+        camera.position.set(0, 0, dist);
+        camera.lookAt(0, 0, 0);
+      }
+    });
+  }
+
+  // =====================================================================
+  // 5) HİZMETLER: her kartta bir 3D nesne
+  // =====================================================================
+  const svcBuilders = [
+    (g) => {
+      g.add(makeG(1.5));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.025, 12, 96), new THREE.MeshPhysicalMaterial({ color: C.sand, roughness: 0.3, metalness: 0.4 }));
+      g.add(ring);
+      return (t) => { ring.rotation.x = Math.PI / 2 + Math.sin(t) * 0.3; ring.rotation.y = t * 0.6; };
+    },
+    (g) => {
+      const b = makeBox('hoparlor'); b.scale.setScalar(0.95); b.rotation.x = 0.3; g.add(b);
+      return () => {};
+    },
+    (g) => {
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 320;
+      const c = cv.getContext('2d');
+      c.fillStyle = '#F3EDE6'; c.fillRect(0, 0, 512, 320);
+      c.fillStyle = '#413B36'; c.fillRect(0, 0, 512, 34);
+      c.fillStyle = '#A6654E'; [18, 36, 54].forEach((x) => { c.beginPath(); c.arc(x, 17, 6, 0, Math.PI * 2); c.fill(); });
+      c.fillStyle = '#413B36'; c.fillRect(32, 66, 230, 30); c.fillRect(32, 106, 170, 30);
+      c.fillStyle = '#9E6943'; c.fillRect(300, 60, 180, 140);
+      c.fillStyle = '#A6654E'; c.fillRect(32, 160, 110, 36);
+      c.fillStyle = '#9FAA9C'; c.fillRect(32, 230, 448, 60);
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+      const frame = new THREE.Mesh(new RoundedBoxGeometry(2.25, 1.45, 0.09, 4, 0.04), new THREE.MeshPhysicalMaterial({ color: C.ink, roughness: 0.4 }));
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.31), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
+      scr.position.z = 0.047;
+      g.add(frame, scr);
+      return () => {};
+    },
+    (g) => {
+      const cards = [C.clay, C.sand, C.kraft].map((col) => {
+        const m = new THREE.Mesh(new RoundedBoxGeometry(1.25, 1.25, 0.07, 4, 0.08), new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.45, clearcoat: 0.3 }));
+        g.add(m); return m;
+      });
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 16), new THREE.MeshPhysicalMaterial({ color: C.ink, roughness: 0.4 }));
+      g.add(dot);
+      return (t, hov) => {
+        const open = 0.35 + hov * 0.45 + (reduce ? 0 : Math.sin(t) * 0.05);
+        cards.forEach((m, i) => { const k = i - 1; m.position.set(k * 0.32 * open * 2, k * -0.08, -i * 0.12); m.rotation.z = -k * open * 0.5; });
+        dot.position.set(cards[2].position.x + 0.32, cards[2].position.y + 0.32, cards[2].position.z + 0.12);
+      };
+    }
+  ];
+  document.querySelectorAll('[data-view^="svc-"]').forEach((el, i) => {
+    const scene = new THREE.Scene(); scene.environment = env;
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+    camera.position.set(0, 0.3, 6.2); camera.lookAt(0, 0, 0);
+    keyLight(scene, 3, 4, 5, 1.8);
+    const rim = new THREE.DirectionalLight(C.clay, 2.0); rim.position.set(-4, 1, -3); scene.add(rim);
+    const g = new THREE.Group(); scene.add(g);
+    const anim = svcBuilders[i](g);
+    const card = el.closest('.svc');
+    let hov = 0, hovT = 0, spin = 0;
+    card.addEventListener('pointerenter', () => { hovT = 1; });
+    card.addEventListener('pointerleave', () => { hovT = 0; });
+    views.push({
+      el, scene, camera,
+      update(dt, t) {
+        hov = lerp(hov, hovT, 0.08);
+        spin += dt * (reduce ? 0 : 0.35 + hov * 1.6);
+        g.rotation.y = spin + (i === 1 ? 0.6 : 0);
+        g.position.y = hov * 0.15 + (reduce ? 0 : Math.sin(t * 1.1 + i) * 0.05);
+        anim(t, hov);
+      }
+    });
+  });
+
+  // =====================================================================
+  // ÇİZİM DÖNGÜSÜ
+  // =====================================================================
+  window.addEventListener('resize', () => renderer.setSize(innerWidth, innerHeight, false));
+  const clock = new THREE.Clock();
+  let ready = false;
+  const frame = () => {
+    const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+    renderer.setScissorTest(false);
+    renderer.clear();
+    renderer.setScissorTest(true);
+    const inspecting = document.documentElement.classList.contains('inspecting');
+    for (const v of views) {
+      if (inspecting !== !!v.modal) continue; // inceleme açıkken yalnızca o sahne çizilir
+      const r = v.el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight || r.width < 2 || r.height < 2) continue;
+      try { v.update(dt, t, r); } catch (err) { console.error(err); continue; }
+      const y = innerHeight - r.bottom;
+      renderer.setViewport(r.left, y, r.width, r.height);
+      renderer.setScissor(r.left, y, r.width, r.height);
+      v.camera.aspect = r.width / r.height;
+      v.camera.updateProjectionMatrix();
+      renderer.render(v.scene, v.camera);
+    }
+    if (!ready) {
+      ready = true;
+      document.documentElement.classList.add('gl-on');
+      window.dispatchEvent(new Event('gl-ready'));
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+try { init(); } catch (err) {
+  console.warn('3D başlatılamadı:', err);
+}
