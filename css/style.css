@@ -313,9 +313,6 @@ html:not(.intro-on) .intro{display:none}
 .intro.out{transform:translateY(-100%)}
 .intro-center{display:flex;flex-direction:column;align-items:center;gap:30px;transition:opacity .35s}
 .intro-logo{width:clamp(64px,6.4vw,92px);height:auto;color:var(--ink);overflow:visible;transform-origin:0 0;transition:transform .95s cubic-bezier(.76,0,.24,1)}
-.intro-line{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s cubic-bezier(.65,0,.35,1),opacity .6s ease .2s}
-.intro.drawn .intro-line{stroke-dashoffset:0}
-.intro.filled .intro-line{opacity:0}
 .intro-lids rect{transform-box:fill-box;transform-origin:center;transform:scaleY(0)}
 .intro-logo.blink .intro-lids rect{animation:blink2 .3s ease-in-out 1}
 .intro-word{display:flex;align-items:center;gap:14px;margin:0;opacity:0;transform:translateY(6px);transition:opacity .7s ease,transform .7s ease}
@@ -325,9 +322,7 @@ html:not(.intro-on) .intro{display:none}
 .intro.word .intro-word .rule{width:28px}
 .intro-word .is{font:400 11px/1 var(--mono);letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
 .intro-bar{position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--clay);transform-origin:0 50%;transform:scaleX(0)}
-.intro-skip{position:absolute;right:max(5vw,18px);bottom:22px;min-height:44px;padding:0 4px;border:0;background:none;font:400 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);cursor:pointer}
-.intro-skip:hover{color:var(--ink)}
-.intro.out .intro-word,.intro.out .intro-skip{opacity:0;transition:opacity .25s}
+.intro.out .intro-word{opacity:0;transition:opacity .25s}
 
 /* ===== KISA EKRANLAR: giriş bölümü (oyun çubuğu dahil) ekrana sığar ===== */
 .grid-hero{min-height:100dvh}
@@ -471,6 +466,151 @@ html.leaving body{opacity:0;transition:opacity .3s ease}
 .works-3d .product-text h2{font-size:clamp(30px,3.2vw,48px)}
 @media(max-width:880px){.works-3d .product,.works-3d .product.flip{grid-template-columns:1fr}.works-3d .product-text{padding:4px 4px 8px}}
 
+/* ===== Warp Weft: yatay görseller ===== */
+.fan-wide .fan .card{aspect-ratio:16/9;height:48%;top:24%}
+.fan-wide .fan .c-l{transform:translateX(-84%) rotate(-6deg)}
+.fan-wide .fan .c-r{transform:translateX(-16%) rotate(6deg)}
+.fan-wide:hover .c-l,.fan-wide:focus-visible .c-l{transform:translateX(-90%) rotate(-9deg)}
+.fan-wide:hover .c-r,.fan-wide:focus-visible .c-r{transform:translateX(-10%) rotate(9deg)}
+.fan-wide:hover .c-m,.fan-wide:focus-visible .c-m{transform:translateX(-50%) translateY(-4%)}
+.shot{display:block;position:relative;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--paper2);cursor:zoom-in}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.shot:hover img{transform:scale(1.02)}
+.shot:focus-visible{outline:2px solid var(--clay);outline-offset:4px}
+.shot .depth-cv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.shot.has-depth img{opacity:0}
+.shot.has-depth:hover img{transform:none}
+
+/* ===== Warp Weft sunum sayfası ===== */
+.ww-hero,.ww-sec,.ww-ch,.ww-grid,.ww-end{max-width:var(--maxw);margin-inline:auto;padding-inline:max(5vw,18px);box-sizing:content-box}
+.ww-hero{display:grid;gap:clamp(14px,2vw,22px);padding-bottom:0}
+.ww-img{display:block;position:relative;width:100%;padding:0;border:0;background:var(--paper2);border-radius:12px;overflow:hidden;cursor:zoom-in}
+.ww-img img{display:block;width:100%;height:auto;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.ww-img:hover img{transform:scale(1.02)}
+.ww-img:focus-visible{outline:2px solid var(--clay);outline-offset:4px}
+.ww-hero>.ww-img{border:1px solid var(--ink);border-radius:18px}
+.ww-facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink);border-radius:14px;background:var(--card);overflow:hidden}
+.ww-facts li{display:flex;flex-direction:column;gap:4px;padding:14px 18px;border-left:1px solid var(--line)}
+.ww-facts li:first-child{border-left:0}
+.ww-facts b{font:800 clamp(26px,3vw,40px)/1 var(--display);font-stretch:76%;color:var(--ink)}
+.ww-facts span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ww-sec{display:flex;flex-direction:column;gap:10px;padding-top:clamp(56px,8vw,110px);padding-bottom:clamp(18px,2.4vw,28px)}
+.ww-sec h2{margin:0;font:800 clamp(32px,4.4vw,64px)/.95 var(--display);font-stretch:74%;letter-spacing:-.02em}
+.ww-sec>p:not(.kicker){margin:0;color:var(--muted);max-width:52ch}
+.works-game{padding-bottom:0}
+/* karakterler */
+.ww-ch{display:grid;gap:clamp(12px,1.6vw,18px);scroll-margin-top:84px}
+.ch-tabs{display:flex;gap:10px;flex-wrap:wrap}
+.ch-tab{display:flex;align-items:center;gap:10px;padding:5px 16px 5px 5px;border:1px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font:600 15px/1 var(--body);cursor:pointer;transition:background .25s,color .25s}
+.ch-tab img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--paper2)}
+.ch-tab[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.ch-tab:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+.ch-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,44px);padding:clamp(16px,2vw,24px);border:1px solid var(--ink);border-radius:18px;background:var(--card);align-items:center}
+.ch-stage{position:relative;aspect-ratio:9/16;height:clamp(320px,calc(100svh - 250px),860px);width:auto;border-radius:12px;overflow:hidden;background:var(--paper2);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ch-stage.drag{cursor:grabbing}
+.ch-stage:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+.ch-view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;pointer-events:none;-webkit-user-drag:none}
+.ch-next{opacity:0;transition:opacity .22s ease}
+.ch-next.on{opacity:1}
+.ch-rot{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px;border-radius:999px;background:rgba(var(--paper-rgb),.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 0 1px rgba(var(--ink-rgb),.15)}
+.ch-rot button{width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.ch-rot button:hover{background:var(--ink);color:var(--paper)}
+.ch-side{min-width:56px;text-align:center;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.ch-hint{position:absolute;top:12px;right:12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:rgba(var(--paper-rgb),.82);color:var(--muted)}
+.ch-info{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ch-name{margin:0;font:800 clamp(40px,5vw,76px)/.9 var(--display);font-stretch:72%;letter-spacing:-.02em}
+.ch-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ch-strip button{padding:0;border:1px solid transparent;border-radius:8px;overflow:hidden;background:var(--paper2);aspect-ratio:9/16;cursor:pointer}
+.ch-strip button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.ch-strip img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block}
+.ch-info .tags{margin:6px 0 0}
+.ch-sel{max-width:max(240px,calc((100svh - 430px) * 16 / 9))}
+@media(max-width:880px){.ch-sel{max-width:none}}
+/* arayüz ve mekânlar */
+.ww-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
+.ww-mk{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ww-fig{margin:0;display:flex;flex-direction:column;gap:10px;padding:clamp(10px,1.2vw,14px);border:1px solid var(--ink);border-radius:16px;background:var(--card)}
+.ww-fig.wide{grid-column:1/-1}
+.ww-fig figcaption{display:flex;flex-direction:column;gap:4px;padding:0 4px 4px}
+.ww-fig b{font:700 clamp(18px,1.6vw,22px)/1.15 var(--display);font-stretch:82%}
+.ww-fig span{color:var(--muted);font-size:15px}
+.ww-end{display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding-top:clamp(56px,8vw,110px);padding-bottom:clamp(40px,6vw,80px)}
+.ww-end .ww-end-t{margin:0;font:800 clamp(26px,3.2vw,44px)/1.02 var(--display);font-stretch:76%;max-width:22ch}
+@media(max-width:880px){.ch-body{grid-template-columns:1fr}.ch-stage{height:clamp(300px,calc(100svh - 230px),760px);max-width:100%;margin-inline:auto}.ww-mk{grid-template-columns:1fr}}
+@media(max-width:720px){.ww-hero,.ww-sec,.ww-ch,.ww-grid,.ww-end{padding-left:var(--gut)!important;padding-right:var(--gut)!important}
+  .ww-facts li{padding:12px 12px}
+  .ch-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--gut));padding:2px var(--gut) 6px}.ch-tabs::-webkit-scrollbar{display:none}.ch-tab{flex:none;padding-right:12px;font-size:14px}.ch-tab img{width:32px;height:32px}}
+
+/* Warp Weft · düzen 2: üstte metin + başlık ekranı yan yana; karakter kartında sahne ile seçim ekranı aynı yükseklikte */
+.ww-top{max-width:var(--maxw);margin-inline:auto;padding:clamp(110px,13vh,150px) max(5vw,18px) 0;box-sizing:content-box;
+  display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.ww-top-text{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ww-top-text .back{color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:.06em;width:fit-content}
+.ww-top-text .back:hover{color:var(--ink)}
+.ww-top-text .ww-facts{margin-top:8px}
+.ww-top>.ww-img{border:1px solid var(--ink);border-radius:18px;max-height:calc(100svh - 160px)}
+.ww-top>.ww-img img{height:100%;object-fit:cover}
+.ww-ch{--cw:min(var(--maxw),calc(100vw - 2 * max(5vw,18px) - 16px));
+  --H:min(calc(100svh - 250px),calc((var(--cw) - 2 * clamp(16px,2vw,24px) - 2px - clamp(16px,2vw,24px)) / 2.34),820px)}
+.ch-body{display:flex;justify-content:center;align-items:stretch;gap:clamp(16px,2vw,24px);width:fit-content;max-width:100%;box-sizing:border-box}
+.ch-stage{height:var(--H);width:auto;flex:none}
+.ch-info{position:relative;flex:none;height:var(--H);aspect-ratio:16/9;display:block}
+.ch-info .ch-sel{position:absolute;inset:0;max-width:none;height:100%}
+.ch-info .ch-sel img{width:100%;height:100%;object-fit:cover}
+.ch-tag{position:absolute;left:12px;top:12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:rgba(var(--paper-rgb),.85);color:var(--ink);pointer-events:none}
+@media(max-width:880px){
+  .ww-top{grid-template-columns:1fr;padding-top:clamp(100px,14vh,130px)}
+  .ch-body{flex-direction:column;align-items:center;width:auto}
+  .ch-stage{height:clamp(300px,calc(100svh - 230px),760px)}
+  .ch-info{width:100%;height:auto}
+}
+@media(max-width:720px){.ww-top{padding-left:var(--gut)!important;padding-right:var(--gut)!important}}
+/* Warp Weft modları: kamera fotoğrafın içinde farklı kadrajlara kayar (geniş plan → yakın planlar) */
+.cam{overflow:hidden}
+.cam img{transform-origin:50% 50%;will-change:transform;animation:var(--cam) 26s infinite;animation-play-state:paused}
+.cam.run img{animation-play-state:running}
+.cam:hover img,.cam:focus-visible img{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.cam img{animation:none}}
+@keyframes cam-motor{0.0%,11.2%{transform:scale(1.0) translate(-0.00%,-0.00%);animation-timing-function:cubic-bezier(.45,0,.25,1)}25.0%,36.2%{transform:scale(1.8) translate(-6.00%,-18.00%);animation-timing-function:cubic-bezier(.45,0,.25,1)}50.0%,61.2%{transform:scale(2.5) translate(-17.00%,-14.00%);animation-timing-function:cubic-bezier(.45,0,.25,1)}75.0%,86.2%{transform:scale(2.3) translate(8.00%,-22.00%);animation-timing-function:cubic-bezier(.45,0,.25,1)}100%{transform:scale(1.0) translate(-0.00%,-0.00%)}}
+.cam-motor{--cam:cam-motor}
+@keyframes cam-disk{0.0%,11.2%{transform:scale(1.0) translate(-0.00%,-0.00%);animation-timing-function:cubic-bezier(.45,0,.25,1)}25.0%,36.2%{transform:scale(2.3) translate(3.00%,26.00%);animation-timing-function:cubic-bezier(.45,0,.25,1)}50.0%,61.2%{transform:scale(2.0) translate(2.00%,0.00%);animation-timing-function:cubic-bezier(.45,0,.25,1)}75.0%,86.2%{transform:scale(2.0) translate(25.00%,-20.00%);animation-timing-function:cubic-bezier(.45,0,.25,1)}100%{transform:scale(1.0) translate(-0.00%,-0.00%)}}
+.cam-disk{--cam:cam-disk}
+@keyframes cam-uc{0.0%,11.2%{transform:scale(1.0) translate(-0.00%,-0.00%);animation-timing-function:cubic-bezier(.45,0,.25,1)}25.0%,36.2%{transform:scale(2.1) translate(7.00%,-18.00%);animation-timing-function:cubic-bezier(.45,0,.25,1)}50.0%,61.2%{transform:scale(1.9) translate(-7.00%,16.00%);animation-timing-function:cubic-bezier(.45,0,.25,1)}75.0%,86.2%{transform:scale(2.2) translate(-24.00%,-25.00%);animation-timing-function:cubic-bezier(.45,0,.25,1)}100%{transform:scale(1.0) translate(-0.00%,-0.00%)}}
+.cam-uc{--cam:cam-uc}
+
+/* Warp Weft · metinler: künye, fikir, sonuç */
+.ww-facts li{gap:2px}
+.ww-facts li>span{order:0;font-size:11px}
+.ww-facts b{font-size:clamp(20px,2vw,28px);line-height:1.15;margin-top:4px;text-transform:none;letter-spacing:0}
+.ww-facts small{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:none}
+.ww-idea{max-width:var(--maxw);margin-inline:auto;padding:clamp(56px,8vw,110px) max(5vw,18px) 0;box-sizing:content-box;display:flex;flex-direction:column;gap:10px}
+.ww-idea h2{margin:0 0 6px;font:800 clamp(32px,4.4vw,64px)/.95 var(--display);font-stretch:74%;letter-spacing:-.02em}
+.ww-idea-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,48px)}
+.ww-idea-cols p{margin:0;color:var(--muted);font-size:clamp(16px,1.25vw,18px);line-height:1.6}
+.ww-sec .ch-hint2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--clay-text)}
+.ww-end .kicker{margin:0}
+.ww-end .ww-end-t{max-width:30ch}
+@media(max-width:720px){.ww-idea{padding-left:var(--gut)!important;padding-right:var(--gut)!important}.ww-idea-cols{grid-template-columns:1fr}}
+
+/* karakter seçimi doğrudan seçim ekranındaki portrelerden */
+.ch-info .ch-sel{position:absolute;inset:0;border-radius:12px;overflow:hidden;background:var(--paper2);cursor:default}
+.ch-sel img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+.ch-hot{position:absolute;top:72.59%;width:8.18%;height:14.54%;padding:0;border:2px solid transparent;border-radius:3px;background:transparent;cursor:pointer;
+  transition:border-color .2s,box-shadow .2s,transform .2s}
+.ch-hot:hover{border-color:rgba(255,255,255,.9);transform:translateY(-3%)}
+.ch-hot[aria-pressed="true"]{border-color:var(--clay);box-shadow:0 0 0 2px rgba(255,255,255,.85),0 6px 18px rgba(0,0,0,.35)}
+.ch-hot:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ch-tag b{font-weight:600;font-size:inherit}
+.ch-pick{position:absolute;right:12px;top:12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:rgba(var(--paper-rgb),.85);color:var(--clay-text);pointer-events:none}
+@media(min-width:881px){.ww-ch .ch-tabs{display:none}
+  /* düğme satırı gizli: kart, üst menü ile ekranın altı arasındaki yüksekliğin tamamını kullanabilir */
+  .ww-ch{--H:min(calc(100svh - 160px),calc((var(--cw) - 2 * clamp(16px,2vw,24px) - 2px - clamp(16px,2vw,24px)) / 2.34),900px)}
+  .ch-body{margin-inline:auto}}
+@media(max-width:880px){.ch-tab img{display:none}.ch-tab{padding:9px 16px}.ch-pick{display:none}.ch-info .ch-sel{position:relative;aspect-ratio:16/9}}
+
+/* büyük görselli kartlar ekrana sığsın: kısa ekranlarda yükseklik ekranla sınırlanır */
+.works-3d .view-product,.works-game .shot{max-height:calc(100svh - 150px)}
+
 /* yeme tıklanabilir */
 html.on-food, html.on-food body{cursor:pointer}
 /* giriş: sırayla yazılan sorular */
@@ -555,9 +695,82 @@ html.cur-on .cur{opacity:1}
   transition:opacity .2s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
 .q-kicker .ch.hit{color:transparent;transform:translate(var(--dx),var(--dy)) rotate(var(--r));transition:color .12s ease,transform .3s cubic-bezier(.2,.8,.2,1)}
 .q-kicker .ch.hit::after{opacity:.85;transform:scale(1)}
-@media (prefers-reduced-motion:reduce){.q-kicker .ch,.q-kicker .ch::after{transition:none}.q-kicker .ch.hit{transform:none}}
+.q-kicker .ch.eaten{color:transparent;transform:none}
+.q-kicker .ch.eaten::after{animation:ch-eat .34s ease-out forwards}
+@keyframes ch-eat{0%{opacity:.9;transform:scale(1);background:var(--clay)}100%{opacity:0;transform:scale(.2);background:var(--clay)}}
+@media (prefers-reduced-motion:reduce){.q-kicker .ch,.q-kicker .ch::after{transition:none}.q-kicker .ch.hit{transform:none}.q-kicker .ch.eaten::after{animation:none}}
 .q-kicker .q.ans{color:var(--clay-text);font-weight:500}
 
 /* düğmeler: dolgu rengi küçük yazıya uygun koyulukta */
 .btn-fill{background:var(--clay-fill);color:var(--on-clay)}
 .btn-fill:hover{background:var(--clay-hover)}
+
+/* açılış: önce yalnızca iki kare göz; yılanın başı geçince "yenir" ve gözlerin yeri delik (göz) olur */
+.intro-dots rect{transform-box:fill-box;transform-origin:center;opacity:0;transform:scale(.6);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.intro.dots .intro-dots rect{opacity:1;transform:none}
+.intro.dots .intro-dots rect.eaten{opacity:0;transform:scale(.2);transition:opacity .16s ease,transform .18s ease-in}
+
+/* ===== MOBİL DÜZEN: iki yanda yılan rayı =====
+   Dar ekranda içerik iki yandan 44 px içeride durur. Böylece en soldaki ve en sağdaki ızgara
+   sütunları sayfanın başından sonuna boş kalır; yılan aşağı inerken sıkışmaz, yazıların üstüne çıkmaz. */
+@media (max-width:720px){
+  :root{--gut:44px}
+  main > section,.page-head,.works-3d{padding-left:var(--gut)!important;padding-right:var(--gut)!important}
+  .play-bar{left:var(--gut)!important;right:var(--gut)!important}
+  .foot{width:calc(100% - 2 * var(--gut))!important}
+  .folders{margin-right:0}
+}
+/* üst çubuk her zaman buzlu cam: yılan altından geçerken menüyle karışmaz */
+.nav{background:rgba(var(--paper-rgb),.72);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+/* soru satırı dar ekranda kelime kelime alt satıra geçer (taşmaz) */
+.q-kicker{min-width:0;max-width:100%;flex-wrap:wrap}
+.q-kicker .q{white-space:normal}
+.q-kicker .w{display:inline-block;white-space:nowrap}
+.q-kicker .ch.sp{display:inline;white-space:normal}
+.q-kicker .ch.sp.off{display:none}
+.q-kicker{flex-wrap:nowrap;align-items:flex-start}
+.q-kicker .q{flex:0 1 auto;min-width:0}
+.q-kicker{align-items:baseline}.q-kicker::before{flex:none;transform:translateY(1px)}
+
+/* ===== MOBİL: yılan yarı saydam (yazılar altından okunur) ===== */
+/* mobilde yılan artık saydam değil: ince (13 px) ve adaçayı renginde */
+
+/* ===== MOBİL OYUN PENCERESİ ===== */
+.mg{position:fixed;inset:0;z-index:150;display:none;flex-direction:column;gap:12px;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+  background:var(--paper);touch-action:none;overscroll-behavior:contain}
+.mg.on{display:flex}
+html.mg-open,html.mg-open body{overflow:hidden}
+.mg-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mg-score{margin:0;font-size:13px;letter-spacing:.06em;color:var(--muted)}
+.mg-score b{color:var(--ink);font-weight:500}
+.mg-sep{margin:0 4px}
+.mg-close{width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:transparent;color:var(--ink);font-size:16px;cursor:pointer}
+.mg-field{position:relative;flex:1;min-height:0;display:grid;place-items:center;border:1px solid var(--ink);border-radius:14px;background:var(--card);overflow:hidden}
+.mg-cv{display:block}
+.mg-msg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;max-width:calc(100% - 28px);text-align:center;font-size:12px;letter-spacing:.04em;
+  color:var(--card);background:var(--ink);padding:8px 12px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none}
+.mg-msg.on{opacity:1}
+.mg-pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:8px;justify-content:center}
+.mg-pad button{border:1px solid var(--ink);border-radius:12px;background:transparent;color:var(--ink);font-size:20px;cursor:pointer;touch-action:manipulation}
+.mg-pad button:active{background:var(--ink);color:var(--paper)}
+.mg-pad [data-d="up"]{grid-column:2;grid-row:1}
+.mg-pad [data-d="left"]{grid-column:1;grid-row:2}
+.mg-pad [data-d="down"]{grid-column:2;grid-row:2}
+.mg-pad [data-d="right"]{grid-column:3;grid-row:2}
+
+/* ===== YILAN KATMANI: noktalı ızgaranın hemen üstünde, tüm öğelerin altında ===== */
+.snake-canvas{z-index:0}
+main,.foot{position:relative;z-index:1}
+.page-bites{z-index:2}
+.snake-top{position:fixed;inset:0;width:100vw;height:100vh;display:block;pointer-events:none;z-index:2}
+html.inspecting .snake-top{display:none}
+
+/* mobil oyun: kenarı görünen bir duvar; yön düğmeleri yok, kaydırarak oynanır */
+.mg-field{border:0;background:transparent}
+.mg-cv{border:2px solid var(--ink);border-radius:6px;background:var(--card);box-sizing:content-box}
+.mg-hint{margin:0;text-align:center;font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.mg-tools{display:flex;align-items:center;gap:10px}
+.mg .sound-btn{display:inline-flex}
+/* telefonda ses düğmesi oyun penceresinde; ilk bölümdeki gizlenir */
+@media (max-width:720px){.play-bar .sound-btn{display:none}}
+.mg-hint{font-size:13px;color:var(--ink);padding:4px 0 2px}

@@ -20,8 +20,32 @@
   cv.classList.add('snake-canvas'); document.body.appendChild(cv);
   bites.classList.add('page-bites'); document.body.appendChild(bites);
   const ctx = cv.getContext('2d');
+  // üst katman: yılan yalnızca soru satırının alanında yazıların üstünde görünür
+  const topCv = document.createElement('canvas');
+  topCv.className = 'snake-top'; topCv.setAttribute('aria-hidden', 'true');
+  document.body.insertBefore(topCv, bites);
+  const tctx = topCv.getContext('2d');
+  const drawTop = () => {
+    if (topCv.width !== cv.width || topCv.height !== cv.height) { topCv.width = cv.width; topCv.height = cv.height; }
+    tctx.setTransform(1, 0, 0, 1, 0, 0);
+    tctx.clearRect(0, 0, topCv.width, topCv.height);
+    if (document.documentElement.classList.contains('inspecting')) return;
+    const sx = window.scrollX, sy = window.scrollY;
+    document.querySelectorAll('.q-kicker').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > window.innerHeight) return;
+      // alan hücre çizgilerine oturur: kare yarıda kesilmez
+      const x0 = Math.floor((r.left + sx) / CELL) * CELL - sx, y0 = Math.floor((r.top + sy) / CELL) * CELL - sy;
+      const x1 = Math.ceil((r.right + sx) / CELL) * CELL - sx, y1 = Math.ceil((r.bottom + sy) / CELL) * CELL - sy;
+      const X = Math.max(0, Math.round(x0 * dpr)), Y = Math.max(0, Math.round(y0 * dpr));
+      const w = Math.min(cv.width, Math.round(x1 * dpr)) - X, h = Math.min(cv.height, Math.round(y1 * dpr)) - Y;
+      if (w > 0 && h > 0) tctx.drawImage(cv, X, Y, w, h, X, Y, w, h);
+    });
+  };
 
-  const CELL = 26; // CSS'teki --cell ile aynı: yılan sayfanın nokta ızgarasına oturur
+  // kare boyu: masaüstünde ızgarayla aynı (26 px); telefonda yarısı (13 px) — dar ekranda yılan daha ince ve zarif
+  const cellFor = () => (window.matchMedia('(max-width: 720px)').matches ? 13 : 26);
+  let CELL = cellFor();
   const COL = {
     light: { body: '#2A2522', eye: '#ECE7E1' },
     dark: { body: '#E2C0AE', eye: '#221E1B' },
@@ -31,6 +55,8 @@
   const readTheme = () => {
     const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
     COL.light.body = v('--ink'); COL.light.eye = v('--paper');
+    // kendi kendine dolaşırken adaçayı (başlıkla yarışmasın); oyunda koyu mürekkep
+    COL.calm = v('--sage') || '#9FAA9C';
     COL.food = v('--clay'); COL.foodIn = v('--food-in'); COL.dead = v('--clay');
   };
   readTheme();
@@ -88,26 +114,27 @@
     level: () => { tone(523, 0.08); tone(659, 0.08, { at: 0.09 }); tone(784, 0.14, { at: 0.18 }); },
     pop: () => tone(1250, 0.035, { type: 'triangle', vol: 0.7 })
   };
-  const sndBtn = document.querySelector('.sound-btn');
-  const sndUI = () => {
-    if (!sndBtn) return;
-    sndBtn.setAttribute('aria-pressed', String(soundOn));
-    sndBtn.querySelector('.sound-lbl').textContent = soundOn ? T('Ses açık', 'Sound on') : T('Ses kapalı', 'Sound off');
-  };
-  if (sndBtn) {
+  // ses düğmeleri: masaüstünde oyun çubuğunda, telefonda oyun penceresinde. Hepsi aynı ayarı paylaşır.
+  const sndBtns = () => [...document.querySelectorAll('.sound-btn')];
+  const sndUI = () => sndBtns().forEach((b) => {
+    b.setAttribute('aria-pressed', String(soundOn));
+    b.querySelector('.sound-lbl').textContent = soundOn ? T('Ses açık', 'Sound on') : T('Ses kapalı', 'Sound off');
+  });
+  const toggleSound = () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem('gs-snake-sound', soundOn ? '1' : '0'); } catch (e) {}
     sndUI();
-    sndBtn.addEventListener('click', () => {
-      soundOn = !soundOn;
-      try { localStorage.setItem('gs-snake-sound', soundOn ? '1' : '0'); } catch (e) {}
-      sndUI();
-      if (soundOn) {
-        SFX.start();
-        // bulunduğu ortam sesi engelliyorsa düğmede belirt
-        setTimeout(() => { if (soundOn && (!actx || actx.state !== 'running')) sndBtn.querySelector('.sound-lbl').textContent = T('Ses engellendi', 'Sound blocked'); }, 600);
-      }
-    });
-    new MutationObserver(sndUI).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  }
+    if (soundOn) {
+      SFX.start();
+      // bulunduğu ortam sesi engelliyorsa düğmede belirt
+      setTimeout(() => { if (soundOn && (!actx || actx.state !== 'running')) sndBtns().forEach((b) => { b.querySelector('.sound-lbl').textContent = T('Ses engellendi', 'Sound blocked'); }); }, 600);
+    }
+  };
+  document.addEventListener('click', (e) => { const b = e.target.closest('.sound-btn'); if (b) toggleSound(); });
+  sndUI();
+  new MutationObserver(sndUI).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  // mobil oyun penceresi (minigame.js) için
+  window.gsSound = { play: (n) => SFX[n] && SFX[n](), refresh: sndUI };
 
   const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   const DLIST = [DIRS.up, DIRS.right, DIRS.down, DIRS.left];
@@ -120,7 +147,25 @@
 
   let cols = 0, rows = 0, dpr = 1, solid = new Uint8Array(0), dark = new Uint8Array(0), soft = new Uint8Array(0);
   // soru satırı ziyareti: yılan ~30–40 sn'de bir bilerek sorunun üstünden geçer ("çözüm bizde")
-  let qCells = [], visit = null, visitAt = performance.now() + 9000 + Math.random() * 6000, visitSteps = 0;
+  let qCells = [], visit = null;
+  // baskın: yem kalkar, yılan soru satırına saldırıp harfleri tek tek yer
+  let raid = false, raidAt = performance.now() + 12000 + Math.random() * 8000, raidSteps = 0, raidEaten = 0;
+  const endRaid = () => {
+    if (!raid) return;
+    raid = false; raidEaten = 0;
+    if (window.gsQuestion) window.gsQuestion.end();
+    raidAt = performance.now() + 25000 + Math.random() * 15000;
+    if (mode === 'auto') { placeFood(); if (snake.length >= autoMax) seekWall = true; }
+  };
+  // hedefler: kalan her harfin ortasındaki kare
+  const raidGoals = () => {
+    const g = new Set();
+    for (const [x0, y0, x1, y1] of window.gsQuestion.targets()) {
+      const x = Math.floor((x0 + x1) / 2 / CELL), y = Math.floor((y0 + y1) / 2 / CELL);
+      if (inside(x, y) && open(x, y)) g.add(idx(x, y));
+    }
+    return g;
+  };
   let heroY0 = 0, heroY1 = 0, navH = 64;
   let snake = [], dir = DIRS.left, queue = [], food = null, noPath = 0, lastTail = null, level = 1, shed = [];
   let mode = 'auto'; // auto | play | over
@@ -178,6 +223,20 @@
   const glyphCache = new Map();
   const charRange = document.createRange();
   const STRETCH = (p) => (p <= 56 ? 'ultra-condensed' : p <= 68 ? 'extra-condensed' : p <= 81 ? 'condensed' : p <= 93 ? 'semi-condensed' : 'normal');
+  // taşan içeriği gizleyen ya da kaydıran kapsayıcılar (ör. yatay kayan klasör sekmeleri): görünmeyen kısım duvar değildir
+  let clipCache = new Map();
+  const clipOf = (el, sx, sy) => {
+    if (clipCache.has(el)) return clipCache.get(el);
+    let c = [-1e9, -1e9, 1e9, 1e9];
+    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+        const r = e.getBoundingClientRect();
+        c = [Math.max(c[0], r.left + sx), Math.max(c[1], r.top + sy), Math.min(c[2], r.right + sx), Math.min(c[3], r.bottom + sy)];
+      }
+    }
+    clipCache.set(el, c); return c;
+  };
   const glyphCells = (n, sx, sy) => {
     const el = n.parentElement, cs = getComputedStyle(el);
     charRange.selectNodeContents(n);
@@ -185,7 +244,8 @@
     if (b.width < 1 || b.height < 1) return [];
     const L = Math.floor(b.left + sx) - 3, T = Math.floor(b.top + sy) - 3;
     const W = Math.ceil(b.width) + 6, H = Math.ceil(b.height) + 6;
-    const sig = [L, T, W, H, cols, n.nodeValue, cs.font, cs.letterSpacing, cs.textTransform].join('|');
+    const clip = clipOf(el, sx, sy);
+    const sig = [L, T, W, H, cols, n.nodeValue, cs.font, cs.letterSpacing, cs.textTransform, clip.map(Math.round)].join('|');
     const hit = glyphCache.get(n);
     if (hit && hit.sig === sig) return hit.cells;
     if (W * H > 4e6) return []; // aşırı büyük düğüm (olmamalı)
@@ -217,7 +277,8 @@
       // karede gerçekten mürekkep var mı (harfin taşma payı gibi birkaç piksel sayılmaz)
       let count = 0;
       for (let y = py0; y < py1 && count < 6; y += 2) for (let x = px0; x < px1; x += 2) { if (data[(y * W + x) * 4 + 3] > 80 && ++count >= 6) break; }
-      if (count >= 6) cells.push(idx(gx, gy));
+      const ccx = gx * CELL + CELL / 2, ccy = gy * CELL + CELL / 2;
+      if (count >= 6 && ccx >= clip[0] && ccx <= clip[2] && ccy >= clip[1] && ccy <= clip[3]) cells.push(idx(gx, gy));
     }
     glyphCache.set(n, { sig, cells });
     return cells;
@@ -230,9 +291,11 @@
     const filled = media || alpha(cs.backgroundColor) > 0.05 || cs.backgroundImage !== 'none';
     const bw = ['Top', 'Right', 'Bottom', 'Left'].map((k) => (cs['border' + k + 'Style'] !== 'none' && alpha(cs['border' + k + 'Color']) > 0.05 ? parseFloat(cs['border' + k + 'Width']) || 0 : 0));
     if (!filled && !bw.some((w) => w > 0)) return;
+    const clip = clipOf(el, sx, sy);
     for (const r of el.getClientRects()) {
       if (r.width < 1 || r.height < 1) continue;
       const x0 = r.left + sx, y0 = r.top + sy, w = r.width, h = r.height;
+      const inClip = (gx, gy) => { const cx = gx * CELL + CELL / 2, cy = gy * CELL + CELL / 2; return cx >= clip[0] && cx <= clip[2] && cy >= clip[1] && cy <= clip[3]; };
       const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2);
       const inRound = (px, py, ix, iy, iw, ih, rr) => {
         if (px < ix || py < iy || px > ix + iw || py > iy + ih) return false;
@@ -250,7 +313,7 @@
         for (const [a1, b1, a2, b2] of sides) {
           // çizginin gerçekten geçtiği kareler (kareye 1 pikselden az değen sayılmaz)
           for (let gy = Math.max(0, Math.floor((b1 + 1) / CELL)); gy <= Math.min(rows - 1, Math.floor((b2 - 1) / CELL)); gy++)
-            for (let gx = Math.max(0, Math.floor((a1 + 1) / CELL)); gx <= Math.min(cols - 1, Math.floor((a2 - 1) / CELL)); gx++) solid[idx(gx, gy)] = 1;
+            for (let gx = Math.max(0, Math.floor((a1 + 1) / CELL)); gx <= Math.min(cols - 1, Math.floor((a2 - 1) / CELL)); gx++) if (inClip(gx, gy)) solid[idx(gx, gy)] = 1;
         }
         continue;
       }
@@ -263,17 +326,19 @@
           const px = gx * CELL + 3 + c * 6.67, py = gy * CELL + 3 + a * 6.67;
           if (inRound(px, py, x0, y0, w, h, rad)) hits++;
         }
-        if (hits >= 8) solid[idx(gx, gy)] = 1;
+        if (hits >= 8 && inClip(gx, gy)) solid[idx(gx, gy)] = 1;
       }
     }
   };
 
   // ---- duvarlar: sayfadaki yazılar ve dolu öğeler ----
   const measure = () => {
+    const nc = cellFor();
+    if (nc !== CELL) { CELL = nc; snake = []; food = null; glyphCache.clear(); }
     const de = document.documentElement;
     const W = de.clientWidth, H = Math.max(de.scrollHeight, document.body.scrollHeight);
     const sx = window.scrollX, sy = window.scrollY;
-    visCache = new Map();
+    visCache = new Map(); clipCache = new Map();
     cols = Math.floor(W / CELL); rows = Math.floor(H / CELL);
     solid = new Uint8Array(cols * rows); dark = new Uint8Array(rows); soft = new Uint8Array(cols * rows);
     // soru satırı: yılan üstünden geçer (harfler dağılır), yem oraya düşmez
@@ -323,7 +388,7 @@
     const cw = Math.round(window.innerWidth * dpr), ch = Math.round(window.innerHeight * dpr);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     if (!snake.length) resetSnake();
-    if (!food || solid[idx(food[0], food[1])]) placeFood();
+    if (!raid && (!food || solid[idx(food[0], food[1])])) placeFood();
   };
 
   let shedAt = 0, tickNow = 95, noLerp = false, burst = [], burstAt = 0, hit = null;
@@ -434,17 +499,17 @@
     const blocked = (x, y) => !open(x, y) || onSnake(x, y, true) || (cage && !inBlock(x, y));
     const start = idx(hx, hy), q = [start]; seen[start] = 1;
     let found = -1;
-    // ziyaret zamanı geldiyse hedef, soru satırındaki bir harf
-    if (!visit && !seekWall && !cage && performance.now() > visitAt && qCells.length) {
-      const [y0, y1] = view(), c = qCells[(Math.random() * qCells.length) | 0];
-      if (c[1] >= y0 && c[1] <= y1 && hy >= y0 - 2 && hy <= y1 + 2) { visit = c; visitSteps = 0; }
-      else visitAt = performance.now() + 4000;
+    // baskın zamanı geldiyse yem kalkar, hedef soru satırındaki harfler olur
+    const Qz = window.gsQuestion;
+    if (!raid && !seekWall && !cage && performance.now() > raidAt) {
+      const [y0, y1] = view();
+      if (Qz && Qz.ready() && hy >= y0 - 2 && hy <= y1 + 2) { raid = true; raidSteps = 0; raidEaten = 0; food = null; Qz.begin(); }
+      else raidAt = performance.now() + 4000;
     }
-    if (visit && (soft[idx(hx, hy)] && Math.abs(hy - visit[1]) <= 0 && Math.abs(hx - visit[0]) <= 2 || ++visitSteps > 90)) {
-      visit = null; visitAt = performance.now() + 30000 + Math.random() * 10000;
-    }
-    const goal = visit || food;
-    if (goal) for (let qi = 0; qi < q.length && found < 0; qi++) {
+    let goals = null;
+    if (raid) { goals = Qz ? raidGoals() : new Set(); if (!goals.size || ++raidSteps > 500 || cage) { endRaid(); goals = null; } }
+    const goal = food;
+    if (goals || goal) for (let qi = 0; qi < q.length && found < 0; qi++) {
       const c = q[qi], cx = c % cols, cy = (c / cols) | 0;
       for (const d of DLIST) {
         const [nx, ny] = nb(cx, cy, d);
@@ -452,7 +517,7 @@
         const ni = idx(nx, ny);
         if (seen[ni] || blocked(nx, ny)) continue;
         seen[ni] = 1; prev[ni] = c; q.push(ni);
-        if (nx === goal[0] && ny === goal[1]) { found = ni; break; }
+        if (goals ? goals.has(ni) : (nx === goal[0] && ny === goal[1])) { found = ni; break; }
       }
     }
     if (found >= 0) {
@@ -462,7 +527,7 @@
       const to = [c % cols, (c / cols) | 0];
       return DLIST.find((d) => same(nb(hx, hy, d), to));
     }
-    if (visit) { visit = null; visitAt = performance.now() + 15000; } // ulaşılamadı: sonra yeniden dene
+    if (raid) { if (++noPath > 40) endRaid(); } // gövde yolu geçici kapatmış olabilir: dolaşıp yeniden dener, uzun sürerse baskın biter
     else if (++noPath > 30) placeFood(); // ulaşılamayan yem: yenisini at
     let bestD = null, bestN = -1;
     for (const d of DLIST) {
@@ -496,12 +561,13 @@
   const die = () => {
     if (!snake.length) { toAuto(); return; }
     const wasPlay = mode === 'play';
+    if (raid) { raid = false; raidEaten = 0; if (window.gsQuestion) window.gsQuestion.end(); raidAt = performance.now() + 25000 + Math.random() * 15000; }
     mode = 'over';
     const now = performance.now();
     hit = nb(snake[0][0], snake[0][1], dir);
     burst = [];
     snake.forEach(([x, y], i) => {
-      const c = (dark[y] ? COL.dark : COL.light).body, h = CELL / 2;
+      const c = wasPlay ? COL.light.body : COL.calm, h = CELL / 2;
       for (const [qx, qy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
         const ang = Math.atan2(qy - 0.5, qx - 0.5) + (Math.random() - 0.5) * 0.9;
         const sp = 10 + Math.random() * 22;
@@ -530,6 +596,19 @@
       die(); return;
     }
     snake.unshift(head); noLerp = false;
+    // soru satırındaki harfler yem gibi yenir; her dört harfte bir kare uzar
+    let grow = false;
+    if (mode === 'auto' && window.gsQuestion) {
+      // etki alanı başın çevresine genişler: büyük harf ve küçük harf aynı geçişte yenir
+      const px = CELL * 0.5, py = CELL;
+      const n = window.gsQuestion.eatRect(head[0] * CELL - px, head[1] * CELL - py, head[0] * CELL + CELL + px, head[1] * CELL + CELL + py);
+      if (n) {
+        if (!raid) { raid = true; raidSteps = 0; raidEaten = 0; food = null; }
+        pops.push({ x: head[0], y: head[1], t: performance.now() }); // sessiz: ses yalnızca ziyaretçinin kendi eylemlerinde çalar
+        for (let k = 0; k < n; k++) if (++raidEaten % 4 === 0) grow = true;
+        if (!window.gsQuestion.left()) endRaid();
+      }
+    }
     if (eat) {
       const f = FOODS[eaten++ % FOODS.length];
       bite(head[0], head[1], (mode === 'play' ? '+1 ' : '') + T(f[0], f[1]));
@@ -544,7 +623,8 @@
         bite(head[0], head[1], T(`Deri değiştirdi · Seviye ${level}`, `Shed skin · Level ${level}`));
       }
       placeFood();
-    } else lastTail = snake.pop();
+    } else if (grow) lastTail = null;
+    else lastTail = snake.pop();
   };
 
   // yeme tıklanınca yok olur, hemen başka bir boş yere düşer (her sayfada)
@@ -589,12 +669,12 @@
     document.documentElement.classList.toggle('on-food', foodAt(e.clientX, e.clientY) && !e.target.closest('a, button, input, textarea, select'));
   }, { passive: true });
 
-  const draw = () => {
+  const drawBase = () => {
     ctx.setTransform(dpr, 0, 0, dpr, -window.scrollX * dpr, -window.scrollY * dpr);
     ctx.clearRect(window.scrollX, window.scrollY, window.innerWidth, window.innerHeight);
     const vy0 = Math.floor(window.scrollY / CELL) - 1, vy1 = vy0 + Math.ceil(window.innerHeight / CELL) + 2;
     if (food && food[1] >= vy0 && food[1] <= vy1) {
-      const [fx, fy] = food, p = 5, q = 9;
+      const [fx, fy] = food, p = CELL * 0.2, q = CELL * 0.35;
       ctx.fillStyle = COL.food; ctx.fillRect(fx * CELL + p, fy * CELL + p, CELL - p * 2, CELL - p * 2);
       ctx.fillStyle = COL.foodIn; ctx.fillRect(fx * CELL + q, fy * CELL + q, CELL - q * 2, CELL - q * 2);
     }
@@ -636,7 +716,7 @@
       ctx.globalAlpha = 1;
       return;
     }
-    const col = (y) => (dark[y] ? COL.dark : COL.light).body;
+    const col = () => (mode === 'auto' ? COL.calm : COL.light.body);
     const t = noLerp ? 1 : smooth;
     // gövde (baş hariç) tam hücre; kuyruk eski yerinden yenisine kayar; baş bir önceki hücreden ileri kayar
     for (let i = 1; i < snake.length; i++) {
@@ -656,7 +736,7 @@
       const th = Math.abs(hx0 - prevH[0]) + Math.abs(hy - prevH[1]) > 1 ? 1 : t;
       const fx2 = prevH[0] + (hx0 - prevH[0]) * th, fy2 = prevH[1] + (hy - prevH[1]) * th;
       ctx.fillStyle = col(hy); ctx.fillRect(fx2 * CELL, fy2 * CELL, CELL, CELL);
-      const e = 5, m = 5, px = fx2 * CELL, py = fy2 * CELL;
+      const e = Math.max(3, Math.round(CELL * 0.2)), m = Math.max(2, Math.round(CELL * 0.19)), px = fx2 * CELL, py = fy2 * CELL;
       const E = dir === DIRS.right ? [[px + CELL - m - e, py + m], [px + CELL - m - e, py + CELL - m - e]]
         : dir === DIRS.left ? [[px + m, py + m], [px + m, py + CELL - m - e]]
         : dir === DIRS.up ? [[px + m, py + m], [px + CELL - m - e, py + m]]
@@ -664,6 +744,8 @@
       ctx.fillStyle = (dark[hy] ? COL.dark : COL.light).eye; E.forEach(([x, y]) => ctx.fillRect(x, y, e, e));
     }
   };
+
+  const draw = () => { drawBase(); drawTop(); };
 
   const loop = (now) => {
     raf = 0;
@@ -676,11 +758,12 @@
     } else {
       // takip: yem ekranın dışında kalırsa yenisini görünen alana at
       const [y0, y1] = view();
-      if (mode === 'auto' && (!food || food[1] < y0 || food[1] > y1)) placeFood();
+      if (mode === 'auto' && !raid && (!food || food[1] < y0 || food[1] > y1)) placeFood();
       // yılan ekranın dışındaysa ölmeden, sayfanın içinden yol bularak hızlanıp yetişir
       const hy = snake.length ? snake[0][1] : y0;
       const far = hy < y0 ? y0 - hy : hy > y1 ? hy - y1 : 0;
-      const target = far > 2 ? Math.max(34, 70 - far * 0.8) : 95;
+      const base = CELL < 20 ? 62 : 95;
+      const target = far > 2 ? Math.max(CELL < 20 ? 24 : 34, base * 0.74 - far * 0.8) : base;
       tick = tickNow += (target - tickNow) * 0.08; // hız yumuşak değişir
     }
     acc += Math.min(now - last, 250); last = now;
@@ -730,7 +813,12 @@
     if (mode === 'over') return;
     toPlay(); turn(DIRS[k]);
   });
-  hero.querySelector('.play-btn').addEventListener('click', toPlay);
+  // telefonda sayfa dar: oyun ayrı, boş bir tam ekran pencerede açılır (minigame.js)
+  const smallScreen = () => window.matchMedia('(max-width: 720px), (hover: none) and (pointer: coarse)').matches;
+  hero.querySelector('.play-btn').addEventListener('click', () => {
+    if (smallScreen() && window.gsMiniGame) { window.gsMiniGame.open(); return; }
+    toPlay();
+  });
   pad.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (mode !== 'play') toPlay(); turn(DIRS[b.dataset.dir]); }));
   let sw = null;
   hero.addEventListener('pointerdown', (e) => { if (mode === 'play') sw = { x: e.clientX, y: e.clientY }; });
