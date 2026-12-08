@@ -22,12 +22,12 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="img/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="icon" href="img/logo.svg?v=202612090039" type="image/svg+xml" sizes="any">
+<link rel="icon" href="img/logo.svg?v=202612090047" type="image/svg+xml" sizes="any">
 <!-- yazı tipleri sitenin içinde (fonts/) -->
 <link rel="preload" href="fonts/archivo-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/plex-sans-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=202612090039">
-<link rel="stylesheet" href="css/style.css?v=202612090039">
+<link rel="stylesheet" href="css/fonts.css?v=202612090047">
+<link rel="stylesheet" href="css/style.css?v=202612090047">
 <script>
   // açılış ekranı: yalnızca siteye ilk girişte ve sayfa yenilenince.
   // Site içinden (ör. 3D sayfasından) dönerken ya da geri tuşuyla gelince gösterilmez; sayfa yumuşakça belirir.
@@ -162,22 +162,18 @@
 
 <!-- 5. HAKKIMDA + SÜREÇ -->
 <section class="about band" id="hakkimda">
-  <figure class="about-shot" aria-labelledby="about-cap">
-    <picture>
-      <source media="(max-width: 720px)" srcset="img/hakkimda-m.webp" width="900" height="947">
-      <img src="img/hakkimda.webp" srcset="img/hakkimda-1200.webp 1200w, img/hakkimda.webp 2000w" sizes="(max-width: 1400px) 92vw, 1300px" alt="Ömer Faruk Günergök, eldivenli eliyle kalemi duvardaki tasarım yüzeyine dayamış, yeşil bir çizgi çekiyor" data-i18n-alt="a-img-alt" width="2000" height="769" loading="lazy" decoding="async">
-    </picture>
-    <figcaption id="about-cap" class="mono"><span data-i18n="a-cap">Stüdyoda · çizginin başladığı yer</span></figcaption>
-  </figure>
   <div class="about-grid">
-    <div>
+    <figure class="about-shot">
+      <img src="img/hakkimda-m.webp" srcset="img/hakkimda-m.webp 900w, img/hakkimda-k.webp 1300w" sizes="(max-width: 900px) 92vw, 46vw" alt="Ömer Faruk Günergök, eldivenli eliyle kalemi duvardaki tasarım yüzeyine dayamış, yeşil bir çizgi çekiyor" data-i18n-alt="a-img-alt" width="1300" height="1368" loading="lazy" decoding="async">
+    </figure>
+    <div class="about-copy">
       <p class="mono kicker" data-i18n="a-title">Hakkımda</p>
       <blockquote class="quote reveal"><p data-i18n="a-quote">“Tasarlamak, düz yazıyı şiire dönüştürmektir.”</p><cite class="mono">Paul Rand</cite></blockquote>
-    </div>
-    <div class="about-text reveal">
-      <p class="about-name">Ömer Faruk Günergök</p>
-      <p class="mono muted" data-i18n="a-role">Grafik Tasarımcı</p>
-      <p data-i18n="a-body">Benim için iyi tasarım, bir markanın söylemek istediğini en kısa ve en net yoldan söylemesidir. Fazlalığı ayıklar, öze odaklanır ve bunu insanların akılda tutacağı bir biçime dönüştürürüm.</p>
+      <div class="about-text reveal">
+        <p class="about-name">Ömer Faruk Günergök</p>
+        <p class="mono muted" data-i18n="a-role">Grafik Tasarımcı</p>
+        <p data-i18n="a-body">Benim için iyi tasarım, bir markanın söylemek istediğini en kısa ve en net yoldan söylemesidir. Fazlalığı ayıklar, öze odaklanır ve bunu insanların akılda tutacağı bir biçime dönüştürürüm.</p>
+      </div>
     </div>
   </div>
   <div class="process" id="surec">
@@ -250,11 +246,11 @@
 
 <canvas class="gl" aria-hidden="true"></canvas>
 
-<script src="js/intro.js?v=202612090039"></script>
-<script src="js/main.js?v=202612090039"></script>
-<script src="js/snake.js?v=202612090039"></script>
-<script src="js/minigame.js?v=202612090039"></script>
-<script src="js/cursor.js?v=202612090039"></script>
-<script src="js/blocks.js?v=202612090039"></script>
+<script src="js/intro.js?v=202612090047"></script>
+<script src="js/main.js?v=202612090047"></script>
+<script src="js/snake.js?v=202612090047"></script>
+<script src="js/minigame.js?v=202612090047"></script>
+<script src="js/cursor.js?v=202612090047"></script>
+<script src="js/blocks.js?v=202612090047"></script>
 </body>
 </html>

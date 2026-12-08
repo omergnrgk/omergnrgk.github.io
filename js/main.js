@@ -70,7 +70,7 @@
     s2: 'Packaging design', s2p: 'Boxes, labels and shipping packaging; print-ready files.',
     s3: 'Web design & coding', s3p: 'Designed in Figma, built fast and easy to manage with HTML/CSS/JS or WordPress.',
     s4: 'Social media & marketing', s4p: 'Post templates, campaign visuals, brochures and catalogues.',
-    'a-title': 'About', 'a-role': 'Graphic Designer', 'a-cap': 'In the studio · where the line begins', 'a-img-alt': 'Ömer Faruk Günergök, gloved hand pressing a pen to the design wall, drawing a green line',
+    'a-title': 'About', 'a-role': 'Graphic Designer', 'a-img-alt': 'Ömer Faruk Günergök, gloved hand pressing a pen to the design wall, drawing a green line',
     'a-quote': '“To design is to transform prose into poetry.”',
     'a-body': 'To me, good design says what a brand wants to say in the shortest, clearest way. I strip away the excess, focus on the essence and shape it into something people remember.',
     'p-title': 'How I work',
@@ -208,3 +208,11 @@
       .catch(() => {});
   }
 }
+
+// görsel koruması: görsellerde sağ tık menüsü ve sürükleyip bırakma kapalı (kaydet / kopyala engellenir)
+(() => {
+  const isImg = (t) => t && (t.tagName === 'IMG' || t.tagName === 'PICTURE' || t.tagName === 'CANVAS' || (t.closest && t.closest('.tile-img, .desk, .about-shot, .ch-stage, .ch-sel, .lightbox, .shot, .view-product')));
+  document.addEventListener('contextmenu', (e) => { if (isImg(e.target)) e.preventDefault(); });
+  document.addEventListener('dragstart', (e) => { if (isImg(e.target)) e.preventDefault(); });
+  document.querySelectorAll('img').forEach((im) => im.setAttribute('draggable', 'false'));
+})();
