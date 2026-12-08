@@ -137,6 +137,10 @@
       const stop = () => { clearInterval(timer); timer = 0; set(0); };
       t.addEventListener('mouseenter', start); t.addEventListener('mouseleave', stop);
       t.addEventListener('focus', start); t.addEventListener('blur', stop);
+      // dokunmatik ekranda fare yok: kart ekranda göründüğü sürece görseller kendiliğinden döner
+      if (matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+        new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())), { threshold: 0.6 }).observe(t);
+      }
     });
 
     // tıklayınca dağıl, sonra aç
