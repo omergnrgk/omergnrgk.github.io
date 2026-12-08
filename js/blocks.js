@@ -138,7 +138,7 @@
       t.addEventListener('mouseenter', start); t.addEventListener('mouseleave', stop);
       t.addEventListener('focus', start); t.addEventListener('blur', stop);
       // dokunmatik ekranda fare yok: kart ekranda göründüğü sürece görseller kendiliğinden döner
-      if (matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+      if ((matchMedia('(hover: none), (pointer: coarse)').matches || navigator.maxTouchPoints > 0) && 'IntersectionObserver' in window) {
         new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())), { threshold: 0.6 }).observe(t);
       }
     });
