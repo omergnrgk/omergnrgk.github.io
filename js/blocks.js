@@ -143,9 +143,12 @@
     tiles.forEach((t) => {
       const ims = [...t.querySelectorAll('.tile-img img')], num = t.querySelector('.desk-n b'), desk = t.querySelector('.desk');
       if (ims.length < 2 || !desk) return;
-      const dots = document.createElement('span'); dots.className = 'desk-dots'; dots.setAttribute('aria-hidden', 'true');
-      dots.innerHTML = ims.map(() => '<i></i>').join(''); desk.appendChild(dots);
-      const ds = [...dots.children];
+      // altta küçük görseller: hangisinin açık olduğunu gösterir, tıklanınca o görsel açılır
+      const bar = document.createElement('span'); bar.className = 'thumbs'; bar.setAttribute('aria-hidden', 'true');
+      bar.innerHTML = ims.map((m) => `<span class="th"><img src="${m.getAttribute('src')}" alt="" loading="lazy" decoding="async"></span>`).join('');
+      desk.appendChild(bar);
+      const ds = [...bar.children];
+      ds.forEach((th, k) => th.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); set(k); }));
       let i = 0;
       const set = (k) => {
         ims[i].classList.remove('on'); ds[i].classList.remove('on');
@@ -155,6 +158,8 @@
       };
       set(0);
       const d = { live: false, step: () => set(i + 1) };
+      // fare üstüne gelince sıradaki görsel hemen açılır
+      t.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches) set(i + 1); });
       deck.push(d);
       const eager = () => ims.forEach((m) => { if (m.loading === 'lazy') m.loading = 'eager'; });
       t.classList.add('auto');

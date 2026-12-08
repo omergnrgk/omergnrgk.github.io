@@ -22,12 +22,12 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="img/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="icon" href="img/logo.svg?v=202612090015" type="image/svg+xml" sizes="any">
+<link rel="icon" href="img/logo.svg?v=202612090027" type="image/svg+xml" sizes="any">
 <!-- yazı tipleri sitenin içinde (fonts/) -->
 <link rel="preload" href="fonts/archivo-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/plex-sans-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=202612090015">
-<link rel="stylesheet" href="css/style.css?v=202612090015">
+<link rel="stylesheet" href="css/fonts.css?v=202612090027">
+<link rel="stylesheet" href="css/style.css?v=202612090027">
 <script>
   // açılış ekranı: yalnızca siteye ilk girişte ve sayfa yenilenince.
   // Site içinden (ör. 3D sayfasından) dönerken ya da geri tuşuyla gelince gösterilmez; sayfa yumuşakça belirir.
@@ -129,18 +129,14 @@
 
   <div class="shelf" role="tabpanel">
     <a class="tile tile-desk" data-cat="ambalaj" href="ambalaj.html" data-cur-tr="3D incele →" data-cur-en="Inspect in 3D →">
-      <span class="desk">
-        <span class="mono desk-co" aria-hidden="true">X:01 · Y:04</span>
-        <span class="frame"><span class="tile-img"><img class="on" src="img/nomad-termos-siyah.webp" alt="tiny Nomad termos bardak kutusu, siyah tasarım" data-i18n-alt="w4-alt" width="1920" height="1344"><img src="img/nomad-cikolata.webp" alt="tiny Nomad çikolata ambalajı" data-i18n-alt="w1-alt" width="1920" height="1371" loading="lazy"><img src="img/nomad-hoparlor.webp" alt="tiny Nomad hoparlör kutusu" data-i18n-alt="w2-alt" width="1920" height="1280" loading="lazy"><img src="img/nomad-termos.webp" alt="tiny Nomad termos bardak kutusu" data-i18n-alt="w3-alt" width="1920" height="1344" loading="lazy"></span><i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i></span>
-        <span class="mono desk-n" aria-hidden="true"><b>01</b> / 04</span>
+      <span class="desk" style="--ar:1920/1344">
+        <span class="frame"><span class="tile-img"><img class="on" src="img/nomad-termos-siyah.webp" alt="tiny Nomad termos bardak kutusu, siyah tasarım" data-i18n-alt="w4-alt" width="1920" height="1344"><img src="img/nomad-cikolata.webp" alt="tiny Nomad çikolata ambalajı" data-i18n-alt="w1-alt" width="1920" height="1371" loading="lazy"><img src="img/nomad-hoparlor.webp" alt="tiny Nomad hoparlör kutusu" data-i18n-alt="w2-alt" width="1920" height="1280" loading="lazy"><img src="img/nomad-termos.webp" alt="tiny Nomad termos bardak kutusu" data-i18n-alt="w3-alt" width="1920" height="1344" loading="lazy"></span></span>
       </span>
       <span class="tile-meta"><span class="mono tile-cat"><span data-i18n="c1-cat">Ambalaj tasarımı</span> · <span data-i18n="c1-type">Konsept</span> · <span data-i18n="c1-n">4 kutu</span></span><span class="tile-t" data-i18n="c1-t">tiny — Nomad ürün serisi</span></span>
     </a>
     <a class="tile tile-desk" data-cat="oyun" href="warp-weft.html" data-cur-tr="Projeyi aç →" data-cur-en="Open project →">
-      <span class="desk">
-        <span class="mono desk-co" aria-hidden="true">X:02 · Y:03</span>
-        <span class="frame"><span class="tile-img"><img class="on" src="img/warp-weft-motor.webp" alt="Warp Weft motomod: ışıklı tekerlekli motosiklet" data-i18n-alt="g1-alt" width="1920" height="1080"><img src="img/warp-weft-disk.webp" alt="Warp Weft diskmod arenası" data-i18n-alt="g2-alt" width="1920" height="1080" loading="lazy"><img src="img/warp-weft-uc.webp" alt="Warp Weft uçmod sahnesi" data-i18n-alt="g3-alt" width="1920" height="1080" loading="lazy"></span><i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i></span>
-        <span class="mono desk-n" aria-hidden="true"><b>01</b> / 03</span>
+      <span class="desk" style="--ar:16/9">
+        <span class="frame"><span class="tile-img"><img class="on" src="img/warp-weft-motor.webp" alt="Warp Weft motomod: ışıklı tekerlekli motosiklet" data-i18n-alt="g1-alt" width="1920" height="1080"><img src="img/warp-weft-disk.webp" alt="Warp Weft diskmod arenası" data-i18n-alt="g2-alt" width="1920" height="1080" loading="lazy"><img src="img/warp-weft-uc.webp" alt="Warp Weft uçmod sahnesi" data-i18n-alt="g3-alt" width="1920" height="1080" loading="lazy"></span></span>
       </span>
       <span class="tile-meta"><span class="mono tile-cat"><span data-i18n="c2-cat">Oyun tasarımı</span> · 3D · <span data-i18n="c2-n">3 mod</span></span><span class="tile-t">Warp Weft</span></span>
     </a>
@@ -247,11 +243,11 @@
 
 <canvas class="gl" aria-hidden="true"></canvas>
 
-<script src="js/intro.js?v=202612090015"></script>
-<script src="js/main.js?v=202612090015"></script>
-<script src="js/snake.js?v=202612090015"></script>
-<script src="js/minigame.js?v=202612090015"></script>
-<script src="js/cursor.js?v=202612090015"></script>
-<script src="js/blocks.js?v=202612090015"></script>
+<script src="js/intro.js?v=202612090027"></script>
+<script src="js/main.js?v=202612090027"></script>
+<script src="js/snake.js?v=202612090027"></script>
+<script src="js/minigame.js?v=202612090027"></script>
+<script src="js/cursor.js?v=202612090027"></script>
+<script src="js/blocks.js?v=202612090027"></script>
 </body>
 </html>
