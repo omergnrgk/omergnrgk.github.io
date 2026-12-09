@@ -147,7 +147,9 @@
   const SKIP = '.intro, .nav, .page-bites, .cur, .sr-only, .hp, .q-kicker, .inspect, .insp-ui, .lightbox, .photo-src, script, style, noscript, template';
   // metin dışındaki dolu öğeler
   // biçimi duvar olan öğeler: dolu zeminliler tüm (yuvarlak köşeli) gövdesiyle, yalnızca kenarlıklı olanlar sadece çizgisiyle
-  const BLOCKS = 'img, video, button, input, textarea, select, kbd, .btn, .view, .svc, .form, .folders, .folder, .shelf, .step, .tile-img, .works-3d .product';
+  // duvar sayılan öğeler. Bölümün tamamını kesen ince çizgiler (hizmet ve süreç kenarlıkları, klasör çizgileri) duvar değildir:
+  // yoksa yılan özellikle telefonda dar şeritlere hapsolur. Hizmet ikonları (.pix) ve boş klasör kutuları (.acc-ph) duvardır.
+  const BLOCKS = 'img, video, button, input, textarea, select, kbd, .btn, .view, .form, .pix, .acc-ph, .works-3d .product';
 
   let cols = 0, rows = 0, dpr = 1, solid = new Uint8Array(0), dark = new Uint8Array(0), soft = new Uint8Array(0);
   // soru satırı ziyareti: yılan ~30–40 sn'de bir bilerek sorunun üstünden geçer ("çözüm bizde")
@@ -291,7 +293,7 @@
   const alpha = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return c === 'transparent' ? 0 : 1; const p = m[1].split(/[ ,/]+/).filter(Boolean); return p.length > 3 ? parseFloat(p[3]) : 1; };
   const markShape = (el, sx, sy) => {
     const cs = getComputedStyle(el);
-    const media = /^(IMG|VIDEO|CANVAS|INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.classList.contains('view');
+    const media = /^(IMG|VIDEO|CANVAS|INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.classList.contains('view') || el.classList.contains('pix');
     const filled = media || alpha(cs.backgroundColor) > 0.05 || cs.backgroundImage !== 'none';
     const bw = ['Top', 'Right', 'Bottom', 'Left'].map((k) => (cs['border' + k + 'Style'] !== 'none' && alpha(cs['border' + k + 'Color']) > 0.05 ? parseFloat(cs['border' + k + 'Width']) || 0 : 0));
     if (!filled && !bw.some((w) => w > 0)) return;
@@ -649,6 +651,8 @@
     document.documentElement.classList.remove('on-food');
   });
   // imleç (cursor.js) için: yem burada mı, seçim alanı yemi içine aldı mı
+  // geliştirme: duvar haritasını görmek için (window.__gsDebug tanımlıysa)
+  if (window.__gsDebug) window.__gsDebug.map = () => ({ solid, soft, cols, rows, CELL });
   window.gsSnake = {
     foodAt,
     // yılanın bir karesi bu dikdörtgene (sayfa koordinatı) değiyor mu
@@ -867,8 +871,9 @@
   if (window.__introDone) afterIntro(); else window.addEventListener('intro-done', afterIntro, { once: true });
   // sayfada sınıf ya da öğe değişirse (beliren yazılar, açılan klasörler) duvarlar yeniden ölçülür; değişiklik yoksa ölçülmez
   let dirty = false;
-  new MutationObserver((ms) => { if (ms.some((m) => !(m.target.closest && m.target.closest('canvas, .q, .intro, .caret')))) dirty = true; })
-    .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
+  // (kaydırmayla beliren yazıların stil değişimi de sayılır; imleç katmanı sayılmaz)
+  new MutationObserver((ms) => { if (ms.some((m) => !(m.target.closest && m.target.closest('canvas, .q, .intro, .caret, .cur')))) dirty = true; })
+    .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open', 'style'] });
   setInterval(() => { if (dirty && !document.hidden) { dirty = false; measure(); } }, 2000);
   measure(); run();
 }

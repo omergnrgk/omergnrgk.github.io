@@ -12,15 +12,22 @@
   };
   const rollAll = () => document.querySelectorAll('.nav-links a, .nav-cta, .socials a').forEach((a) => { a.dataset.rolled = ''; roll(a); });
 
-  // 2) Bölüm numaraları: "01 / 04" küçük başlıkların önünde
-  // giriş hariç sayfadaki bölümler: 01 / 05 … 05 / 05
-  const secs = ['#isler', '#hizmetler', '#hakkimda', '#surec', '#iletisim'].map((s) => document.querySelector(s)).filter(Boolean);
-  secs.forEach((s, i) => {
-    const k = s.querySelector('.kicker'); if (!k || k.querySelector('.sec-n')) return;
-    const n = document.createElement('span'); n.className = 'sec-n'; n.setAttribute('aria-hidden', 'true');
-    n.textContent = `${String(i + 1).padStart(2, '0')} / ${String(secs.length).padStart(2, '0')}`;
-    k.prepend(n);
+  // 2) Bölüm numaraları: "01 / 04" — ilk sayı bölümün sırası, ikincisi bölümdeki klasör/öğe sayısı (kendiliğinden sayılır).
+  // Öğesi olmayan bölümde yalnızca sıra numarası görünür. Klasör eklenip çıkarılınca sayı güncellenir.
+  const SECS = [['#isler', '.acc-col'], ['#hizmetler', '.svc'], ['#hakkimda', null], ['#surec', '.step'], ['#iletisim', null]]
+    .map(([s, item]) => [document.querySelector(s), item]).filter(([s]) => s);
+  const two = (v) => String(v).padStart(2, '0');
+  const number = () => SECS.forEach(([s, item], i) => {
+    const k = s.querySelector('.kicker'); if (!k) return;
+    let n = k.querySelector('.sec-n');
+    if (!n) { n = document.createElement('span'); n.className = 'sec-n'; n.setAttribute('aria-hidden', 'true'); k.prepend(n); }
+    const box = item && (s.id === 'hakkimda' ? null : s);
+    const count = box ? box.querySelectorAll(item).length : 0;
+    const t = count ? `${two(i + 1)} / ${two(count)}` : two(i + 1);
+    if (n.textContent !== t) n.textContent = t;
   });
+  number();
+  SECS.forEach(([s, item]) => { if (item) new MutationObserver(number).observe(s, { childList: true, subtree: true }); });
 
   // 3) Söz: kaydırdıkça kelime kelime belirir
   const q = document.querySelector('.about .quote p');
@@ -61,9 +68,14 @@
   };
   // fare bölümden çıkınca hepsi kapanır, sütunlar eşit genişliğe döner
   const closeAll = () => cols.forEach((x) => { x.classList.remove('open'); x.querySelector('.acc-head').setAttribute('aria-expanded', 'false'); });
-  if (fine) acc.addEventListener('mouseleave', closeAll);
+  // fare kenardan bir piksel taşınca hemen kapanmaz (alt/üst çizgide gidip gelince sütunlar titremesin)
+  let shut = 0;
+  if (fine) {
+    acc.addEventListener('mouseleave', () => { clearTimeout(shut); shut = setTimeout(closeAll, 380); });
+    acc.addEventListener('mouseenter', () => clearTimeout(shut));
+  }
   cols.forEach((c) => {
-    if (fine) c.addEventListener('mouseenter', () => open(c));
+    if (fine) c.addEventListener('mouseenter', () => { clearTimeout(shut); open(c); });
     c.querySelector('.acc-head').addEventListener('click', () => (c.classList.contains('open') && !fine ? closeAll() : open(c)));
     c.addEventListener('focusin', () => open(c));
   });
