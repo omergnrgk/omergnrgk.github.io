@@ -4,13 +4,13 @@
 
   // 1) Menü: üstüne gelince harfler sırayla yukarı kayar, aynısı alttan gelir
   const roll = (a) => {
-    const t = a.textContent.trim();
+    const r1 = a.querySelector('.roll .r1'), t = (r1 ? r1.textContent.replace(/\u00a0/g, ' ') : a.textContent).trim();
     if (!t || a.dataset.rolled === t) return;
     a.dataset.rolled = t; a.setAttribute('aria-label', t);
     const row = (cls) => `<span class="rl ${cls}" aria-hidden="true">${[...t].map((c, i) => `<i style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</i>`).join('')}</span>`;
     a.innerHTML = `<span class="roll">${row('r1')}${row('r2')}</span>`;
   };
-  const rollAll = () => document.querySelectorAll('.nav-links a, .nav-cta').forEach((a) => { a.dataset.rolled = ''; roll(a); });
+  const rollAll = () => document.querySelectorAll('.nav-links a, .nav-cta, .socials a').forEach((a) => { a.dataset.rolled = ''; roll(a); });
 
   // 2) Bölüm numaraları: "01 / 04" küçük başlıkların önünde
   // giriş hariç sayfadaki bölümler: 01 / 05 … 05 / 05

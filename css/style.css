@@ -1071,3 +1071,8 @@ h1,h2,h3{letter-spacing:-.03em;word-spacing:.04em}
 .sign-mark{position:relative;width:min(70vw,440px);aspect-ratio:636/694;color:var(--ink);cursor:crosshair;touch-action:pan-y}
 .sign-word{margin:0;color:var(--muted);letter-spacing:.32em}
 /* söz bandı noktalardan çizilir: asıl yazı yer tutar ama görünmez (ekran okuyucu için durur) */
+/* iletişim sosyal bağlantıları: menüdeki köşeli parantez ve harf kayması */
+.socials a{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;opacity:.72;transition:opacity .25s}
+.socials a::before{content:"[ ";opacity:.45}.socials a::after{content:" ]";opacity:.45}
+.socials a:hover,.socials a:focus-visible{opacity:1;color:inherit}
+.socials a:hover .roll i,.socials a:focus-visible .roll i{transform:translateY(-100%)}
