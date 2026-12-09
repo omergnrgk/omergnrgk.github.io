@@ -17,7 +17,7 @@
   secs.forEach((s, i) => {
     const k = s.querySelector('.kicker'); if (!k || k.querySelector('.sec-n')) return;
     const n = document.createElement('span'); n.className = 'sec-n'; n.setAttribute('aria-hidden', 'true');
-    n.textContent = `${String(i + 1).padStart(2, '0')} / ${String(secs.length).padStart(2, '0')}`;
+    n.textContent = String(i + 1).padStart(2, '0'); // yalnızca bölüm sırası: toplam sayı, alt öğe sayısıyla karışıyordu
     k.prepend(n);
   });
 
