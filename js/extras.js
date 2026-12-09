@@ -124,7 +124,7 @@
     // Floyd–Steinberg titreştirme (dithering): her ızgara hücresi için nokta var/yok; yüz hatları net çıkar
     const sw = src.naturalWidth, sh = src.naturalHeight;
     const sc = Math.min(W / sw, H / sh), dw = sw * sc, dh = sh * sc, ox = (W - dw) / 2, oy = (H - dh) / 2;
-    const G = W < 420 ? 2.1 : 2.4; // ekranda hücre aralığı (px)
+    const G = W < 420 ? 1.7 : 1.9; // ekranda hücre aralığı (px): sık ızgara = net yüz
     const cols = Math.round(dw / G), rows = Math.round(dh / G);
     const oc = document.createElement('canvas'); oc.width = cols; oc.height = rows;
     const o = oc.getContext('2d'); o.imageSmoothingQuality = 'high'; o.drawImage(src, 0, 0, cols, rows);
@@ -143,7 +143,7 @@
       if (y + 1 < rows) { if (x > 0) v[i + cols - 1] += e * 3 / 16; v[i + cols] += e * 5 / 16; if (x + 1 < cols) v[i + cols + 1] += e / 16; }
       if (!nw) { const hx = ox + x * G + G / 2, hy = oy + y * G + G / 2; P.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0 }); }
     }
-    DOT = G * 0.72;
+    DOT = G * 0.78;
     settled = 0; draw();
   };
   const draw = () => {
