@@ -109,3 +109,67 @@
   build();
   new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();
+
+// Hakkımda portresi: fotoğraf binlerce noktadan kurulur; fare yaklaşınca noktalar dağılır, sonra yerine döner
+(() => {
+  const fig = document.querySelector('.portrait'); if (!fig) return;
+  const cv = fig.querySelector('.pt-cv'), src = fig.querySelector('.pt-src'), ctx = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let P = [], W = 0, H = 0, dpr = 1, raf = 0, mx = -9999, my = -9999, vis = false, settled = 0;
+  const ink = () => getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#111';
+  const build = () => {
+    const r = fig.getBoundingClientRect(); if (!r.width || !src.naturalWidth) return;
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const sw = src.naturalWidth, sh = src.naturalHeight, oc = document.createElement('canvas');
+    oc.width = sw; oc.height = sh; const o = oc.getContext('2d'); o.drawImage(src, 0, 0);
+    const d = o.getImageData(0, 0, sw, sh).data;
+    const sc = Math.min(W / sw, H / sh), ox = (W - sw * sc) / 2, oy = (H - sh * sc) / 2;
+    const step = Math.max(1, 2.05 / sc); // örnekleme aralığı (kaynak pikseli): ekranda ~2,6 px'te bir nokta
+    P = [];
+    // rastgele ama tekrarlanabilir dağılım
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let y = 0; y < sh; y += step) for (let x = 0; x < sw; x += step) {
+      const jx = x + (rnd() - 0.5) * step, jy = y + (rnd() - 0.5) * step;
+      const ix = Math.min(sw - 1, Math.max(0, jx | 0)), iy = Math.min(sh - 1, Math.max(0, jy | 0));
+      const lum = d[(iy * sw + ix) * 4] / 255;
+      let dark = 1 - lum;
+      const fade = jy / sh > 0.72 ? Math.max(0, 1 - (jy / sh - 0.72) / 0.28) : 1; // alttaki tişört yavaşça çözülür
+      dark *= fade;
+      if (dark < 0.08 || rnd() > Math.pow(dark, 1.7) * 1.15) continue;
+      const hx = ox + jx * sc, hy = oy + jy * sc;
+      P.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, r: 0.3 + dark * 0.75 });
+    }
+    settled = 0; draw();
+  };
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.fillStyle = ink();
+    ctx.beginPath();
+    for (const p of P) { ctx.moveTo(p.x + p.r, p.y); ctx.arc(p.x, p.y, p.r, 0, 6.2832); }
+    ctx.fill();
+  };
+  const R = 70;
+  const tick = () => {
+    raf = 0; let moving = false;
+    for (const p of P) {
+      const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+      if (d2 < R * R) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 2.6; p.vx += (dx / d) * f; p.vy += (dy / d) * f; }
+      p.vx += (p.hx - p.x) * 0.045; p.vy += (p.hy - p.y) * 0.045;
+      p.vx *= 0.84; p.vy *= 0.84; p.x += p.vx; p.y += p.vy;
+      if (!moving && (Math.abs(p.vx) > 0.02 || Math.abs(p.vy) > 0.02 || Math.abs(p.x - p.hx) > 0.2)) moving = true;
+    }
+    draw();
+    if (moving && vis) raf = requestAnimationFrame(tick);
+  };
+  const kick = () => { if (!raf && !reduce) raf = requestAnimationFrame(tick); };
+  fig.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; kick(); });
+  fig.addEventListener('pointerleave', () => { mx = my = -9999; kick(); });
+  // açılışta noktalar dağınık gelip yüzü kurar
+  const scatterIn = () => { if (reduce) return; for (const p of P) { const a = Math.random() * 6.28, s = 40 + Math.random() * 160; p.x = p.hx + Math.cos(a) * s; p.y = p.hy + Math.sin(a) * s; } kick(); };
+  let shown = false;
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !shown && P.length) { shown = true; scatterIn(); } else if (vis) kick(); }, { threshold: 0.25 }).observe(fig);
+  else vis = true;
+  const start = () => { build(); if (vis && !shown) { shown = true; scatterIn(); } };
+  if (src.complete && src.naturalWidth) start(); else src.addEventListener('load', start);
+  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 150); });
+})();
