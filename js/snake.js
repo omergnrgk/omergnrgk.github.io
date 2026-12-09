@@ -675,6 +675,14 @@
     document.documentElement.classList.toggle('on-food', foodAt(e.clientX, e.clientY) && !e.target.closest('a, button, input, textarea, select'));
   }, { passive: true });
 
+  // noktalı gövde için: her noktanın yerinden sapması ve fare konumu (sayfa koordinatı)
+  const OFF = [];
+  const dotOff = (j) => OFF[j] || (OFF[j] = { x: 0, y: 0, vx: 0, vy: 0 });
+  let ptrX = -9999, ptrY = -9999;
+  const PR = 64;
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.pointerType === 'pen' || e.pointerType === 'touch') { ptrX = e.clientX + window.scrollX; ptrY = e.clientY + window.scrollY; } }, { passive: true });
+  document.addEventListener('pointerleave', () => { ptrX = ptrY = -9999; });
+  addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { ptrX = ptrY = -9999; } });
   const drawBase = () => {
     ctx.setTransform(dpr, 0, 0, dpr, -window.scrollX * dpr, -window.scrollY * dpr);
     ctx.clearRect(window.scrollX, window.scrollY, window.innerWidth, window.innerHeight);
@@ -725,10 +733,24 @@
     const col = () => (mode === 'auto' ? COL.calm : COL.light.body);
     const t = noLerp ? 1 : smooth;
     // gövde (baş hariç) tam hücre; kuyruk eski yerinden yenisine kayar; baş bir önceki hücreden ileri kayar
+    // kendi kendine dolaşırken gövde noktalardan oluşur: fare yaklaşınca noktalar dağılır, sonra yerine döner
+    const dotty = mode === 'auto' && !reduce;
+    const N = CELL < 20 ? 3 : 4, pitch = CELL / N, ds = pitch * 0.74;
     for (let i = 1; i < snake.length; i++) {
       const [x, y] = snake[i];
       if (y < vy0 || y > vy1) continue;
-      ctx.fillStyle = col(y); ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      ctx.fillStyle = col(y);
+      if (!dotty) { ctx.fillRect(x * CELL, y * CELL, CELL, CELL); continue; }
+      for (let k = 0; k < N * N; k++) {
+        const hx = x * CELL + (k % N) * pitch + pitch / 2, hy = y * CELL + ((k / N) | 0) * pitch + pitch / 2;
+        const o = dotOff(i * 16 + k);
+        if (ptrX > -9000) {
+          const dx = hx + o.x - ptrX, dy = hy + o.y - ptrY, d2 = dx * dx + dy * dy;
+          if (d2 < PR * PR) { const d = Math.sqrt(d2) || 1, f = (1 - d / PR) * 3.2; o.vx += (dx / d) * f; o.vy += (dy / d) * f; }
+        }
+        o.vx += -o.x * 0.05; o.vy += -o.y * 0.05; o.vx *= 0.84; o.vy *= 0.84; o.x += o.vx; o.y += o.vy;
+        ctx.fillRect(hx + o.x - ds / 2, hy + o.y - ds / 2, ds, ds);
+      }
     }
     if (lastTail && snake.length > 1 && t < 1 && Math.abs(snake[snake.length - 1][0] - lastTail[0]) + Math.abs(snake[snake.length - 1][1] - lastTail[1]) === 1) {
       const [tx, ty] = snake[snake.length - 1];
