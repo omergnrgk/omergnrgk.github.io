@@ -1038,3 +1038,4 @@ h1,h2,h3{letter-spacing:-.03em;word-spacing:.04em}
 /* Sofia Sans'ta İ noktası ve Ü şapkası daha yüksekte: satır maskesine üstten pay */
 .grid-hero .hero-title .line{padding-top:.24em;margin-top:-.2em}
 .contact-info .kicker{font:400 13px/1.4 var(--mono);letter-spacing:.03em;text-transform:uppercase;margin-bottom:20px;color:var(--ink)}
+.works-head{margin-bottom:0}
