@@ -68,22 +68,4 @@
     const tw = o.measureText(t).width; if (tw > w * 0.94) { fs *= (w * 0.94) / tw; o.font = `800 ${fs}px "Sofia Sans Condensed", "Archivo", sans-serif`; }
     o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(t, w / 2, h * 0.53);
   }, { gap: (w) => (w < 500 ? 4 : 6), radius: 100 }));
-  // söz bandı: cümle noktalardan oluşur (beyaz ve gri kelimeler), fareyle dağılır
-  const st = document.querySelector('.statement .st-text');
-  if (st) {
-    window.gsDots(st, (o, w, h) => {
-      const fr = st.getBoundingClientRect(), cs = getComputedStyle(st);
-      o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; o.textBaseline = 'alphabetic'; try { o.letterSpacing = cs.letterSpacing; } catch (e) {}
-      st.querySelectorAll('.sw').forEach((s) => {
-        const r = s.getBoundingClientRect(), m = o.measureText(s.textContent);
-        o.fillStyle = s.classList.contains('g') ? '#8C8C89' : '#F2F2F0';
-        // kelimeyi DOM'daki yerine, aynı yazı tipiyle çiz
-        const asc = m.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.8, desc = m.fontBoundingBoxDescent || parseFloat(cs.fontSize) * 0.2;
-        // tuval harf aralığını (letter-spacing) her tarayıcıda uygulamaz: kelime DOM'daki genişliğine sığdırılır
-        o.save(); o.translate(r.left - fr.left, r.top - fr.top + (r.height - (asc + desc)) / 2 + asc);
-        o.scale(m.width ? r.width / m.width : 1, 1); o.fillText(s.textContent, 0, 0); o.restore();
-      });
-    }, { gap: (w) => (w < 500 ? 3 : 4), radius: 80, shapeColor: true });
-    new MutationObserver(() => setTimeout(() => st.gsDotsBuild && st.gsDotsBuild(), 30)).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  }
 })();

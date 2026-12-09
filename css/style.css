@@ -1071,5 +1071,3 @@ h1,h2,h3{letter-spacing:-.03em;word-spacing:.04em}
 .sign-mark{position:relative;width:min(70vw,440px);aspect-ratio:636/694;color:var(--ink);cursor:crosshair;touch-action:pan-y}
 .sign-word{margin:0;color:var(--muted);letter-spacing:.32em}
 /* söz bandı noktalardan çizilir: asıl yazı yer tutar ama görünmez (ekran okuyucu için durur) */
-.statement .st-text{position:relative;cursor:crosshair;touch-action:pan-y}
-.statement .st-text .sw{opacity:1!important;transform:none!important;color:transparent!important}
