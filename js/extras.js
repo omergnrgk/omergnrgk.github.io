@@ -130,8 +130,10 @@
     const o = oc.getContext('2d'); o.imageSmoothingQuality = 'high'; o.drawImage(src, 0, 0, cols, rows);
     const d = o.getImageData(0, 0, cols, rows).data, v = new Float32Array(cols * rows);
     for (let i = 0; i < v.length; i++) {
-      const y = Math.floor(i / cols) / rows;
-      const fade = y > 0.74 ? Math.max(0, 1 - (y - 0.74) / 0.26) : 1; // tişört alta doğru çözülür
+      const y = Math.floor(i / cols) / rows, x = (i % cols) / cols;
+      // yumuşak maske: kenarlara doğru noktalar seyrelir; köşeler yuvarlak, alt kenar daha uzun söner
+      const sm = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+      const fade = sm(x / 0.34) * sm((1 - x) / 0.16) * sm(y / 0.08) * sm((1 - y) / 0.34) * (0.35 + 0.65 * sm((x + (1 - y)) / 0.9));
       v[i] = 1 - (1 - d[i * 4] / 255) * fade; // 0 = siyah, 1 = beyaz
     }
     P = [];

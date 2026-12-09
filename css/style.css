@@ -1055,3 +1055,5 @@ h1,h2,h3{letter-spacing:-.03em;word-spacing:.04em}
 .about-copy{display:flex;flex-direction:column;gap:clamp(24px,3vw,40px)}
 @media(max-width:900px){.about-portrait{grid-template-columns:1fr}.portrait{max-width:420px;margin-inline:auto}}
 .pt-src{display:none!important}
+
+.portrait{aspect-ratio:600/793}
