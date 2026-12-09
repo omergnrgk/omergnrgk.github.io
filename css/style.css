@@ -1037,3 +1037,5 @@ h1,h2,h3,.grid-hero .hero-title,.contact-info h2,.quote p,.acc-t,.acc-big,.acc-n
 .grid-hero .hero-title{font-size:min(clamp(60px,15vw,290px),22vh);letter-spacing:-.04em;line-height:.88}
 h1,h2,h3{letter-spacing:-.03em;word-spacing:.04em}
 .acc-t,.acc-list li{letter-spacing:-.03em;word-spacing:.04em}
+/* Sofia Sans'ta İ noktası ve Ü şapkası daha yüksekte: satır maskesine üstten pay */
+.grid-hero .hero-title .line{padding-top:.24em;margin-top:-.2em}
