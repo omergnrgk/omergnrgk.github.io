@@ -357,6 +357,7 @@
     };
     // yılan harfin üstündeyse dağıt; ayrıldıktan 450 ms sonra harf geri gelir
     const hitAt = new WeakMap();
+    let lastHitSnd = 0;
     setInterval(() => {
       const g = window.gsSnake;
       if (!g || !g.hitsRect || !chars.length || document.hidden) return;
@@ -371,6 +372,8 @@
         if (c.classList.contains('off') || c.classList.contains('eaten')) continue;
         const r = c.getBoundingClientRect();
         if (g.hitsRect(r.left + sx, r.top + sy, r.right + sx, r.bottom + sy)) {
+          // oynarken harfin üstünden geçince ses (ses düğmesi açıksa; en sık 90 ms'de bir)
+          if (!c.classList.contains('hit') && now - lastHitSnd > 90 && window.gsSound) { lastHitSnd = now; window.gsSound.play('nibble'); }
           hitAt.set(c, now); c.classList.add('hit');
           if (phase === 'q' && !solved) { solved = true; clearTimeout(timer); if (wake) wake(); }
         }
