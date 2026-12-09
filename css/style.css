@@ -1033,3 +1033,7 @@ h1,h2{word-spacing:.12em}
 body{font-size:15px;line-height:1.65}
 h1,h2,h3,.grid-hero .hero-title,.contact-info h2,.quote p,.acc-t,.acc-big,.acc-n,.acc-list li,.acc-tag,.ring-a span,.intro-pct,.about-name{font-stretch:normal}
 .grid-hero .hero-title{letter-spacing:-.025em}
+/* Sofia Sans Condensed: başlıklar daha iri ve sıkı */
+.grid-hero .hero-title{font-size:min(clamp(60px,15vw,290px),22vh);letter-spacing:-.04em;line-height:.88}
+h1,h2,h3{letter-spacing:-.03em;word-spacing:.04em}
+.acc-t,.acc-list li{letter-spacing:-.03em;word-spacing:.04em}
