@@ -857,13 +857,18 @@
     clearTimeout(st); st = setTimeout(measure, 220);
   }, { passive: true });
   document.addEventListener('visibilitychange', run);
-  new ResizeObserver(() => measure()).observe(document.body);
+  let rt = 0; const soon = () => { clearTimeout(rt); rt = setTimeout(measure, 150); };
+  new ResizeObserver(soon).observe(document.body);
   window.addEventListener('resize', measure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   window.addEventListener('load', measure);
   // giriş ve yazı animasyonları bitince duvarları yeniden ölç
   const afterIntro = () => { setTimeout(measure, 300); setTimeout(measure, 1600); };
   if (window.__introDone) afterIntro(); else window.addEventListener('intro-done', afterIntro, { once: true });
-  setInterval(() => { if (!document.hidden) measure(); }, 2000); // kaydırmayla beliren öğeler için
+  // sayfada sınıf ya da öğe değişirse (beliren yazılar, açılan klasörler) duvarlar yeniden ölçülür; değişiklik yoksa ölçülmez
+  let dirty = false;
+  new MutationObserver((ms) => { if (ms.some((m) => !(m.target.closest && m.target.closest('canvas, .q, .intro, .caret')))) dirty = true; })
+    .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
+  setInterval(() => { if (dirty && !document.hidden) { dirty = false; measure(); } }, 2000);
   measure(); run();
 }

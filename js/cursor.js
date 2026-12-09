@@ -113,7 +113,17 @@
 
     // ---- çizim ----
     const lerp = (a, b, k) => a + (b - a) * k;
+    let lastKey = '';
+    const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
     const frame = () => {
+      // hiçbir şey değişmediyse DOM'a dokunulmaz (boşta işlemci ve pil harcamasın)
+      const key = `${mx},${my},${scrollX},${scrollY},${label},${drag},${innerWidth}`;
+      if (key === lastKey && !drag) {
+        if (!target) { requestAnimationFrame(frame); return; }
+        const r = target.isConnected && target.getBoundingClientRect();
+        if (r && Math.abs(bx.x - (r.left - 6)) < 0.3 && Math.abs(bx.y - (r.top - 6)) < 0.3 && Math.abs(bx.w - (r.width + 12)) < 0.3 && Math.abs(bx.h - (r.height + 12)) < 0.3) { requestAnimationFrame(frame); return; }
+      }
+      lastKey = key;
       ui.style.setProperty('--x', mx + 'px');
       ui.style.setProperty('--y', my + 'px');
       ui.classList.toggle('cur-left', mx > innerWidth - 280); ui.classList.toggle('cur-up', my > innerHeight - 120);
@@ -124,11 +134,11 @@
         const r = rectOf();
         sel.style.transform = `translate(${r.x}px, ${r.y}px)`;
         sel.style.width = r.w + 'px'; sel.style.height = r.h + 'px';
-        dim.textContent = `${r.w} × ${r.h}`;
+        setText(dim, `${r.w} × ${r.h}`);
         blockSync();
-        xy.textContent = `W:${r.w}PX H:${r.h}PX`;
+        setText(xy, `W:${r.w}PX H:${r.h}PX`);
       } else {
-        xy.textContent = label || `X:${Math.round(mx + scrollX)}PX Y:${Math.round(my + scrollY)}PX`;
+        setText(xy, label || `X:${Math.round(mx + scrollX)}PX Y:${Math.round(my + scrollY)}PX`);
       }
       ui.classList.toggle('cur-label', !!label && !drag);
       // köşe tutamakları hedefe yumuşakça oturur
@@ -139,8 +149,8 @@
         bx.w = lerp(bx.w, r.width + p * 2, k); bx.h = lerp(bx.h, r.height + p * 2, k);
         box.style.transform = `translate(${bx.x}px, ${bx.y}px)`;
         box.style.width = bx.w + 'px'; box.style.height = bx.h + 'px';
-        box.classList.add('on');
-      } else box.classList.remove('on');
+        if (!box.classList.contains('on')) box.classList.add('on');
+      } else if (box.classList.contains('on')) box.classList.remove('on');
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);

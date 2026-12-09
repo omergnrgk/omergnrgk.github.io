@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://omergnrgk.github.io/img/og.png">
 <meta property="og:url" content="https://omergnrgk.github.io/">
 <link rel="canonical" href="https://omergnrgk.github.io/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://omergnrgk.github.io/#studio", "name": "Günergök Studio", "alternateName": ["Günergök", "Gunergok", "Gunergok Studio", "Günergök Tasarım"], "url": "https://omergnrgk.github.io/", "logo": "https://omergnrgk.github.io/img/apple-touch-icon.png", "email": "grafikkomer@gmail.com", "founder": {"@id": "https://omergnrgk.github.io/#omer"}, "sameAs": ["https://www.behance.net/merfarukgnergk", "https://www.instagram.com/omer_gunergok/", "https://www.linkedin.com/in/%C3%B6mer-g%C3%BCnerg%C3%B6k-07a0672b4/"]}, {"@type": "Person", "@id": "https://omergnrgk.github.io/#omer", "name": "Ömer Faruk Günergök", "alternateName": ["Günergök", "Omer Faruk Gunergok"], "jobTitle": "Grafik Tasarımcı", "worksFor": {"@id": "https://omergnrgk.github.io/#studio"}, "url": "https://omergnrgk.github.io/", "sameAs": ["https://www.behance.net/merfarukgnergk", "https://www.instagram.com/omer_gunergok/", "https://www.linkedin.com/in/%C3%B6mer-g%C3%BCnerg%C3%B6k-07a0672b4/"]}, {"@type": "WebSite", "@id": "https://omergnrgk.github.io/#site", "name": "Günergök Studio", "alternateName": ["Günergök", "Gunergok"], "url": "https://omergnrgk.github.io/", "inLanguage": ["tr", "en"]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://omergnrgk.github.io/#studio", "name": "Günergök Studio", "alternateName": ["Günergök", "Gunergok", "Gunergok Studio", "Günergök Tasarım"], "url": "https://omergnrgk.github.io/", "logo": "https://omergnrgk.github.io/img/apple-touch-icon.png", "founder": {"@id": "https://omergnrgk.github.io/#omer"}, "sameAs": ["https://www.behance.net/merfarukgnergk", "https://www.instagram.com/omer_gunergok/", "https://www.linkedin.com/in/%C3%B6mer-g%C3%BCnerg%C3%B6k-07a0672b4/"]}, {"@type": "Person", "@id": "https://omergnrgk.github.io/#omer", "name": "Ömer Faruk Günergök", "alternateName": ["Günergök", "Omer Faruk Gunergok"], "jobTitle": "Grafik Tasarımcı", "worksFor": {"@id": "https://omergnrgk.github.io/#studio"}, "url": "https://omergnrgk.github.io/", "sameAs": ["https://www.behance.net/merfarukgnergk", "https://www.instagram.com/omer_gunergok/", "https://www.linkedin.com/in/%C3%B6mer-g%C3%BCnerg%C3%B6k-07a0672b4/"]}, {"@type": "WebSite", "@id": "https://omergnrgk.github.io/#site", "name": "Günergök Studio", "alternateName": ["Günergök", "Gunergok"], "url": "https://omergnrgk.github.io/", "inLanguage": ["tr", "en"]}]}</script>
 
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US">
@@ -22,13 +22,9 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="img/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="icon" href="img/logo.svg?v=202612091534" type="image/svg+xml" sizes="any">
-<!-- yazı tipleri sitenin içinde (fonts/) -->
-<link rel="preload" href="fonts/archivo-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="fonts/plex-sans-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="icon" href="img/logo.svg?v=202612091559" type="image/svg+xml" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@400..900&family=Spline+Sans+Mono:wght@300..600&display=swap">
-<link rel="stylesheet" href="css/fonts.css?v=202612091534">
-<link rel="stylesheet" href="css/style.css?v=202612091534">
+<link rel="stylesheet" href="css/style.css?v=202612091559">
 <script>
   // açılış ekranı: yalnızca siteye ilk girişte ve sayfa yenilenince.
   // Site içinden (ör. 3D sayfasından) dönerken ya da geri tuşuyla gelince gösterilmez; sayfa yumuşakça belirir.
@@ -36,6 +32,8 @@
     var r = document.documentElement, skip = false;
     try { if (sessionStorage.getItem('gs-nav')) { skip = true; sessionStorage.removeItem('gs-nav'); } } catch (e) {}
     try { var n = performance.getEntriesByType('navigation')[0]; if (n && n.type === 'back_forward') skip = true; } catch (e) {}
+    // açılış tarayıcı oturumu başına bir kez: yenileyen ziyaretçi beklemez
+    try { if (sessionStorage.getItem('gs-intro-seen')) skip = true; else sessionStorage.setItem('gs-intro-seen', '1'); } catch (e) {}
     if (skip) r.classList.add('page-in');
     else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('intro-on');
   })();
@@ -119,7 +117,7 @@
 
 <section class="works" id="isler">
   <header class="works-head">
-    <p class="mono kicker" data-i18n="w-title">Seçili işler</p>
+    <h2 class="mono kicker" data-i18n="w-title">Seçili işler</h2>
   </header>
 
   <div class="acc" aria-label="Çalışma alanları">
@@ -180,7 +178,7 @@
 
 <!-- 4. HİZMETLER: ızgara kâğıdı üstünde, kareli ikonlar bloklardan birleşir -->
 <section class="services band" id="hizmetler">
-  <p class="mono kicker" data-i18n="s-title">Hizmetler</p>
+  <h2 class="mono kicker" data-i18n="s-title">Hizmetler</h2>
   <div class="svc-grid">
     <article class="svc"><span class="mono svc-n">01</span><svg class="pix" data-ico="marka" aria-hidden="true"></svg><h3 data-i18n="s1">Marka kimliği</h3><p data-i18n="s1p">Logo, logotip, renk ve yazı sistemi, kullanım kılavuzu.</p></article>
     <article class="svc"><span class="mono svc-n">02</span><svg class="pix" data-ico="ambalaj" aria-hidden="true"></svg><h3 data-i18n="s2">Ambalaj tasarımı</h3><p data-i18n="s2p">Kutu, etiket ve kargo ambalajı; baskıya hazır dosya.</p></article>
@@ -193,7 +191,7 @@
 <section class="about band" id="hakkimda">
   <div class="about-grid">
     <div>
-      <p class="mono kicker" data-i18n="a-title">Hakkımda</p>
+      <h2 class="mono kicker" data-i18n="a-title">Hakkımda</h2>
       <blockquote class="quote reveal"><p data-i18n="a-quote">“Tasarlamak, düz yazıyı şiire dönüştürmektir.”</p><cite class="mono">Paul Rand</cite></blockquote>
     </div>
     <div class="about-text reveal">
@@ -203,7 +201,7 @@
     </div>
   </div>
   <div class="process" id="surec">
-    <p class="mono kicker" data-i18n="p-title">Nasıl çalışıyorum</p>
+    <h2 class="mono kicker" data-i18n="p-title">Nasıl çalışıyorum</h2>
     <ol class="steps">
       <li class="step reveal"><span class="mono">01</span><h3 data-i18n="p1">Tanışma</h3><p data-i18n="p1p">İşini, müşterini ve hedefini dinliyorum. Kısa bir brief çıkarıyoruz.</p></li>
       <li class="step reveal"><span class="mono">02</span><h3 data-i18n="p2">Yön</h3><p data-i18n="p2p">Araştırma ve iki üç tasarım yönü. Birini birlikte seçiyoruz.</p></li>
@@ -220,8 +218,8 @@
       <p class="mono kicker" data-i18n="c-kicker">İletişim</p>
       <h2 data-i18n="c-title">Bir projen mi var?</h2>
       <p data-i18n="c-lead">Formu doldur ya da doğrudan e-posta gönder.</p>
-      <a class="mail" href="mailto:grafikkomer@gmail.com">grafikkomer@gmail.com</a>
-      <button class="btn btn-line copy" type="button" data-mail="grafikkomer@gmail.com" data-i18n="c-copy">Adresi kopyala</button>
+      <a class="mail" href="#iletisim" data-u="grafikkomer" data-d="gmail.com">grafikkomer [at] gmail.com</a>
+      <button class="btn btn-line copy" type="button" data-i18n="c-copy">Adresi kopyala</button>
       <span class="copy-msg mono" role="status"></span>
       <ul class="socials">
         <li><a href="https://www.linkedin.com/in/%C3%B6mer-g%C3%BCnerg%C3%B6k-07a0672b4/" target="_blank" rel="noopener" lang="en">LinkedIn ↗</a></li>
@@ -245,6 +243,7 @@
       </fieldset>
       <label><span class="mono" data-i18n="f-msg">Mesajın</span><textarea name="message" id="f-msg" rows="5" required></textarea></label>
       <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <label class="consent"><input type="checkbox" name="kvkk_onay" value="evet" required><span><span data-i18n="f-consent">Aydınlatma metnini okudum; mesajımın Formspree (ABD) üzerinden iletilmesine açık rıza veriyorum.</span> <a href="gizlilik.html" data-i18n="f-priv">Aydınlatma metni</a></span></label>
       <button class="btn btn-fill" type="submit"><span data-i18n="f-send">Gönder</span> →</button>
       <p class="form-note" data-i18n="f-note">Adın ve e-postan yalnızca sana dönüş yapmak için kullanılır; başka biriyle paylaşılmaz. Form, Formspree aracılığıyla gönderilir.</p>
       <p class="form-msg mono" role="status"></p>
@@ -256,6 +255,7 @@
 <footer class="foot">
   <span>© <span id="yil">2026</span> Günergök Studio</span>
   <span class="foot-links">
+    <a href="gizlilik.html" data-i18n="priv">Gizlilik / KVKK</a>
     <a href="#top" data-i18n="top">Başa dön ↑</a>
   </span>
 </footer>
@@ -276,12 +276,12 @@
 
 <canvas class="gl" aria-hidden="true"></canvas>
 
-<script src="js/intro.js?v=202612091534"></script>
-<script src="js/main.js?v=202612091534"></script>
-<script src="js/extras.js?v=202612091534"></script>
-<script src="js/snake.js?v=202612091534"></script>
-<script src="js/minigame.js?v=202612091534"></script>
-<script src="js/cursor.js?v=202612091534"></script>
-<script src="js/blocks.js?v=202612091534"></script>
+<script src="js/intro.js?v=202612091559"></script>
+<script src="js/main.js?v=202612091559"></script>
+<script src="js/extras.js?v=202612091559"></script>
+<script src="js/snake.js?v=202612091559"></script>
+<script src="js/minigame.js?v=202612091559"></script>
+<script src="js/cursor.js?v=202612091559"></script>
+<script src="js/blocks.js?v=202612091559"></script>
 </body>
 </html>
