@@ -133,7 +133,7 @@
       const y = Math.floor(i / cols) / rows, x = (i % cols) / cols;
       // yumuşak maske: kenarlara doğru noktalar seyrelir; köşeler yuvarlak, alt kenar daha uzun söner
       const sm = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
-      const fade = sm(x / 0.34) * sm((1 - x) / 0.16) * sm(y / 0.08) * sm((1 - y) / 0.34) * (0.35 + 0.65 * sm((x + (1 - y)) / 0.9));
+      const fade = sm(x / 0.18) * sm((1 - x) / 0.18) * sm(y / 0.06) * sm((1 - y) / 0.28);
       v[i] = 1 - (1 - d[i * 4] / 255) * fade; // 0 = siyah, 1 = beyaz
     }
     P = [];

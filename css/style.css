@@ -1057,3 +1057,10 @@ h1,h2,h3{letter-spacing:-.03em;word-spacing:.04em}
 .pt-src{display:none!important}
 
 .portrait{aspect-ratio:600/793}
+
+/* ===== Girişte noktalardan portre ===== */
+.hero-portrait{position:absolute;right:max(3vw,18px);bottom:0;top:auto;width:auto;height:min(60vh,620px);aspect-ratio:900/942;max-height:none;z-index:1;margin:0}
+.grid-hero .hero-text{position:relative;z-index:10}
+@media(max-width:900px){
+  .hero-portrait{position:relative;right:auto;bottom:auto;height:auto;width:min(100%,460px);margin:36px auto 80px;display:block}
+}
