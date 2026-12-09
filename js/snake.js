@@ -112,8 +112,12 @@
     eat: () => tone(880, 0.07, { to: 1320 }),
     die: () => { crackle(0.4); tone(420, 0.45, { to: 70, vol: 0.8 }); },
     level: () => { tone(523, 0.08); tone(659, 0.08, { at: 0.09 }); tone(784, 0.14, { at: 0.18 }); },
-    pop: () => tone(1250, 0.035, { type: 'triangle', vol: 0.7 })
+    pop: () => tone(1250, 0.035, { type: 'triangle', vol: 0.7 }),
+    // ses açıkken kendi kendine yerken: daha yumuşak ve seyrek
+    munch: () => tone(980, 0.04, { type: 'triangle', to: 1240, vol: 0.35 }),
+    nibble: () => tone(700 + Math.random() * 260, 0.03, { type: 'triangle', vol: 0.3 })
   };
+  let lastNib = 0;
   // ses düğmeleri: masaüstünde oyun çubuğunda, telefonda oyun penceresinde. Hepsi aynı ayarı paylaşır.
   const sndBtns = () => [...document.querySelectorAll('.sound-btn')];
   const sndUI = () => sndBtns().forEach((b) => {
@@ -604,7 +608,9 @@
       const n = window.gsQuestion.eatRect(head[0] * CELL - px, head[1] * CELL - py, head[0] * CELL + CELL + px, head[1] * CELL + CELL + py);
       if (n) {
         if (!raid) { raid = true; raidSteps = 0; raidEaten = 0; food = null; }
-        pops.push({ x: head[0], y: head[1], t: performance.now() }); // sessiz: ses yalnızca ziyaretçinin kendi eylemlerinde çalar
+        pops.push({ x: head[0], y: head[1], t: performance.now() });
+        // ses düğmesi açıksa harf yerken hafif çıtırtı (en sık 90 ms'de bir); kapalıysa sessiz
+        if (performance.now() - lastNib > 90) { lastNib = performance.now(); SFX.nibble(); }
         for (let k = 0; k < n; k++) if (++raidEaten % 4 === 0) grow = true;
         if (!window.gsQuestion.left()) endRaid();
       }
@@ -612,7 +618,7 @@
     if (eat) {
       const f = FOODS[eaten++ % FOODS.length];
       bite(head[0], head[1], (mode === 'play' ? '+1 ' : '') + T(f[0], f[1]));
-      if (mode === 'play') { score++; scEl.textContent = score; SFX.eat(); }
+      if (mode === 'play') { score++; scEl.textContent = score; SFX.eat(); } else SFX.munch();
       lastTail = null;
       // kendi kendine dolaşırken uzar; belli bir uzunluğa gelince yanar ve küçük olarak yeniden doğar
       if (mode === 'auto' && snake.length >= autoMax) seekWall = true;
