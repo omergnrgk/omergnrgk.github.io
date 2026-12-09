@@ -23,7 +23,7 @@ for el in soup.select('[data-i18n-alt]'):
 
 soup.html['lang'] = 'en'
 T = 'Günergök Studio | Ömer Faruk Günergök — Graphic design'
-D = 'Günergök Studio: the graphic design studio of Ömer Faruk Günergök. Brand identity, packaging, web design, social media and game design.'
+D = 'Günergök Studio: the graphic design studio of Ömer Faruk Günergök. Brand identity, packaging, web design and social media design.'
 soup.title.string = T
 soup.find('meta', attrs={'name': 'description'})['content'] = D
 soup.find('meta', attrs={'property': 'og:title'})['content'] = T

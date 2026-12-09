@@ -8,7 +8,6 @@ Site: https://omergnrgk.github.io
 
 - `index.html` — ana sayfa (açılış, yılan, çalışmalar, hizmetler, hakkımda, iletişim)
 - `ambalaj.html` — tiny / Nomad ürün serisi, 3D ambalajlar
-- `warp-weft.html` — Warp Weft oyun tasarımı
 - `gizlilik.html` — gizlilik ve KVKK aydınlatma metni
 - `en.html` — ana sayfanın İngilizce sürümü (OTOMATİK: ana sayfa metni değişince `python3 tools/build-en.py` çalıştırın)
 - `404.html` — sayfa bulunamadı (noktalı 404)
@@ -30,3 +29,20 @@ Yerelde denemek için VS Code + Live Server ile açın (3D sayfası `file://` il
 Bu depodaki tasarımlar, görseller, logo ve metinler izinsiz kopyalanamaz, çoğaltılamaz ya da başka bir yerde kullanılamaz. Yazı tipleri kendi lisanslarına (SIL Open Font License) tabidir.
 
 All rights reserved. The designs, images, logo and text in this repository may not be copied, reproduced or reused without permission.
+
+## Warp Weft (şimdilik yayında değil)
+
+Warp Weft oyun sunumu 9 Aralık 2026'da yayından kaldırıldı ama silinmedi. Tam hâli
+`claude/arsiv-warp-weft` dalında duruyor (sayfa, görseller, `js/ww.js`, ana sayfadaki "00-5 Oyun tasarımı" klasörü).
+
+Aynı sunumla tekrar yayınlamak için:
+
+```
+git fetch origin claude/arsiv-warp-weft
+git checkout origin/claude/arsiv-warp-weft -- warp-weft.html js/ww.js img/ww img/warp-weft-disk.webp img/warp-weft-disk-k.webp img/warp-weft-motor.webp img/warp-weft-motor-k.webp img/warp-weft-uc.webp img/warp-weft-uc-k.webp img/og-warp-weft.jpg
+```
+
+Sonra arşiv dalındaki `index.html` içinden `<article class="acc-col" data-n="5">` bloğunu ana sayfadaki
+klasörlerin sonuna geri ekleyin, `sitemap.xml`'e `warp-weft.html` satırını ekleyin, ana sayfa
+açıklamasına "oyun tasarımı"nı geri yazın ve `python3 tools/build-en.py` çalıştırın.
+Stiller (`css/style.css`) ve İngilizce metinler (`js/main.js`) sitede bırakıldı.
