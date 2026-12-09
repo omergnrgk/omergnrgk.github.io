@@ -761,6 +761,10 @@
       // oyuncu kontrolü aldığında ilk 3 saniye yavaş başlar, sonra skorla hızlanır
       const warm = Math.max(0, 1 - (now - playSince) / 3000);
       tick = Math.max(55, 115 - score * 2.2 - (level - 1) * 6) + warm * 55;
+      // yön tuşu basılı tutulursa (o yöne gidiyorsa) hızlanır; bırakınca yumuşakça normale döner
+      const want = (held && held === dir) ? 1 : 0;
+      boost += (want - boost) * (want ? 0.12 : 0.08);
+      tick = tick * (1 - boost * 0.55);
     } else {
       // takip: yem ekranın dışında kalırsa yenisini görünen alana at
       const [y0, y1] = view();
@@ -804,6 +808,11 @@
     if ((d[0] === -ref[0] && d[1] === -ref[1]) || d === ref) return;
     if (queue.length < 3) queue.push(d);
   };
+  // basılı tutma hızlandırması: yalnızca fiziksel klavyeli bilgisayarda
+  const fineDesk = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let held = null, heldKey = null, boost = 0;
+  document.addEventListener('keyup', (e) => { if (e.key === heldKey || (heldKey && e.key.toLowerCase() === heldKey.toLowerCase())) { held = null; heldKey = null; } });
+  window.addEventListener('blur', () => { held = null; heldKey = null; });
   const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
   document.addEventListener('keydown', (e) => {
     const t = e.target;
@@ -818,6 +827,9 @@
     e.preventDefault();
     if (mode === 'over') return;
     toPlay(); turn(DIRS[k]);
+    // tuş basılı kalırsa (tekrar olayı geldiyse) o yönde hızlan
+    if (fineDesk && e.repeat) { held = DIRS[k]; heldKey = e.key; }
+    else if (!e.repeat) { held = null; heldKey = e.key; }
   });
   // telefonda sayfa dar: oyun ayrı, boş bir tam ekran pencerede açılır (minigame.js)
   const smallScreen = () => window.matchMedia('(max-width: 720px), (hover: none) and (pointer: coarse)').matches;
