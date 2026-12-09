@@ -48,7 +48,7 @@
   let CELL = cellFor();
   const COL = {
     light: { body: '#2A2522', eye: '#ECE7E1' },
-    dark: { body: '#E2C0AE', eye: '#221E1B' },
+    dark: { body: '#F2F2F0', eye: '#111111', calm: '#6E6E6B', food: '#F2F2F0', foodIn: '#8C8C89' },
     food: '#A6654E', foodIn: '#D9B48F', dead: '#A6654E'
   };
   // renkler temadan okunur (açık / koyu)
@@ -381,8 +381,9 @@
       markShape(el, sx, sy);
     });
     // koyu bantlar: yılan orada açık renkte çizilir
-    document.querySelectorAll('.dark-band').forEach((el) => {
-      const r = el.getBoundingClientRect();
+    document.querySelectorAll('.dark-band, .band, .statement').forEach((el) => {
+      const r = el.getBoundingClientRect(), bg = getComputedStyle(el).backgroundColor.match(/\d+/g);
+      if (!bg || (+bg[0] + +bg[1] + +bg[2]) / 3 > 90 || (bg[3] !== undefined && +bg[3] === 0)) return; // yalnızca gerçekten koyu zeminler
       for (let y = Math.max(0, Math.floor((r.top + sy) / CELL)); y <= Math.min(rows - 1, Math.floor((r.bottom + sy - 1) / CELL)); y++) dark[y] = 1;
     });
     const h = hero.getBoundingClientRect();
@@ -571,7 +572,7 @@
     hit = nb(snake[0][0], snake[0][1], dir);
     burst = [];
     snake.forEach(([x, y], i) => {
-      const c = wasPlay ? COL.light.body : COL.calm, h = CELL / 2;
+      const c = dark[y] ? (wasPlay ? COL.dark.body : COL.dark.calm) : (wasPlay ? COL.light.body : COL.calm), h = CELL / 2;
       for (const [qx, qy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
         const ang = Math.atan2(qy - 0.5, qx - 0.5) + (Math.random() - 0.5) * 0.9;
         const sp = 10 + Math.random() * 22;
@@ -681,8 +682,9 @@
     const vy0 = Math.floor(window.scrollY / CELL) - 1, vy1 = vy0 + Math.ceil(window.innerHeight / CELL) + 2;
     if (food && food[1] >= vy0 && food[1] <= vy1) {
       const [fx, fy] = food, p = CELL * 0.2, q = CELL * 0.35;
-      ctx.fillStyle = COL.food; ctx.fillRect(fx * CELL + p, fy * CELL + p, CELL - p * 2, CELL - p * 2);
-      ctx.fillStyle = COL.foodIn; ctx.fillRect(fx * CELL + q, fy * CELL + q, CELL - q * 2, CELL - q * 2);
+      const dk = dark[fy];
+      ctx.fillStyle = dk ? COL.dark.food : COL.food; ctx.fillRect(fx * CELL + p, fy * CELL + p, CELL - p * 2, CELL - p * 2);
+      ctx.fillStyle = dk ? COL.dark.foodIn : COL.foodIn; ctx.fillRect(fx * CELL + q, fy * CELL + q, CELL - q * 2, CELL - q * 2);
     }
     // tıklanan yem: kare halka açılıp söner, küçük kareler dağılır
     if (pops.length) {
@@ -690,9 +692,9 @@
       pops = pops.filter((p) => now2 - p.t < 520);
       for (const p of pops) {
         const k = (now2 - p.t) / 520, e2 = 1 - Math.pow(1 - k, 3), cx = p.x * CELL + CELL / 2, cy = p.y * CELL + CELL / 2;
-        ctx.globalAlpha = 1 - k; ctx.strokeStyle = COL.food; ctx.lineWidth = 1.5;
+        ctx.globalAlpha = 1 - k; const pc = dark[p.y] ? COL.dark.food : COL.food; ctx.strokeStyle = pc; ctx.lineWidth = 1.5;
         const sz = CELL * (0.6 + e2 * 1.2); ctx.strokeRect(cx - sz / 2, cy - sz / 2, sz, sz);
-        ctx.fillStyle = COL.food;
+        ctx.fillStyle = pc;
         for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q = 5 * (1 - k * 0.6); ctx.fillRect(cx + dx * e2 * 18 - q / 2, cy + dy * e2 * 18 - q / 2, q, q); }
       }
       ctx.globalAlpha = 1;
@@ -711,7 +713,7 @@
       const el = performance.now() - burstAt, h = CELL / 2;
       if (hit) {
         const k = Math.min(1, el / 650), e2 = 1 - Math.pow(1 - k, 3), sz = CELL * (1 + e2 * 1.6);
-        ctx.globalAlpha = 1 - k; ctx.strokeStyle = COL.food; ctx.lineWidth = 1.5;
+        ctx.globalAlpha = 1 - k; ctx.strokeStyle = dark[hit[1]] ? COL.dark.food : COL.food; ctx.lineWidth = 1.5;
         ctx.strokeRect(hit[0] * CELL + CELL / 2 - sz / 2, hit[1] * CELL + CELL / 2 - sz / 2, sz, sz);
       }
       for (const b of burst) {
@@ -722,7 +724,8 @@
       ctx.globalAlpha = 1;
       return;
     }
-    const col = () => (mode === 'auto' ? COL.calm : COL.light.body);
+    // siyah bantlarda (hizmetler, söz, iletişim) açık renk kullanılır; yoksa yılan zeminde kaybolur
+    const col = (y) => (dark[y] ? (mode === 'auto' ? COL.dark.calm : COL.dark.body) : (mode === 'auto' ? COL.calm : COL.light.body));
     const t = noLerp ? 1 : smooth;
     // gövde (baş hariç) tam hücre; kuyruk eski yerinden yenisine kayar; baş bir önceki hücreden ileri kayar
     for (let i = 1; i < snake.length; i++) {

@@ -1080,3 +1080,6 @@ h1,h2,h3{letter-spacing:-.03em;word-spacing:.04em}
 .nav-links a,.socials a{display:inline-flex;align-items:center;gap:0;line-height:1.25}
 .nav-links a::before,.nav-links a::after,.socials a::before,.socials a::after{line-height:1.25;white-space:pre}
 .nav-links a .roll,.socials a .roll{vertical-align:middle}
+/* açılış topacı */
+.top-cv{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .5s ease,transform .9s cubic-bezier(.76,0,.24,1)}
+.intro.out .top-cv{opacity:0;transform:scale(.85)}
