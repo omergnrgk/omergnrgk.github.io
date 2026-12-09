@@ -735,7 +735,7 @@
     // gövde (baş hariç) tam hücre; kuyruk eski yerinden yenisine kayar; baş bir önceki hücreden ileri kayar
     // kendi kendine dolaşırken gövde noktalardan oluşur: fare yaklaşınca noktalar dağılır, sonra yerine döner
     const dotty = mode === 'auto' && !reduce;
-    const N = CELL < 20 ? 3 : 4, pitch = CELL / N, ds = pitch * 0.74;
+    const N = CELL < 20 ? 3 : 4, pitch = CELL / N, ds = pitch + 0.6; // parçalar aralıksız: dururken dolu kare görünür
     for (let i = 1; i < snake.length; i++) {
       const [x, y] = snake[i];
       if (y < vy0 || y > vy1) continue;
