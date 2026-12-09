@@ -1076,3 +1076,7 @@ h1,h2,h3{letter-spacing:-.03em;word-spacing:.04em}
 .socials a::before{content:"[ ";opacity:.45}.socials a::after{content:" ]";opacity:.45}
 .socials a:hover,.socials a:focus-visible{opacity:1;color:inherit}
 .socials a:hover .roll i,.socials a:focus-visible .roll i{transform:translateY(-100%)}
+/* köşeli parantezler yazıyla aynı satır ortasında */
+.nav-links a,.socials a{display:inline-flex;align-items:center;gap:0;line-height:1.25}
+.nav-links a::before,.nav-links a::after,.socials a::before,.socials a::after{line-height:1.25;white-space:pre}
+.nav-links a .roll,.socials a .roll{vertical-align:middle}
