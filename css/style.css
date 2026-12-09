@@ -1010,3 +1010,20 @@ h1,h2{word-spacing:.12em}
 .acc-col.open .acc-t{white-space:normal}
 .acc-col:not(.open):hover{background:transparent}
 @media(max-width:900px){.acc{border-bottom:1px solid var(--ink)}.acc-t{white-space:normal}}
+
+/* ===== Açılış: 3D yazı halkası ===== */
+.ring-stage{position:absolute;inset:0;display:grid;place-items:center;perspective:1200px;pointer-events:none;transition:opacity .6s ease,transform .9s cubic-bezier(.76,0,.24,1)}
+.ring,.ring-a,.ring-b{position:relative;width:0;height:0;transform-style:preserve-3d}
+.ring-a,.ring-b{position:absolute;left:0;top:0}
+.ring-a span,.ring-b span{position:absolute;left:0;top:0;display:block;color:var(--ink);white-space:pre;line-height:1}
+.ring-a span{font-family:var(--display);font-weight:800;font-stretch:62%;letter-spacing:-.01em}
+.ring-b span{font-family:var(--mono);font-weight:400;letter-spacing:.02em}
+.intro-center{position:relative;z-index:1}
+.intro-word,.intro-bar{display:none}
+.intro-pct{position:absolute;left:50%;bottom:clamp(36px,8vh,80px);transform:translateX(-50%);margin:0;font:800 clamp(20px,1.8vw,26px)/1 var(--display);font-stretch:62%;color:var(--ink);font-variant-numeric:tabular-nums;transition:opacity .3s}
+.intro.out .ring-stage{opacity:0;transform:scale(.7)}
+.intro.out .intro-pct{opacity:0}
+/* logo halkanın ortasında küçük kalır */
+.intro-logo{width:clamp(48px,4.4vw,70px)}
+/* açılışta logo yok: yalnızca yazı halkası ve yüzde */
+.intro-center{display:none}

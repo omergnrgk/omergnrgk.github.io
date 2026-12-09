@@ -22,12 +22,12 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="img/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="icon" href="img/logo.svg?v=202612091157" type="image/svg+xml" sizes="any">
+<link rel="icon" href="img/logo.svg?v=202612091211" type="image/svg+xml" sizes="any">
 <!-- yazı tipleri sitenin içinde (fonts/) -->
 <link rel="preload" href="fonts/archivo-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/plex-sans-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=202612091157">
-<link rel="stylesheet" href="css/style.css?v=202612091157">
+<link rel="stylesheet" href="css/fonts.css?v=202612091211">
+<link rel="stylesheet" href="css/style.css?v=202612091211">
 <script>
   // açılış ekranı: yalnızca siteye ilk girişte ve sayfa yenilenince.
   // Site içinden (ör. 3D sayfasından) dönerken ya da geri tuşuyla gelince gösterilmez; sayfa yumuşakça belirir.
@@ -49,6 +49,7 @@
 <body>
 <!-- AÇILIŞ: ince çizgiyle çizilen logo, içi kuyruktan başa dolar; perde kalkar, logo menüye süzülür -->
 <div class="intro" role="presentation">
+  <div class="ring-stage" aria-hidden="true"><div class="ring"><div class="ring-a"></div><div class="ring-b"></div></div></div>
   <div class="intro-center">
     <svg class="intro-logo" viewBox="180 150 664 724" aria-hidden="true">
       <defs>
@@ -63,6 +64,7 @@
     <p class="intro-word" aria-hidden="true"><span class="iw">günergök</span><i class="rule"></i><span class="is">studio</span></p>
   </div>
   <i class="intro-bar" aria-hidden="true"></i>
+  <p class="intro-pct" aria-hidden="true">0%</p>
 </div>
 
 <header class="nav">
@@ -274,12 +276,12 @@
 
 <canvas class="gl" aria-hidden="true"></canvas>
 
-<script src="js/intro.js?v=202612091157"></script>
-<script src="js/main.js?v=202612091157"></script>
-<script src="js/extras.js?v=202612091157"></script>
-<script src="js/snake.js?v=202612091157"></script>
-<script src="js/minigame.js?v=202612091157"></script>
-<script src="js/cursor.js?v=202612091157"></script>
-<script src="js/blocks.js?v=202612091157"></script>
+<script src="js/intro.js?v=202612091211"></script>
+<script src="js/main.js?v=202612091211"></script>
+<script src="js/extras.js?v=202612091211"></script>
+<script src="js/snake.js?v=202612091211"></script>
+<script src="js/minigame.js?v=202612091211"></script>
+<script src="js/cursor.js?v=202612091211"></script>
+<script src="js/blocks.js?v=202612091211"></script>
 </body>
 </html>
