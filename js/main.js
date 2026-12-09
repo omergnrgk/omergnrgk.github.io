@@ -70,7 +70,7 @@
     s2: 'Packaging design', s2p: 'Boxes, labels and shipping packaging; print-ready files.',
     s3: 'Web design & coding', s3p: 'Designed in Figma, built fast and easy to manage with HTML/CSS/JS or WordPress.',
     s4: 'Social media & marketing', s4p: 'Post templates, campaign visuals, brochures and catalogues.',
-    'a-title': 'About', 'a-role': 'Graphic Designer', 'a-img-alt': 'Ömer Faruk Günergök, gloved hand pressing a pen to the design wall, drawing a green line',
+    'a-title': 'About', 'a-role': 'Graphic Designer',
     'a-quote': '“To design is to transform prose into poetry.”',
     'a-body': 'To me, good design says what a brand wants to say in the shortest, clearest way. I strip away the excess, focus on the essence and shape it into something people remember.',
     'p-title': 'How I work',
@@ -215,4 +215,19 @@
   document.addEventListener('contextmenu', (e) => { if (isImg(e.target)) e.preventDefault(); });
   document.addEventListener('dragstart', (e) => { if (isImg(e.target)) e.preventDefault(); });
   document.querySelectorAll('img').forEach((im) => im.setAttribute('draggable', 'false'));
+})();
+
+// filigran şeridi: bu görsellerin dosyasında altta %6'lık "Günergök Studio" şeridi var.
+// Sitede şerit görünmez (görsel asıl oranında, üstten hizalı gösterilir); indirilen dosyada kalır.
+(() => {
+  const WM = /\/img\/(nomad-[a-z-]+|warp-weft-[a-z-]+|ww\/ch-[a-z]+-(on|sol|sag|arka|secim)|ww\/ui-baslik)\.webp/;
+  const fit = (im) => {
+    if (!WM.test(im.currentSrc || im.src) || im.classList.contains('fallback-img') || !im.naturalWidth) return;
+    im.style.aspectRatio = String(im.naturalWidth / (im.naturalHeight / 1.06));
+    im.style.objectFit = 'cover';
+    im.style.objectPosition = '50% 0';
+  };
+  document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') fit(e.target); }, true);
+  const all = () => document.querySelectorAll('img').forEach((im) => { if (im.complete) fit(im); });
+  all(); window.addEventListener('load', all);
 })();

@@ -425,12 +425,3 @@
     if (window.__introDone) start(); else window.addEventListener('intro-done', start, { once: true });
   }
 }
-
-// Hakkımda görseli: ekrana girince soldan sağa açılır
-(() => {
-  const f = document.querySelector('.about-shot');
-  if (!f || !('IntersectionObserver' in window)) return;
-  f.classList.add('js-shot');
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { f.classList.add('in'); io.disconnect(); } }), { threshold: 0.3 });
-  io.observe(f);
-})();

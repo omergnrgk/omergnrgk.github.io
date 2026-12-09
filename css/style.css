@@ -369,7 +369,7 @@ html.inspecting .snake-canvas{display:none}
 .works-3d{padding-top:0}
 
 /* ===== KLASÖRLER + KARTLAR ===== */
-.folders{max-width:var(--maxw);margin:clamp(26px,3vw,40px) auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ink);padding:0 2px}
+.folders{max-width:var(--maxw);margin:clamp(26px,3vw,40px) auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ink);padding:4px 2px 0}
 .folders::-webkit-scrollbar{display:none}
 .folder{position:relative;display:inline-flex;align-items:center;gap:10px;flex:none;min-height:44px;padding:10px 18px 9px;margin-bottom:-1px;
   font:500 15px var(--body);color:var(--muted);background:transparent;border:1px solid transparent;border-bottom:0;border-radius:12px 12px 0 0;cursor:pointer;transition:color .2s,background .2s}
@@ -512,7 +512,7 @@ html.leaving body{opacity:0;transition:opacity .3s ease}
 .ch-stage{position:relative;aspect-ratio:9/16;height:clamp(320px,calc(100svh - 250px),860px);width:auto;border-radius:12px;overflow:hidden;background:var(--paper2);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ch-stage.drag{cursor:grabbing}
 .ch-stage:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
-.ch-view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;pointer-events:none;-webkit-user-drag:none}
+.ch-view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:none;-webkit-user-drag:none}
 .ch-next{opacity:0;transition:opacity .38s cubic-bezier(.4,0,.2,1)}
 .ch-next.on{opacity:1}
 .ch-rot{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px;border-radius:999px;background:rgba(var(--paper-rgb),.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 0 1px rgba(var(--ink-rgb),.15)}
@@ -782,16 +782,46 @@ html.inspecting .snake-top{display:none}
 .ch-sel img,.lightbox img{transition:opacity .45s cubic-bezier(.4,0,.2,1)}
 .ch-sel img.fading,.lightbox img.fading{opacity:0}
 
-/* Hakkımda: görsel solda, söz ve metin sağda; görünürken yeşil çizginin yönünde soldan sağa açılır */
-.about-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center}
-.about-shot{position:relative;margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--ink);background:var(--paper2);aspect-ratio:1300/1368;max-height:calc(100svh - 120px)}
-.about-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:30% 50%}
-.about-copy{display:flex;flex-direction:column;gap:clamp(22px,3vw,40px)}
-.about-copy .kicker{margin:0}
-.about-shot.js-shot img{clip-path:inset(0 100% 0 0);transform:scale(1.08);transition:clip-path 1.6s cubic-bezier(.65,0,.25,1),transform 2.8s cubic-bezier(.2,.6,.2,1)}
-.about-shot.in img{clip-path:inset(0 0 0 0);transform:scale(1)}
-@media(max-width:900px){.about-grid{grid-template-columns:1fr}.about-shot{max-height:none;border-radius:14px}}
-@media (prefers-reduced-motion:reduce){.about-shot.js-shot img{clip-path:none;transform:none;transition:none}}
-
 /* görseller: sağ tık, sürükleme ve uzun basma menüsü kapalı */
 img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+/* =====================================================================
+   GRAFİK TABLET TEMASI
+   Yüzey: mat grafit tablet. Izgara: aktif alanın artı işaretleri + her 5 karede ince ana çizgi.
+   Vurgu: kalem ucu yeşili (Hakkımda görselindeki çizgi ve logodaki not kâğıdı).
+   ===================================================================== */
+:root{
+  --ink-rgb:233,234,236; --paper-rgb:23,24,27; --card-rgb:34,35,39; --clay-rgb:91,211,91;
+  --paper:#17181B; --paper2:#1D1E22; --card:#222327; --line:rgba(233,234,236,.12);
+  --ink:#E9EAEC; --muted:#8E929A; --dark:#0F1012; --dark2:#16171A; --darkline:#2A2C31; --light:#E9EAEC; --lmuted:#8E929A;
+  --clay:#5BD35B; --clay-text:#6FDB6F; --clay-fill:#4CC24C; --clay-hover:#78E278; --on-clay:#0B160C; --food-in:#2E6E34;
+  --kraft:#3FA64A; --sand:#BFE8B9; --sage:#4A4F57;
+  --view-a:#26282C; --view-b:#17181B; --insp-a:#27292D; --insp-b:#1C1D21; --insp-c:#131417;
+  --tab-plus:rgba(233,234,236,.16); --tab-major:rgba(233,234,236,.045);
+  color-scheme:dark;
+}
+/* tablet yüzeyi: her kesişimde küçük artı, her 5 karede çok ince ana çizgi */
+body{background-color:var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M0 3.5V0h3.5M22.5 0H26v3.5M26 22.5V26h-3.5M3.5 26H0v-3.5' fill='none' stroke='%23E9EAEC' stroke-opacity='.17' stroke-width='1'/%3E%3C/svg%3E"),
+    linear-gradient(90deg,var(--tab-major) 1px,transparent 1px),
+    linear-gradient(0deg,var(--tab-major) 1px,transparent 1px);
+  background-size:var(--cell) var(--cell),calc(var(--cell)*5) calc(var(--cell)*5),calc(var(--cell)*5) calc(var(--cell)*5)}
+/* ekranın köşelerinde tabletin aktif alan işaretleri */
+html::after{content:"";position:fixed;inset:12px;pointer-events:none;z-index:4;
+  background:
+    linear-gradient(var(--clay),var(--clay)) 0 0/18px 1.5px no-repeat,linear-gradient(var(--clay),var(--clay)) 0 0/1.5px 18px no-repeat,
+    linear-gradient(var(--clay),var(--clay)) 100% 0/18px 1.5px no-repeat,linear-gradient(var(--clay),var(--clay)) 100% 0/1.5px 18px no-repeat,
+    linear-gradient(var(--clay),var(--clay)) 0 100%/18px 1.5px no-repeat,linear-gradient(var(--clay),var(--clay)) 0 100%/1.5px 18px no-repeat,
+    linear-gradient(var(--clay),var(--clay)) 100% 100%/18px 1.5px no-repeat,linear-gradient(var(--clay),var(--clay)) 100% 100%/1.5px 18px no-repeat;
+  opacity:.55}
+.hero,.hero.snake{background:radial-gradient(70% 80% at 68% 45%,rgba(91,211,91,.06),transparent 65%)}
+.fold-pin{background:radial-gradient(60% 70% at 65% 50%,rgba(233,234,236,.04),transparent 70%)}
+.intro{background-image:none}
+.about{background:transparent}
+.btn-fill{box-shadow:0 0 0 1px rgba(91,211,91,.4),0 8px 24px -10px rgba(91,211,91,.55)}
+.btn-fill:hover{box-shadow:0 0 0 1px rgba(91,211,91,.6),0 10px 30px -10px rgba(91,211,91,.75)}
+::selection{background:rgba(91,211,91,.35);color:#fff}
+
+/* filigran şeridi sitede görünmesin: görseller üstten hizalanır */
+.desk .tile-img img,.thumbs .th img,.shot img,.ch-sel img,.lightbox img{object-position:50% 0}
