@@ -115,38 +115,39 @@
   const fig = document.querySelector('.portrait'); if (!fig) return;
   const cv = fig.querySelector('.pt-cv'), src = fig.querySelector('.pt-src'), ctx = cv.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let P = [], W = 0, H = 0, dpr = 1, raf = 0, mx = -9999, my = -9999, vis = false, settled = 0;
+  let DOT = 1.7, P = [], W = 0, H = 0, dpr = 1, raf = 0, mx = -9999, my = -9999, vis = false, settled = 0;
   const ink = () => getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#111';
   const build = () => {
     const r = fig.getBoundingClientRect(); if (!r.width || !src.naturalWidth) return;
     dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    const sw = src.naturalWidth, sh = src.naturalHeight, oc = document.createElement('canvas');
-    oc.width = sw; oc.height = sh; const o = oc.getContext('2d'); o.drawImage(src, 0, 0);
-    const d = o.getImageData(0, 0, sw, sh).data;
-    const sc = Math.min(W / sw, H / sh), ox = (W - sw * sc) / 2, oy = (H - sh * sc) / 2;
-    const step = Math.max(1, 2.05 / sc); // örnekleme aralığı (kaynak pikseli): ekranda ~2,6 px'te bir nokta
-    P = [];
-    // rastgele ama tekrarlanabilir dağılım
-    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let y = 0; y < sh; y += step) for (let x = 0; x < sw; x += step) {
-      const jx = x + (rnd() - 0.5) * step, jy = y + (rnd() - 0.5) * step;
-      const ix = Math.min(sw - 1, Math.max(0, jx | 0)), iy = Math.min(sh - 1, Math.max(0, jy | 0));
-      const lum = d[(iy * sw + ix) * 4] / 255;
-      let dark = 1 - lum;
-      const fade = jy / sh > 0.72 ? Math.max(0, 1 - (jy / sh - 0.72) / 0.28) : 1; // alttaki tişört yavaşça çözülür
-      dark *= fade;
-      if (dark < 0.08 || rnd() > Math.pow(dark, 1.7) * 1.15) continue;
-      const hx = ox + jx * sc, hy = oy + jy * sc;
-      P.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, r: 0.3 + dark * 0.75 });
+    // Floyd–Steinberg titreştirme (dithering): her ızgara hücresi için nokta var/yok; yüz hatları net çıkar
+    const sw = src.naturalWidth, sh = src.naturalHeight;
+    const sc = Math.min(W / sw, H / sh), dw = sw * sc, dh = sh * sc, ox = (W - dw) / 2, oy = (H - dh) / 2;
+    const G = W < 420 ? 2.1 : 2.4; // ekranda hücre aralığı (px)
+    const cols = Math.round(dw / G), rows = Math.round(dh / G);
+    const oc = document.createElement('canvas'); oc.width = cols; oc.height = rows;
+    const o = oc.getContext('2d'); o.imageSmoothingQuality = 'high'; o.drawImage(src, 0, 0, cols, rows);
+    const d = o.getImageData(0, 0, cols, rows).data, v = new Float32Array(cols * rows);
+    for (let i = 0; i < v.length; i++) {
+      const y = Math.floor(i / cols) / rows;
+      const fade = y > 0.74 ? Math.max(0, 1 - (y - 0.74) / 0.26) : 1; // tişört alta doğru çözülür
+      v[i] = 1 - (1 - d[i * 4] / 255) * fade; // 0 = siyah, 1 = beyaz
     }
+    P = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = y * cols + x, old = v[i], nw = old < 0.5 ? 0 : 1, e = old - nw;
+      if (x + 1 < cols) v[i + 1] += e * 7 / 16;
+      if (y + 1 < rows) { if (x > 0) v[i + cols - 1] += e * 3 / 16; v[i + cols] += e * 5 / 16; if (x + 1 < cols) v[i + cols + 1] += e / 16; }
+      if (!nw) { const hx = ox + x * G + G / 2, hy = oy + y * G + G / 2; P.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0 }); }
+    }
+    DOT = G * 0.72;
     settled = 0; draw();
   };
   const draw = () => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.fillStyle = ink();
-    ctx.beginPath();
-    for (const p of P) { ctx.moveTo(p.x + p.r, p.y); ctx.arc(p.x, p.y, p.r, 0, 6.2832); }
-    ctx.fill();
+    const h = DOT / 2;
+    for (const p of P) ctx.fillRect(p.x - h, p.y - h, DOT, DOT); // kare noktalar: logodaki piksel dili
   };
   const R = 70;
   const tick = () => {
