@@ -57,7 +57,7 @@
     COL.light.body = v('--ink'); COL.light.eye = v('--paper');
     // kendi kendine dolaşırken adaçayı (başlıkla yarışmasın); oyunda koyu mürekkep
     COL.calm = v('--sage') || '#9FAA9C';
-    COL.food = v('--clay'); COL.foodIn = v('--food-in'); COL.dead = v('--clay');
+    COL.food = v('--pen') || v('--clay'); COL.foodIn = v('--food-in'); COL.dead = v('--clay');
   };
   readTheme();
   window.addEventListener('themechange', readTheme);

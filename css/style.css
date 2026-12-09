@@ -825,3 +825,33 @@ html::after{content:"";position:fixed;inset:12px;pointer-events:none;z-index:4;
 
 /* filigran şeridi sitede görünmesin: görseller üstten hizalanır */
 .desk .tile-img img,.thumbs .th img,.shot img,.ch-sel img,.lightbox img{object-position:50% 0}
+
+/* =====================================================================
+   SICAK GRAFİT: tablet ızgarası kalır, sıcaklık geri gelir.
+   Kil = insan (düğmeler, başlık işaretleri). Yeşil = dijital (köşe çerçevesi, yılan yemi, sekme sayıları).
+   ===================================================================== */
+:root{
+  --ink-rgb:241,230,222; --paper-rgb:28,25,23; --card-rgb:38,33,29; --clay-rgb:201,123,90;
+  --paper:#1C1917; --paper2:#221E1B; --card:#26211D; --line:rgba(241,230,222,.12);
+  --ink:#F1E6DE; --muted:#B9A99C; --dark:#141210; --dark2:#1A1715; --darkline:#352E29; --light:#F1E6DE; --lmuted:#B9A99C;
+  --clay:#C97B5A; --clay-text:#D8916F; --clay-fill:#C27250; --clay-hover:#D48A68; --on-clay:#1C1210;
+  --kraft:#B87A50; --sand:#E2C0AE; --sage:#5A524C;
+  --pen:#5BD35B; --food-in:#2E6E34;
+  --view-a:#2B2520; --view-b:#1C1917; --insp-a:#2C2621; --insp-b:#211D1A; --insp-c:#171412;
+  --tab-major:rgba(241,230,222,.045);
+}
+body{background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M0 3.5V0h3.5M22.5 0H26v3.5M26 22.5V26h-3.5M3.5 26H0v-3.5' fill='none' stroke='%23F1E6DE' stroke-opacity='.15' stroke-width='1'/%3E%3C/svg%3E"),
+    linear-gradient(90deg,var(--tab-major) 1px,transparent 1px),
+    linear-gradient(0deg,var(--tab-major) 1px,transparent 1px)}
+html::after{background:
+    linear-gradient(var(--pen),var(--pen)) 0 0/18px 1.5px no-repeat,linear-gradient(var(--pen),var(--pen)) 0 0/1.5px 18px no-repeat,
+    linear-gradient(var(--pen),var(--pen)) 100% 0/18px 1.5px no-repeat,linear-gradient(var(--pen),var(--pen)) 100% 0/1.5px 18px no-repeat,
+    linear-gradient(var(--pen),var(--pen)) 0 100%/18px 1.5px no-repeat,linear-gradient(var(--pen),var(--pen)) 0 100%/1.5px 18px no-repeat,
+    linear-gradient(var(--pen),var(--pen)) 100% 100%/18px 1.5px no-repeat,linear-gradient(var(--pen),var(--pen)) 100% 100%/1.5px 18px no-repeat}
+/* masa lambası: girişte sıcak kehribar ışık */
+.hero,.hero.snake{background:radial-gradient(55% 65% at 70% 38%,rgba(232,160,96,.11),transparent 70%),radial-gradient(40% 50% at 15% 85%,rgba(201,123,90,.05),transparent 70%)}
+.btn-fill{box-shadow:0 0 0 1px rgba(201,123,90,.45),0 10px 26px -12px rgba(201,123,90,.6)}
+.btn-fill:hover{box-shadow:0 0 0 1px rgba(212,138,104,.6),0 12px 30px -12px rgba(212,138,104,.75)}
+.folder[aria-selected="true"] .f-n{color:var(--pen)}
+::selection{background:rgba(201,123,90,.4);color:#fff}
