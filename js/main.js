@@ -232,32 +232,29 @@
   all(); window.addEventListener('load', all);
 })();
 
-// masa lambası: ışık fareyi (bilgisayar) ya da kaydırmayı (telefon) yumuşak ve gecikmeli izler
+// masa lambası: ışık fareyi (bilgisayar) ya da kaydırmayı (telefon) yumuşak ve gecikmeli izler; tüm sayfalarda
 (() => {
-  const hero = document.querySelector('.hero');
-  if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const root = document.documentElement;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  let tx = 70, ty = 38, x = 70, y = 38, raf = 0, vis = true;
+  let tx = 70, ty = 38, x = 70, y = 38, raf = 0;
   const loop = () => {
     x += (tx - x) * 0.045; y += (ty - y) * 0.045;
-    hero.style.setProperty('--lx', x.toFixed(2) + '%'); hero.style.setProperty('--ly', y.toFixed(2) + '%');
-    raf = (vis && (Math.abs(tx - x) > 0.05 || Math.abs(ty - y) > 0.05)) ? requestAnimationFrame(loop) : 0;
+    root.style.setProperty('--lx', x.toFixed(2) + '%'); root.style.setProperty('--ly', y.toFixed(2) + '%');
+    raf = (Math.abs(tx - x) > 0.05 || Math.abs(ty - y) > 0.05) ? requestAnimationFrame(loop) : 0;
   };
-  const kick = () => { if (!raf && vis) raf = requestAnimationFrame(loop); };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
   if (fine) {
-    hero.addEventListener('pointermove', (e) => {
-      const r = hero.getBoundingClientRect();
-      // ışık imlece doğru kayar ama tam üstüne gelmez: dinlenme noktası ile imleç arası
-      tx = 70 + (((e.clientX - r.left) / r.width) * 100 - 70) * 0.55;
-      ty = 38 + (((e.clientY - r.top) / r.height) * 100 - 38) * 0.55;
+    addEventListener('pointermove', (e) => {
+      tx = 70 + ((e.clientX / innerWidth) * 100 - 70) * 0.55;
+      ty = 38 + ((e.clientY / innerHeight) * 100 - 38) * 0.55;
       kick();
-    });
-    hero.addEventListener('pointerleave', () => { tx = 70; ty = 38; kick(); });
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { tx = 70; ty = 38; kick(); });
   } else {
     addEventListener('scroll', () => {
-      const p = Math.min(1, Math.max(0, scrollY / (hero.offsetHeight || 1)));
-      tx = 70 - p * 30; ty = 38 + p * 34; kick();
+      const p = scrollY / (innerHeight || 1);
+      tx = 55 + Math.sin(p * 0.9) * 22; ty = 40 + Math.cos(p * 0.7) * 18; kick();
     }, { passive: true });
   }
-  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { vis = e.isIntersecting; kick(); }).observe(hero);
 })();
