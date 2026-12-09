@@ -638,13 +638,17 @@
 
   // yeme tıklanınca yok olur, hemen başka bir boş yere düşer (her sayfada)
   let pops = [];
-  const foodAt = (cx, cy) => {
+  // reach: yemin çevresinde dokunulabilir ek pay (px). Fareyle tam kare; parmakla en az 48 px'lik alan
+  const foodAt = (cx, cy, reach = 0) => {
     if (!food) return false;
-    const x = Math.floor((cx + window.scrollX) / CELL), y = Math.floor((cy + window.scrollY) / CELL);
-    return Math.abs(x - food[0]) <= 0 && Math.abs(y - food[1]) <= 0;
+    const px = cx + window.scrollX, py = cy + window.scrollY;
+    const fx = food[0] * CELL + CELL / 2, fy = food[1] * CELL + CELL / 2, half = CELL / 2 + reach;
+    return Math.abs(px - fx) <= half && Math.abs(py - fy) <= half;
   };
+  const TOUCH_REACH = () => Math.max(0, 24 - CELL / 2) + 4;
   document.addEventListener('pointerdown', (e) => {
-    if (!foodAt(e.clientX, e.clientY) || e.target.closest('a, button, input, textarea, select, label')) return;
+    const reach = e.pointerType === 'mouse' ? 0 : TOUCH_REACH();
+    if (!foodAt(e.clientX, e.clientY, reach) || e.target.closest('a, button, input, textarea, select, label')) return;
     e.preventDefault();
     pops.push({ x: food[0], y: food[1], t: performance.now() }); SFX.pop();
     placeFood(); noPath = 0;
