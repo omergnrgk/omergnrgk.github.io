@@ -10,6 +10,7 @@ Site: https://omergnrgk.github.io
 - `ambalaj.html` — tiny / Nomad ürün serisi, 3D ambalajlar
 - `warp-weft.html` — Warp Weft oyun tasarımı
 - `gizlilik.html` — gizlilik ve KVKK aydınlatma metni
+- `en.html` — ana sayfanın İngilizce sürümü (OTOMATİK: ana sayfa metni değişince `python3 tools/build-en.py` çalıştırın)
 - `404.html` — sayfa bulunamadı (noktalı 404)
 - `js/snake.js` — logodaki yılan (dolaşma, oyun, duvarlar)
 - `js/cursor.js` — tasarım masası imleci ve blok çizme
@@ -17,7 +18,8 @@ Site: https://omergnrgk.github.io
 - `js/scene.js`, `js/acilim.js` — 3D kutular ve kutu açılımları
 - `js/intro.js` — açılış (logodaki yılan uzar, göz kırpar)
 - `js/dots.js` — 404 sayfasındaki nokta efekti
-- Yazı tipleri: Sofia Sans Condensed ve Spline Sans Mono (Google Fonts, SIL Open Font License)
+- `fonts/` — Sofia Sans Condensed ve Spline Sans Mono, site içinden sunulur (SIL Open Font License)
+- `vendor/` — GSAP 3.12.5 ve three.js r160, site içinden sunulur (dış sunucuya istek yok)
 
 Yerelde denemek için VS Code + Live Server ile açın (3D sayfası `file://` ile çalışmaz).
 

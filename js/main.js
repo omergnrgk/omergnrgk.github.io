@@ -88,10 +88,14 @@
     tr: { copied: 'Adres kopyalandı.', copyFail: 'Kopyalanamadı: ', sending: 'Gönderiliyor…', sent: 'Teşekkürler, mesajın ulaştı. En kısa sürede dönüş yapacağım.', fail: 'Gönderilemedi. Lütfen grafikkomer@gmail.com adresine e-posta gönder.', langBtn: 'EN', langAria: 'Switch to English' },
     en: { copied: 'Address copied.', copyFail: 'Could not copy: ', sending: 'Sending…', sent: 'Thanks, your message arrived. I will get back to you soon.', fail: 'Could not send. Please email grafikkomer@gmail.com.', langBtn: 'TR', langAria: 'Türkçeye geç' }
   };
-  const TR = {};
-  document.querySelectorAll('[data-i18n]').forEach((el) => { TR[el.dataset.i18n] = el.textContent; });
-  document.querySelectorAll('[data-i18n-alt]').forEach((el) => { TR[el.dataset.i18nAlt] = el.alt; });
-  let lang = 'tr';
+  // en.html önceden İngilizce üretilir; Türkçe metinler window.__TR içinde gelir
+  const PRE_EN = !!window.__TR;
+  const TR = window.__TR || {};
+  if (!PRE_EN) {
+    document.querySelectorAll('[data-i18n]').forEach((el) => { TR[el.dataset.i18n] = el.textContent; });
+    document.querySelectorAll('[data-i18n-alt]').forEach((el) => { TR[el.dataset.i18nAlt] = el.alt; });
+  }
+  let lang = PRE_EN ? 'en' : 'tr';
   const langBtn = document.querySelector('.lang');
   const setLang = (l) => {
     lang = l;
@@ -108,7 +112,8 @@
   let saved = null;
   try { saved = localStorage.getItem('gs-lang'); } catch (e) {}
   const browserEn = !(navigator.language || 'tr').toLowerCase().startsWith('tr');
-  if (saved === 'en' || (!saved && browserEn)) setLang('en');
+  if (PRE_EN) setLang('en'); // İngilizce adreste sayfa İngilizce açılır
+  else if (saved === 'en' || (!saved && browserEn)) setLang('en');
 
   /* ================= SAYFALAR ARASI GEÇİŞ ================= */
   // site içi bir sayfaya giderken sayfa yumuşakça solar; açılış ekranı tekrar gösterilmez
@@ -185,8 +190,7 @@
   lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
 
   /* ================= YAZI ANİMASYONLARI ================= */
-  // GSAP dış sunucudan (cdnjs) sayfayı bekletmeden yüklenir. Erişilemezse ya da geç gelirse
-  // (bazı ülkelerde/ağlarda) animasyonsuz devam edilir; yazılar zaten görünür durumdadır.
+  // GSAP sayfayı bekletmeden site içinden yüklenir. Yüklenemezse animasyonsuz devam edilir; yazılar zaten görünür durumdadır.
   const anims = () => {
     hasGsap = true;
     gsap.registerPlugin(ScrollTrigger);
@@ -206,7 +210,7 @@
   if (!reduce) {
     const t0 = performance.now();
     const load = (src) => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
-    const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/';
+    const CDN = 'vendor/gsap/'; // site içinden (dış sunucuya istek yok)
     load(CDN + 'gsap.min.js').then(() => load(CDN + 'ScrollTrigger.min.js'))
       .then(() => { if (performance.now() - t0 < 4000) anims(); })
       .catch(() => {});

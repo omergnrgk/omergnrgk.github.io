@@ -10,7 +10,9 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/img/logo.svg" type="image/svg+xml" sizes="any">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@400..900&family=Spline+Sans+Mono:wght@300..600&display=swap">
+<link rel="preload" href="/fonts/sofia-sans-condensed.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/spline-sans-mono.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css?v=202612091602">
 <style>
   :root{--paper:#F5F5F3;--ink:#111;--muted:#5E5E5E;--line:rgba(17,17,17,.14)}
   *{box-sizing:border-box}
@@ -47,14 +49,14 @@
   <ul>
     <li><strong>İletişim formu:</strong> adınız, e-posta adresiniz, seçtiğiniz konu, başlama zamanı ve mesajınız. Yalnızca talebinize dönüş yapmak ve olası bir iş için teklif hazırlamak amacıyla işlenir.</li>
     <li><strong>Tarayıcıda saklanan tercihler:</strong> dil seçimi, yılan oyunundaki en iyi skor, ses ayarı ve tek seferlik ipucu bilgisi tarayıcınızın yerel depolamasında (localStorage / sessionStorage) tutulur. Bunlar sunucuya gönderilmez ve sizi tanımlamaz. Sitede çerez, reklam ya da ziyaretçi izleme aracı kullanılmaz.</li>
-    <li><strong>Teknik kayıtlar:</strong> sayfalar GitHub Pages üzerinden sunulur; yazı tipleri Google Fonts'tan, bazı kod kitaplıkları jsDelivr ve cdnjs üzerinden yüklenir. Bu hizmet sağlayıcılar, bağlantının kurulması için IP adresinizi ve tarayıcı bilgilerinizi teknik olarak işler.</li>
+    <li><strong>Teknik kayıtlar:</strong> sayfalar GitHub Pages üzerinden sunulur. Yazı tipleri ve kod kitaplıkları sitenin kendi içinden yüklenir; üçüncü taraf bir sunucuya istek gönderilmez. GitHub, bağlantının kurulması için IP adresinizi ve tarayıcı bilgilerinizi teknik olarak işler.</li>
   </ul>
 
   <h2>Hukuki sebep</h2>
   <p>Form verileri, bir sözleşmenin kurulmasıyla doğrudan ilgili olması (KVKK m. 5/2-c) ve veri sorumlusunun meşru menfaati (m. 5/2-f) sebeplerine dayanır. Formun yurt dışındaki bir hizmet üzerinden iletilmesi için formdaki kutuyu işaretleyerek açık rıza verirsiniz.</p>
 
   <h2>Aktarım</h2>
-  <p>Form, ABD merkezli <strong>Formspree</strong> hizmeti aracılığıyla e-posta olarak iletilir; bu nedenle verileriniz yurt dışına aktarılır (KVKK m. 9). Site barındırma ve yazı tipi hizmetleri de yurt dışındaki sağlayıcılardır (GitHub, Google, jsDelivr, Cloudflare). Verileriniz bunların dışında kimseyle paylaşılmaz ve satılmaz.</p>
+  <p>Form, ABD merkezli <strong>Formspree</strong> hizmeti aracılığıyla e-posta olarak iletilir; bu nedenle verileriniz yurt dışına aktarılır (KVKK m. 9). Site barındırma hizmeti de yurt dışındaki bir sağlayıcıdır (GitHub). Verileriniz bunların dışında kimseyle paylaşılmaz ve satılmaz.</p>
 
   <h2>Saklama süresi</h2>
   <p>Form mesajları, talebiniz sonuçlandıktan sonra en fazla 2 yıl saklanır; iş ilişkisi kurulursa yasal saklama süreleri uygulanır. Süre dolunca silinir.</p>
@@ -64,7 +66,7 @@
 
   <section class="en" lang="en">
     <h2>Privacy in short (English)</h2>
-    <p>Controller: Ömer Faruk Günergök (Günergök Studio). The contact form collects your name, email, topic and message only to reply to you; it is delivered via Formspree (USA) with your consent. Language, game score and sound preferences stay in your browser's local storage. No cookies, ads or tracking. Hosting and fonts are provided by GitHub, Google, jsDelivr and Cloudflare, which process your IP address to deliver the pages. Messages are kept for up to 2 years. You may ask for access, correction or deletion at the email address above.</p>
+    <p>Controller: Ömer Faruk Günergök (Günergök Studio). The contact form collects your name, email, topic and message only to reply to you; it is delivered via Formspree (USA) with your consent. Language, game score and sound preferences stay in your browser's local storage. No cookies, ads or tracking. The site is hosted on GitHub Pages, which processes your IP address to deliver the pages; fonts and libraries are served from the site itself. Messages are kept for up to 2 years. You may ask for access, correction or deletion at the email address above.</p>
   </section>
 </main>
 <footer><span>© 2026 Günergök Studio</span><a href="/" style="color:inherit">Ana sayfa</a></footer>

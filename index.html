@@ -13,6 +13,9 @@
 <meta property="og:image" content="https://omergnrgk.github.io/img/og.png">
 <meta property="og:url" content="https://omergnrgk.github.io/">
 <link rel="canonical" href="https://omergnrgk.github.io/">
+<link rel="alternate" hreflang="tr" href="https://omergnrgk.github.io/">
+<link rel="alternate" hreflang="en" href="https://omergnrgk.github.io/en.html">
+<link rel="alternate" hreflang="x-default" href="https://omergnrgk.github.io/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://omergnrgk.github.io/#studio", "name": "Günergök Studio", "alternateName": ["Günergök", "Gunergok", "Gunergok Studio", "Günergök Tasarım"], "url": "https://omergnrgk.github.io/", "logo": "https://omergnrgk.github.io/img/apple-touch-icon.png", "founder": {"@id": "https://omergnrgk.github.io/#omer"}, "sameAs": ["https://www.behance.net/merfarukgnergk", "https://www.instagram.com/omer_gunergok/", "https://www.linkedin.com/in/%C3%B6mer-g%C3%BCnerg%C3%B6k-07a0672b4/"]}, {"@type": "Person", "@id": "https://omergnrgk.github.io/#omer", "name": "Ömer Faruk Günergök", "alternateName": ["Günergök", "Omer Faruk Gunergok"], "jobTitle": "Grafik Tasarımcı", "worksFor": {"@id": "https://omergnrgk.github.io/#studio"}, "url": "https://omergnrgk.github.io/", "sameAs": ["https://www.behance.net/merfarukgnergk", "https://www.instagram.com/omer_gunergok/", "https://www.linkedin.com/in/%C3%B6mer-g%C3%BCnerg%C3%B6k-07a0672b4/"]}, {"@type": "WebSite", "@id": "https://omergnrgk.github.io/#site", "name": "Günergök Studio", "alternateName": ["Günergök", "Gunergok"], "url": "https://omergnrgk.github.io/", "inLanguage": ["tr", "en"]}]}</script>
 
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -22,9 +25,11 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="img/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="icon" href="img/logo.svg?v=202612091559" type="image/svg+xml" sizes="any">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@400..900&family=Spline+Sans+Mono:wght@300..600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=202612091559">
+<link rel="icon" href="img/logo.svg?v=202612091602" type="image/svg+xml" sizes="any">
+<link rel="preload" href="fonts/sofia-sans-condensed.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/spline-sans-mono.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="css/fonts.css?v=202612091602">
+<link rel="stylesheet" href="css/style.css?v=202612091602">
 <script>
   // açılış ekranı: yalnızca siteye ilk girişte ve sayfa yenilenince.
   // Site içinden (ör. 3D sayfasından) dönerken ya da geri tuşuyla gelince gösterilmez; sayfa yumuşakça belirir.
@@ -40,8 +45,8 @@
 </script>
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  "three": "./vendor/three/three.module.min.js",
+  "three/addons/": "./vendor/three/addons/"
 } }
 </script>
 </head>
@@ -276,12 +281,12 @@
 
 <canvas class="gl" aria-hidden="true"></canvas>
 
-<script src="js/intro.js?v=202612091559"></script>
-<script src="js/main.js?v=202612091559"></script>
-<script src="js/extras.js?v=202612091559"></script>
-<script src="js/snake.js?v=202612091559"></script>
-<script src="js/minigame.js?v=202612091559"></script>
-<script src="js/cursor.js?v=202612091559"></script>
-<script src="js/blocks.js?v=202612091559"></script>
+<script src="js/intro.js?v=202612091602"></script>
+<script src="js/main.js?v=202612091602"></script>
+<script src="js/extras.js?v=202612091602"></script>
+<script src="js/snake.js?v=202612091602"></script>
+<script src="js/minigame.js?v=202612091602"></script>
+<script src="js/cursor.js?v=202612091602"></script>
+<script src="js/blocks.js?v=202612091602"></script>
 </body>
 </html>

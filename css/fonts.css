@@ -1,0 +1,3 @@
+/* Yazı tipleri sitenin içinden sunulur (ziyaretçi bilgisi Google'a gitmez). Her ikisi de SIL Open Font License — fonts/OFL-*.txt */
+@font-face{font-family:"Sofia Sans Condensed";src:url("../fonts/sofia-sans-condensed.woff") format("woff");font-weight:1 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"Spline Sans Mono";src:url("../fonts/spline-sans-mono.woff") format("woff");font-weight:300 700;font-style:normal;font-display:swap}
