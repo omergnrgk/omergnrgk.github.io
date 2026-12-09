@@ -13,11 +13,12 @@
   const rollAll = () => document.querySelectorAll('.nav-links a, .nav-cta').forEach((a) => { a.dataset.rolled = ''; roll(a); });
 
   // 2) Bölüm numaraları: "01 / 04" küçük başlıkların önünde
-  const secs = ['#isler', '#hizmetler', '#hakkimda', '#surec', '#iletisim'].map((s) => document.querySelector(s)).filter(Boolean);
+  // sayfadaki tüm bölümler, giriş dahil: 01 / 06 … 06 / 06
+  const secs = ['#top', '#isler', '#hizmetler', '#hakkimda', '#surec', '#iletisim'].map((s) => document.querySelector(s)).filter(Boolean);
   secs.forEach((s, i) => {
     const k = s.querySelector('.kicker'); if (!k || k.querySelector('.sec-n')) return;
     const n = document.createElement('span'); n.className = 'sec-n'; n.setAttribute('aria-hidden', 'true');
-    n.textContent = String(i + 1).padStart(2, '0'); // yalnızca bölüm sırası: toplam sayı, alt öğe sayısıyla karışıyordu
+    n.textContent = `${String(i + 1).padStart(2, '0')} / ${String(secs.length).padStart(2, '0')}`;
     k.prepend(n);
   });
 
