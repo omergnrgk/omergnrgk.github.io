@@ -1039,3 +1039,11 @@ h1,h2,h3{letter-spacing:-.03em;word-spacing:.04em}
 .grid-hero .hero-title .line{padding-top:.24em;margin-top:-.2em}
 .contact-info .kicker{font:400 13px/1.4 var(--mono);letter-spacing:.03em;text-transform:uppercase;margin-bottom:20px;color:var(--ink)}
 .works-head{margin-bottom:0}
+
+/* ===== Söz bandı ===== */
+.statement{position:relative;z-index:1;background:#111;color:#F2F2F0;padding:clamp(110px,16vw,240px) max(5vw,18px) clamp(110px,16vw,240px) clamp(24px,17vw,280px)}
+.st-text{margin:0;max-width:14ch;font:800 clamp(52px,9.5vw,176px)/.9 var(--display);text-transform:uppercase;letter-spacing:-.035em;word-spacing:.04em}
+.sw{--k:0;display:inline-block;opacity:calc(.1 + .9 * var(--k));transform:translateY(calc((1 - var(--k)) * .18em));color:#F2F2F0;transition:opacity .2s linear}
+.sw.g{color:#8C8C89}
+.sw.on{--k:1}
+@media(max-width:720px){.statement{padding-left:max(5vw,18px)}}

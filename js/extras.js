@@ -79,3 +79,33 @@
     ims.forEach((m) => { if (m.loading === 'lazy') m.loading = 'eager'; });
   }, 3200);
 })();
+
+// Söz bandı: kaydırdıkça kelime kelime belirir; ortadaki kısım gri kalır
+(() => {
+  const sec = document.querySelector('.statement'); if (!sec) return;
+  const el = sec.querySelector('.st-text');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TXT = {
+    tr: [['TASARIM', 0], ['SÜS', 1], ['DEĞİL,', 1], ['MARKANIN', 0], ['SESİDİR.', 0]],
+    en: [['DESIGN', 0], ['IS', 1], ['NOT', 1], ['DECORATION.', 1], ["IT'S", 0], ['THE', 0], ["BRAND'S", 0], ['VOICE.', 0]]
+  };
+  let ws = [];
+  const build = () => {
+    const l = document.documentElement.lang === 'en' ? 'en' : 'tr';
+    sec.setAttribute('aria-label', TXT[l].map((w) => w[0]).join(' '));
+    el.innerHTML = TXT[l].map(([w, g]) => `<span class="sw${g ? ' g' : ''}">${w}</span>`).join(' ');
+    ws = [...el.querySelectorAll('.sw')]; paint();
+  };
+  const paint = () => {
+    if (reduce) { ws.forEach((w) => w.classList.add('on')); return; }
+    const r = sec.getBoundingClientRect(), vh = innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * 0.8 - r.top) / (r.height * 0.75)));
+    const lit = p * ws.length;
+    ws.forEach((w, i) => w.style.setProperty('--k', Math.min(1, Math.max(0, lit - i)).toFixed(3)));
+  };
+  let tk = 0;
+  addEventListener('scroll', () => { if (!tk) tk = requestAnimationFrame(() => { tk = 0; paint(); }); }, { passive: true });
+  addEventListener('resize', paint);
+  build();
+  new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})();
