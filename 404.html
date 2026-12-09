@@ -9,37 +9,50 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/img/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="icon" href="/img/logo.svg?v=202612091413" type="image/svg+xml" sizes="any">
+<link rel="icon" href="/img/logo.svg?v=202612091417" type="image/svg+xml" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@400..900&family=Spline+Sans+Mono:wght@300..600&display=swap">
 <link rel="stylesheet" href="/css/fonts.css">
 <style>
-  :root{--paper:#ECE7E1;--ink:#2A2522;--muted:#6B5F56;--clay:#8A5538;--dot:rgba(42,37,34,.13);--on:#FFF6EF}
+  :root{--paper:#F5F5F3;--ink:#111;--muted:#6B6B6B;--line:rgba(17,17,17,.14)}
   *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--paper);color:var(--ink);
-    background-image:radial-gradient(circle,var(--dot) 1.1px,transparent 1.6px);background-size:26px 26px;
-    font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
-  main{max-width:520px}
-  .k{font:13px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--clay)}
-  .k::before{content:"";display:inline-block;width:10px;height:10px;background:var(--clay);margin-right:10px}
-  h1{margin:12px 0 10px;font:800 clamp(40px,9vw,72px)/.95 "Archivo",system-ui,sans-serif;letter-spacing:-.02em}
-  p{color:var(--muted)}
-  .snake{display:flex;gap:0;margin:28px 0}
-  .snake i{width:26px;height:26px;background:var(--ink)}
-  .snake i:last-of-type{position:relative}
-  .snake i:last-of-type::before,.snake i:last-of-type::after{content:"";position:absolute;top:5px;width:5px;height:5px;background:var(--paper)}
-  .snake i:last-of-type::before{left:5px}.snake i:last-of-type::after{left:5px;top:16px}
-  .snake b{width:26px;height:26px;margin-left:52px;position:relative}
-  .snake b::before{content:"";position:absolute;inset:5px;background:var(--clay)}
-  a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:99px;background:var(--clay);color:var(--on);text-decoration:none;font-weight:600}
+  html,body{height:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Spline Sans Mono","IBM Plex Mono",ui-monospace,monospace;
+    display:grid;grid-template-rows:auto 1fr auto;min-height:100svh}
+  header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px max(5vw,18px)}
+  header a{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:700 18px/1 "Sofia Sans Condensed","Archivo",sans-serif;letter-spacing:-.01em}
+  header svg{width:28px;height:28px}
+  .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .k::before{content:"";display:inline-block;width:8px;height:8px;background:currentColor;margin-right:10px}
+  main{display:grid;align-content:center;justify-items:center;gap:clamp(18px,3vh,30px);padding:0 max(5vw,18px);text-align:center}
+  .num{position:relative;width:min(92vw,980px);height:min(46vh,46vw);color:var(--ink);cursor:crosshair;touch-action:pan-y}
+  .dots-cv{position:absolute;inset:0;display:block}
+  h1{margin:0;font:800 clamp(30px,4.4vw,60px)/.95 "Sofia Sans Condensed","Archivo",sans-serif;text-transform:uppercase;letter-spacing:-.03em}
+  p{margin:0;max-width:52ch;color:var(--muted);text-transform:uppercase;font-size:13px;letter-spacing:.03em}
+  .home{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 22px;background:var(--ink);color:var(--paper);text-decoration:none;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+  .home:hover{background:#333}
+  footer{border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
+<header>
+  <a href="/" aria-label="Günergök Studio ana sayfa"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path fill="currentColor" d="M829.91,313.24v-147.9H194.09v693.32h635.82v-447.98h-390.49v202.62h145.14v-54.71s97.46,0,97.46,0v152.17h-340.07v-397.52H829.91ZM547.69,202.43h73.73v73.72h-73.73V202.43ZM402.55,202.43h73.73v73.72h-73.73V202.43Z"/></svg>günergök</a>
+  <span class="k">Hata 404</span>
+</header>
 <main>
-  <p class="k">404</p>
-  <h1>Bu sayfa yok.</h1>
-  <p>Yılan buraya kadar gelmiş ama aradığın sayfayı bulamamış. Bağlantı değişmiş ya da yanlış yazılmış olabilir.<br><span lang="en">This page doesn’t exist.</span></p>
-  <div class="snake" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div>
-  <a href="/">Ana sayfaya dön →</a>
+  <div class="num" data-dots="text" data-text="404"><span class="sr">404</span></div>
+  <h1 data-tr="Bu sayfa yok." data-en="This page doesn’t exist.">Bu sayfa yok.</h1>
+  <p data-tr="Yılan buraya kadar geldi ama aradığın sayfayı bulamadı. Bağlantı değişmiş ya da yanlış yazılmış olabilir. Noktaları dağıtmayı dene." data-en="The snake came all this way but couldn’t find the page. The link may have changed or been mistyped. Try scattering the dots.">Yılan buraya kadar geldi ama aradığın sayfayı bulamadı. Bağlantı değişmiş ya da yanlış yazılmış olabilir. Noktaları dağıtmayı dene.</p>
+  <a class="home" href="/" data-tr="■ Ana sayfaya dön →" data-en="■ Back to home →">■ Ana sayfaya dön →</a>
 </main>
+<footer><span>© 2026 Günergök Studio</span><span>omergnrgk.github.io</span></footer>
+<script>
+  // dil: sitede seçilen dil (yoksa tarayıcı dili)
+  (() => { let l = null; try { l = localStorage.getItem('gs-lang'); } catch (e) {}
+    if (!l) l = (navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+    if (l === 'en') { document.documentElement.lang = 'en'; document.title = 'Page not found — Günergök Studio';
+      document.querySelectorAll('[data-en]').forEach((e) => { e.textContent = e.dataset.en; }); } })();
+</script>
+<script src="/js/dots.js?v=202612091417"></script>
 </body>
 </html>

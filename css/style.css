@@ -1064,3 +1064,9 @@ h1,h2,h3{letter-spacing:-.03em;word-spacing:.04em}
 @media(max-width:900px){
   .hero-portrait{position:relative;right:auto;bottom:auto;height:auto;width:min(100%,460px);margin:36px auto 80px;display:block}
 }
+
+/* ===== Noktalardan şekil (logo, 404) ===== */
+.dots-cv{position:absolute;inset:0;display:block}
+.sign{position:relative;z-index:1;padding:clamp(80px,11vw,160px) max(5vw,18px) clamp(50px,7vw,90px);display:grid;justify-items:center;gap:22px;border-top:1px solid var(--line)}
+.sign-mark{position:relative;width:min(70vw,440px);aspect-ratio:636/694;color:var(--ink);cursor:crosshair;touch-action:pan-y}
+.sign-word{margin:0;color:var(--muted);letter-spacing:.32em}
