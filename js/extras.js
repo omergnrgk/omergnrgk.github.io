@@ -13,8 +13,8 @@
   const rollAll = () => document.querySelectorAll('.nav-links a, .nav-cta').forEach((a) => { a.dataset.rolled = ''; roll(a); });
 
   // 2) Bölüm numaraları: "01 / 04" küçük başlıkların önünde
-  // sayfadaki tüm bölümler, giriş dahil: 01 / 06 … 06 / 06
-  const secs = ['#top', '#isler', '#hizmetler', '#hakkimda', '#surec', '#iletisim'].map((s) => document.querySelector(s)).filter(Boolean);
+  // giriş hariç sayfadaki bölümler: 01 / 05 … 05 / 05
+  const secs = ['#isler', '#hizmetler', '#hakkimda', '#surec', '#iletisim'].map((s) => document.querySelector(s)).filter(Boolean);
   secs.forEach((s, i) => {
     const k = s.querySelector('.kicker'); if (!k || k.querySelector('.sec-n')) return;
     const n = document.createElement('span'); n.className = 'sec-n'; n.setAttribute('aria-hidden', 'true');
