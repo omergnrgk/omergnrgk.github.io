@@ -1119,3 +1119,21 @@ h2.kicker{font-weight:400;line-height:1.65;text-transform:uppercase;font-stretch
   .lb-prev{left:calc(50% - 44px)}.lb-next{right:calc(50% - 44px)}
 }
 .lightbox:focus{outline:none}
+/* 3D inceleme düğmeleri: ışık kutusu gibi ince ve yarı saydam; telefonda tek sıra, birbirinin üstüne binmez */
+.insp-faces button,.insp-nav button,.insp-zoom button,.insp-close{background:rgba(var(--card-rgb),.38);border:1px solid rgba(var(--ink-rgb),.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s,color .2s,opacity .2s}
+.insp-unfold{background:rgba(var(--card-rgb),.45);border-color:rgba(var(--ink-rgb),.14)}
+.insp-nav .insp-photo{background:var(--ink);border-color:var(--ink);color:var(--card)}
+@media(max-width:760px){
+  .insp-close{top:16px;right:14px;width:38px;height:38px;font-size:20px}
+  .insp-head{top:18px}
+  .insp-nav{bottom:max(16px,env(safe-area-inset-bottom))}
+  .insp-nav button{min-height:38px;font-size:13px;white-space:nowrap}
+  .insp-nav .insp-prev,.insp-nav .insp-next{width:38px;padding:0}
+  .insp-faces{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 48px);flex-wrap:nowrap;gap:4px}
+  .insp-faces button{min-height:32px;padding:0 10px;font-size:12px}
+  .insp-unfold{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 90px);padding:4px 12px;gap:10px}
+  .insp-unfold input{width:min(44vw,240px);height:24px}
+  .insp-unfold label,.insp-pct{font-size:11px}
+  .insp-zoom{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 140px);right:14px;gap:6px}
+  .insp-zoom button{width:38px;height:38px;font-size:18px}
+}
