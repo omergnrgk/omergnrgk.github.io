@@ -1,0 +1,80 @@
+// Sade, dijital ayrıntılar: menüde harf kayması, bölüm numaraları, kaydırdıkça beliren söz.
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1) Menü: üstüne gelince harfler sırayla yukarı kayar, aynısı alttan gelir
+  const roll = (a) => {
+    const t = a.textContent.trim();
+    if (!t || a.dataset.rolled === t) return;
+    a.dataset.rolled = t; a.setAttribute('aria-label', t);
+    const row = (cls) => `<span class="rl ${cls}" aria-hidden="true">${[...t].map((c, i) => `<i style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</i>`).join('')}</span>`;
+    a.innerHTML = `<span class="roll">${row('r1')}${row('r2')}</span>`;
+  };
+  const rollAll = () => document.querySelectorAll('.nav-links a, .nav-cta').forEach((a) => { a.dataset.rolled = ''; roll(a); });
+
+  // 2) Bölüm numaraları: "01 / 04" küçük başlıkların önünde
+  const secs = ['#isler', '#hizmetler', '#hakkimda', '#iletisim'].map((s) => document.querySelector(s)).filter(Boolean);
+  secs.forEach((s, i) => {
+    const k = s.querySelector('.kicker'); if (!k || k.querySelector('.sec-n')) return;
+    const n = document.createElement('span'); n.className = 'sec-n'; n.setAttribute('aria-hidden', 'true');
+    n.textContent = `${String(i + 1).padStart(2, '0')} / ${String(secs.length).padStart(2, '0')}`;
+    k.prepend(n);
+  });
+
+  // 3) Söz: kaydırdıkça kelime kelime belirir
+  const q = document.querySelector('.about .quote p');
+  let words = [];
+  const split = () => {
+    if (!q) return;
+    const t = q.textContent;
+    q.setAttribute('aria-label', t);
+    q.innerHTML = t.split(/(\s+)/).map((w) => (/^\s+$/.test(w) ? w : `<span class="qw" aria-hidden="true">${w}</span>`)).join('');
+    words = [...q.querySelectorAll('.qw')]; paint();
+  };
+  const paint = () => {
+    if (!q || !words.length) return;
+    if (reduce) { words.forEach((w) => w.style.opacity = 1); return; }
+    const r = q.getBoundingClientRect(), vh = innerHeight;
+    // söz ekranın altından %85'e girince başlar, %35'e gelince tamamlanır
+    const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.5)));
+    const lit = p * words.length;
+    words.forEach((w, i) => { w.style.opacity = (0.16 + 0.84 * Math.min(1, Math.max(0, lit - i))).toFixed(3); });
+  };
+  let tk = 0;
+  addEventListener('scroll', () => { if (!tk) tk = requestAnimationFrame(() => { tk = 0; paint(); }); }, { passive: true });
+  addEventListener('resize', paint);
+
+  rollAll(); split();
+  // dil değişince metinler yenilenir: yeniden kur
+  new MutationObserver(() => { rollAll(); split(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})();
+
+// Seçili işler: üstüne gelince sütun açılır; telefonda dokununca. Açık sütunun görselleri sırayla değişir.
+(() => {
+  const acc = document.querySelector('.acc'); if (!acc) return;
+  const cols = [...acc.querySelectorAll('.acc-col')];
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const open = (c) => {
+    if (c.classList.contains('open')) return;
+    cols.forEach((x) => { x.classList.toggle('open', x === c); x.querySelector('.acc-head').setAttribute('aria-expanded', String(x === c)); });
+  };
+  // fare bölümden çıkınca hepsi kapanır, sütunlar eşit genişliğe döner
+  const closeAll = () => cols.forEach((x) => { x.classList.remove('open'); x.querySelector('.acc-head').setAttribute('aria-expanded', 'false'); });
+  if (fine) acc.addEventListener('mouseleave', closeAll);
+  cols.forEach((c) => {
+    if (fine) c.addEventListener('mouseenter', () => open(c));
+    c.querySelector('.acc-head').addEventListener('click', () => (c.classList.contains('open') && !fine ? closeAll() : open(c)));
+    c.addEventListener('focusin', () => open(c));
+  });
+  // görseller: açık ve ekranda görünen sütunda 3,2 sn'de bir
+  let vis = false;
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { vis = e.isIntersecting; }).observe(acc);
+  setInterval(() => {
+    if (!vis || document.hidden) return;
+    const c = acc.querySelector('.acc-col.open'); if (!c) return;
+    const ims = [...c.querySelectorAll('.acc-media img')]; if (ims.length < 2) return;
+    const i = ims.findIndex((m) => m.classList.contains('on'));
+    ims[i].classList.remove('on'); ims[(i + 1) % ims.length].classList.add('on');
+    ims.forEach((m) => { if (m.loading === 'lazy') m.loading = 'eager'; });
+  }, 3200);
+})();

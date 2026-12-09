@@ -16,6 +16,17 @@
     const EAT_L = 1867 / 2258, EAT_R = 2012 / 2258;
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     let finished = false, raf = 0, timers = [];
+    // fare etkileşimi: logo imlece doğru hafifçe eğilir, kehribar ışık imleci izler
+    const center = intro.querySelector('.intro-center');
+    const fineP = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tmx = 0.5, tmy = 0.5, mx = 0.5, my = 0.5, mraf = 0;
+    const mloop = () => {
+      mx += (tmx - mx) * 0.08; my += (tmy - my) * 0.08;
+      intro.style.setProperty('--mx', (mx * 100).toFixed(2) + '%'); intro.style.setProperty('--my', (my * 100).toFixed(2) + '%');
+      if (!finished) center.style.transform = `perspective(900px) rotateY(${((mx - 0.5) * 22).toFixed(2)}deg) rotateX(${((0.5 - my) * 18).toFixed(2)}deg) translate3d(${((mx - 0.5) * 14).toFixed(1)}px, ${((my - 0.5) * 10).toFixed(1)}px, 0)`;
+      mraf = (!finished && (Math.abs(tmx - mx) > 0.001 || Math.abs(tmy - my) > 0.001)) ? requestAnimationFrame(mloop) : 0;
+    };
+    if (fineP) intro.addEventListener('pointermove', (e) => { tmx = e.clientX / innerWidth; tmy = e.clientY / innerHeight; if (!mraf) mraf = requestAnimationFrame(mloop); });
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
     mask.style.visibility = 'hidden';
 
@@ -36,6 +47,7 @@
     const finish = () => {
       if (finished) return; finished = true;
       timers.forEach(clearTimeout); cancelAnimationFrame(raf);
+      cancelAnimationFrame(mraf); center.style.transition = 'none'; center.style.transform = 'none'; void center.offsetWidth;
       mask.style.visibility = 'visible'; mask.style.strokeDasharray = '1 2'; bar.style.transform = 'scaleX(1)';
       dotL.classList.add('eaten'); dotR.classList.add('eaten');
       intro.classList.add('dots', 'filled', 'word');
