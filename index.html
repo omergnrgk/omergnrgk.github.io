@@ -22,13 +22,13 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="img/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="icon" href="img/logo.svg?v=202612091527" type="image/svg+xml" sizes="any">
+<link rel="icon" href="img/logo.svg?v=202612091534" type="image/svg+xml" sizes="any">
 <!-- yazı tipleri sitenin içinde (fonts/) -->
 <link rel="preload" href="fonts/archivo-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/plex-sans-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@400..900&family=Spline+Sans+Mono:wght@300..600&display=swap">
-<link rel="stylesheet" href="css/fonts.css?v=202612091527">
-<link rel="stylesheet" href="css/style.css?v=202612091527">
+<link rel="stylesheet" href="css/fonts.css?v=202612091534">
+<link rel="stylesheet" href="css/style.css?v=202612091534">
 <script>
   // açılış ekranı: yalnızca siteye ilk girişte ve sayfa yenilenince.
   // Site içinden (ör. 3D sayfasından) dönerken ya da geri tuşuyla gelince gösterilmez; sayfa yumuşakça belirir.
@@ -48,13 +48,8 @@
 </script>
 </head>
 <body>
-<!-- AÇILIŞ: yılan yazının altından geçer; geçtiği harfler menüdeki gibi aşağıdan kayarak belirir; perde kalkar -->
+<!-- AÇILIŞ: logodaki yılan merkezden sarmal boyunca uzar; sonunda gözlerini açar ve kırpar; logo menüye süzülür -->
 <div class="intro" role="presentation">
-  <div class="ix" aria-hidden="true">
-    <p class="ix-big"></p>
-    <canvas class="ix-snake"></canvas>
-    <p class="ix-small" lang="en"></p>
-  </div>
   <div class="intro-center">
     <svg class="intro-logo" viewBox="180 150 664 724" aria-hidden="true">
       <defs>
@@ -63,13 +58,12 @@
         </mask>
       </defs>
       <path class="intro-fill" d="M829.91,313.24v-147.9H194.09v693.32h635.82v-447.98h-390.49v202.62h145.14v-54.71s97.46,0,97.46,0v152.17h-340.07v-397.52H829.91ZM547.69,202.43h73.73v73.72h-73.73V202.43ZM402.55,202.43h73.73v73.72h-73.73V202.43Z" fill="currentColor" mask="url(#intro-reveal)"/>
-      <g class="intro-dots" fill="currentColor"><rect class="d-l" x="402.55" y="202.43" width="73.73" height="73.72"/><rect class="d-r" x="547.69" y="202.43" width="73.73" height="73.72"/></g>
-      <g class="intro-lids" fill="currentColor"><rect x="547.69" y="202.43" width="73.73" height="73.72"/><rect x="402.55" y="202.43" width="73.73" height="73.72"/></g>
+      <g class="intro-lids" fill="currentColor" stroke="currentColor" stroke-width="4" mask="url(#intro-reveal)"><rect x="547.69" y="202.43" width="73.73" height="73.72"/><rect x="402.55" y="202.43" width="73.73" height="73.72"/></g>
     </svg>
+    <p class="intro-pct" aria-hidden="true">0%</p>
     <p class="intro-word" aria-hidden="true"><span class="iw">günergök</span><i class="rule"></i><span class="is">studio</span></p>
   </div>
   <i class="intro-bar" aria-hidden="true"></i>
-  <p class="intro-pct" aria-hidden="true">0%</p>
 </div>
 
 <header class="nav">
@@ -282,12 +276,12 @@
 
 <canvas class="gl" aria-hidden="true"></canvas>
 
-<script src="js/intro.js?v=202612091527"></script>
-<script src="js/main.js?v=202612091527"></script>
-<script src="js/extras.js?v=202612091527"></script>
-<script src="js/snake.js?v=202612091527"></script>
-<script src="js/minigame.js?v=202612091527"></script>
-<script src="js/cursor.js?v=202612091527"></script>
-<script src="js/blocks.js?v=202612091527"></script>
+<script src="js/intro.js?v=202612091534"></script>
+<script src="js/main.js?v=202612091534"></script>
+<script src="js/extras.js?v=202612091534"></script>
+<script src="js/snake.js?v=202612091534"></script>
+<script src="js/minigame.js?v=202612091534"></script>
+<script src="js/cursor.js?v=202612091534"></script>
+<script src="js/blocks.js?v=202612091534"></script>
 </body>
 </html>

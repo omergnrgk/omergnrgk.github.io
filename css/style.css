@@ -1080,15 +1080,10 @@ h1,h2,h3{letter-spacing:-.03em;word-spacing:.04em}
 .nav-links a,.socials a{display:inline-flex;align-items:center;gap:0;line-height:1.25}
 .nav-links a::before,.nav-links a::after,.socials a::before,.socials a::after{line-height:1.25;white-space:pre}
 .nav-links a .roll,.socials a .roll{vertical-align:middle}
-/* açılış: yılan geçtikçe harfler kayarak belirir (menü bağlantılarındaki harf kayması) */
-.ix{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.4vw,18px)}
-.ix-big,.ix-small{margin:0;display:flex;white-space:pre;color:var(--ink)}
-.ix-big{font:800 clamp(54px,11vw,176px)/1 var(--display);letter-spacing:-.035em;text-transform:uppercase}
-.ix-small{font:500 clamp(13px,1.3vw,18px)/1 var(--mono);letter-spacing:.34em;text-transform:uppercase}
-.ix-c{display:inline-block;overflow:hidden;padding-top:.16em;margin-top:-.16em}
-.ix-c i{display:block;font-style:normal;transform:translateY(115%);transition:transform .6s cubic-bezier(.65,0,.25,1)}
-.ix-c.on i{transform:none}
-.ix-c.off i{transform:translateY(-125%);transition-duration:.5s}
-.ix-c.br{opacity:.45}
-.ix-snake{display:block}
-.intro.out .ix{opacity:0;transition:opacity .3s}
+/* açılış: logodaki yılan merkezden uzar, gözlerini açar ve kırpar */
+.intro-center{display:flex;gap:22px}
+.intro-logo{width:clamp(46px,4vw,64px)}
+.intro-pct{position:static;transform:none;font:500 11px/1 var(--mono);letter-spacing:.24em;color:var(--muted);min-width:5ch;text-align:center}
+.intro-logo .intro-lids rect{transition:transform .38s cubic-bezier(.65,0,.35,1)}
+.intro-logo.shut .intro-lids rect{transform:scaleY(1)}
+.intro.out .intro-pct{opacity:0}
