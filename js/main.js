@@ -181,13 +181,88 @@
     lbImg.classList.add('fading');
     setTimeout(() => { lbImg.onload = () => { lbImg.onload = null; requestAnimationFrame(() => lbImg.classList.remove('fading')); }; lbImg.src = next.src; lbImg.alt = next.alt; if (lbImg.complete) lbImg.onload(); }, 220);
   };
-  window.openWork = (i) => { show(i); lb.showModal(); };
+  // yakınlaştırma: iki parmakla büyüt, tek parmakla kaydır, çift dokunuşla 2,5× / geri; masaüstünde tekerlek.
+  // Yalnızca görsel büyür; arkadaki sayfa (touch-action:none) yakınlaşmaz. Büyütülmüşken düğmeler gizlenir.
+  let zs = 1, zx = 0, zy = 0;
+  const pts = new Map();
+  let pinch = null, pan = null, lastTap = 0, swipe = null;
+  const clampZ = () => {
+    zs = Math.min(5, Math.max(1, zs));
+    const w = lbImg.offsetWidth, h = lbImg.offsetHeight;
+    const mx = (w * zs - w) / 2, my = (h * zs - h) / 2;
+    zx = Math.min(mx, Math.max(-mx, zx)); zy = Math.min(my, Math.max(-my, zy));
+    if (zs === 1) { zx = 0; zy = 0; }
+  };
+  const applyZ = (anim) => {
+    clampZ();
+    lbImg.style.transition = anim ? 'transform .28s cubic-bezier(.2,.7,.2,1), opacity .45s' : 'opacity .45s';
+    lbImg.style.transform = zs === 1 ? '' : `translate(${zx}px, ${zy}px) scale(${zs})`;
+    lb.classList.toggle('zoomed', zs > 1.01);
+  };
+  const resetZ = () => { zs = 1; zx = 0; zy = 0; applyZ(false); };
+  // (cx, cy) ekran noktası sabit kalacak şekilde ölçek değiştir
+  const zoomAt = (ns, cx, cy, anim) => {
+    const r = lbImg.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+    const k = Math.min(5, Math.max(1, ns)) / zs;
+    zx += (cx - ox) * (1 - k); zy += (cy - oy) * (1 - k); zs *= k; applyZ(anim);
+  };
+  lb.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() });
+    if (pts.size > 1) lastTap = 0;
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: zs }; pan = null; swipe = null;
+    } else if (pts.size === 1) {
+      pan = { x: e.clientX, y: e.clientY, zx, zy }; swipe = zs === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+    }
+  });
+  lb.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const pp = pts.get(e.pointerId); pp.x = e.clientX; pp.y = e.clientY;
+    if (pinch && pts.size >= 2) {
+      const [a, b] = [...pts.values()];
+      zoomAt(pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2, false);
+    } else if (pan && zs > 1) {
+      zx = pan.zx + e.clientX - pan.x; zy = pan.zy + e.clientY - pan.y; applyZ(false);
+    }
+  });
+  const up = (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const st = pts.get(e.pointerId), solo = pts.size === 1 && !pinch;
+    // yalnızca kısa ve kıpırdamadan yapılan tek parmak dokunuşu "dokunma" sayılır
+    const tap = solo && performance.now() - st.t0 < 250 && Math.hypot(e.clientX - st.x0, e.clientY - st.y0) < 10;
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (pts.size === 1) { const p = [...pts.values()][0]; pan = { x: p.x, y: p.y, zx, zy }; }
+    if (pts.size) return;
+    pan = null;
+    if (swipe) {
+      const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y, quick = performance.now() - swipe.t < 500;
+      if (quick && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { resetZ(); show(cur + (dx < 0 ? 1 : -1)); swipe = null; return; }
+    }
+    swipe = null;
+    if (!tap) { lastTap = 0; return; }
+    if (e.pointerType !== 'mouse' && e.target === lbImg) {
+      const now = performance.now();
+      if (now - lastTap < 300) { if (zs > 1) { zs = 1; applyZ(true); } else zoomAt(2.5, e.clientX, e.clientY, true); lastTap = 0; }
+      else lastTap = now;
+    }
+  };
+  lb.addEventListener('pointerup', up); lb.addEventListener('pointercancel', up);
+  lb.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(zs * Math.exp(-e.deltaY * 0.0022), e.clientX, e.clientY, false); }, { passive: false });
+  let lastPT = 'mouse';
+  lb.addEventListener('pointerdown', (e) => { lastPT = e.pointerType; }, true);
+  // dokunmatikte çift dokunuşu yukarıdaki işler; tarayıcının ürettiği dblclick ikinci kez çalışmasın
+  lb.addEventListener('dblclick', (e) => { if (e.target !== lbImg || lastPT !== 'mouse') return; if (zs > 1) { zs = 1; applyZ(true); } else zoomAt(2.5, e.clientX, e.clientY, true); });
+  lb.addEventListener('close', resetZ);
+  window.openWork = (i) => { resetZ(); show(i); lb.showModal(); lb.focus({ preventScroll: true }); };
   document.querySelectorAll('.photo-open').forEach((b) => b.addEventListener('click', () => window.openWork(+b.dataset.w)));
   lb.querySelector('.lb-close').addEventListener('click', () => lb.close());
-  lb.querySelector('.lb-prev').addEventListener('click', () => show(cur - 1));
-  lb.querySelector('.lb-next').addEventListener('click', () => show(cur + 1));
-  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
-  lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+  lb.querySelector('.lb-prev').addEventListener('click', () => { resetZ(); show(cur - 1); });
+  lb.querySelector('.lb-next').addEventListener('click', () => { resetZ(); show(cur + 1); });
+  lb.addEventListener('click', (e) => { if (e.target === lb && zs === 1) lb.close(); });
+  lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { resetZ(); show(cur - 1); } if (e.key === 'ArrowRight') { resetZ(); show(cur + 1); } });
 
   /* ================= YAZI ANİMASYONLARI ================= */
   // GSAP sayfayı bekletmeden site içinden yüklenir. Yüklenemezse animasyonsuz devam edilir; yazılar zaten görünür durumdadır.

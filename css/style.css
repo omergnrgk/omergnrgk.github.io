@@ -1103,3 +1103,19 @@ h2.kicker{font-weight:400;line-height:1.65;text-transform:uppercase;font-stretch
 @media (max-width:520px){.st-text{font-size:clamp(34px,10.4vw,52px);max-width:none}}
 .statement{overflow:hidden}
 @media (max-width:520px){.quote p{font-size:clamp(24px,8vw,34px)}.contact-info h2{font-size:clamp(40px,13vw,64px)}}
+/* ışık kutusu: tam ekran; yalnızca görsel yakınlaşır (sayfa değil); düğmeler sade ve yarı saydam */
+.lightbox[open]{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:contain}
+.lightbox img{max-width:min(92vw,900px);max-height:88vh;max-height:88dvh;transform-origin:50% 50%;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:zoom-in}
+.lightbox.zoomed img{cursor:grab}
+.lb-close,.lb-nav{position:absolute;width:40px;height:40px;border-radius:50%;border:1px solid rgba(245,245,243,.28);background:rgba(245,245,243,.12);color:#F5F5F3;font-size:17px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.7;transition:opacity .25s,background .25s;z-index:2}
+.lb-close:hover,.lb-nav:hover,.lb-close:focus-visible,.lb-nav:focus-visible{opacity:1;background:rgba(245,245,243,.24)}
+.lb-close{top:18px;right:18px}
+.lb-nav{top:50%;transform:translateY(-50%)}
+.lb-prev{left:18px}.lb-next{right:18px}
+.lightbox.zoomed .lb-nav{opacity:0;pointer-events:none}
+@media(max-width:600px){
+  .lb-close{top:12px;right:12px;width:36px;height:36px;font-size:16px;opacity:.55}
+  .lb-nav{top:auto;bottom:max(18px,env(safe-area-inset-bottom));transform:none;width:36px;height:36px;font-size:15px;opacity:.55}
+  .lb-prev{left:calc(50% - 44px)}.lb-next{right:calc(50% - 44px)}
+}
+.lightbox:focus{outline:none}
