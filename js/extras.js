@@ -93,7 +93,9 @@
   const build = () => {
     const l = document.documentElement.lang === 'en' ? 'en' : 'tr';
     sec.setAttribute('aria-label', TXT[l].map((w) => w[0]).join(' '));
+    const keep = el.querySelector('.dots-cv'); // noktalı çizim tuvali korunur
     el.innerHTML = TXT[l].map(([w, g]) => `<span class="sw${g ? ' g' : ''}">${w}</span>`).join(' ');
+    if (keep) el.appendChild(keep);
     ws = [...el.querySelectorAll('.sw')]; paint();
   };
   const paint = () => {

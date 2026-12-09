@@ -19,14 +19,17 @@
       const d = o.getImageData(0, 0, oc.width, oc.height).data;
       P = [];
       for (let y = G / 2; y < H; y += G) for (let x = G / 2; x < W; x += G) {
-        if (d[((y | 0) * oc.width + (x | 0)) * 4 + 3] > 120) P.push({ hx: x, hy: y, x, y, vx: 0, vy: 0 });
+        const j = ((y | 0) * oc.width + (x | 0)) * 4;
+        if (d[j + 3] > 120) P.push({ hx: x, hy: y, x, y, vx: 0, vy: 0, c: opt.shapeColor ? `rgb(${d[j]},${d[j + 1]},${d[j + 2]})` : null });
       }
       draw();
     };
     const draw = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = getComputedStyle(fig).color; const h = DOT / 2;
-      for (const p of P) ctx.fillRect(p.x - h, p.y - h, DOT, DOT);
+      const h = DOT / 2, base = getComputedStyle(fig).color;
+      if (!opt.shapeColor) { ctx.fillStyle = base; for (const p of P) ctx.fillRect(p.x - h, p.y - h, DOT, DOT); return; }
+      let cur = null;
+      for (const p of P) { if (p.c !== cur) { cur = p.c; ctx.fillStyle = cur; } ctx.fillRect(p.x - h, p.y - h, DOT, DOT); }
     };
     const tick = () => {
       raf = 0; let moving = false;
@@ -50,6 +53,7 @@
     };
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
     let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 150); });
+    fig.gsDotsBuild = () => { build(); if (shown) draw(); };
   };
   // logo: sitedeki kufi G işareti
   const LOGO = 'M829.91,313.24v-147.9H194.09v693.32h635.82v-447.98h-390.49v202.62h145.14v-54.71s97.46,0,97.46,0v152.17h-340.07v-397.52H829.91ZM547.69,202.43h73.73v73.72h-73.73V202.43ZM402.55,202.43h73.73v73.72h-73.73V202.43Z';
@@ -64,4 +68,22 @@
     const tw = o.measureText(t).width; if (tw > w * 0.94) { fs *= (w * 0.94) / tw; o.font = `800 ${fs}px "Sofia Sans Condensed", "Archivo", sans-serif`; }
     o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(t, w / 2, h * 0.53);
   }, { gap: (w) => (w < 500 ? 4 : 6), radius: 100 }));
+  // söz bandı: cümle noktalardan oluşur (beyaz ve gri kelimeler), fareyle dağılır
+  const st = document.querySelector('.statement .st-text');
+  if (st) {
+    window.gsDots(st, (o, w, h) => {
+      const fr = st.getBoundingClientRect(), cs = getComputedStyle(st);
+      o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; o.textBaseline = 'alphabetic'; try { o.letterSpacing = cs.letterSpacing; } catch (e) {}
+      st.querySelectorAll('.sw').forEach((s) => {
+        const r = s.getBoundingClientRect(), m = o.measureText(s.textContent);
+        o.fillStyle = s.classList.contains('g') ? '#8C8C89' : '#F2F2F0';
+        // kelimeyi DOM'daki yerine, aynı yazı tipiyle çiz
+        const asc = m.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.8, desc = m.fontBoundingBoxDescent || parseFloat(cs.fontSize) * 0.2;
+        // tuval harf aralığını (letter-spacing) her tarayıcıda uygulamaz: kelime DOM'daki genişliğine sığdırılır
+        o.save(); o.translate(r.left - fr.left, r.top - fr.top + (r.height - (asc + desc)) / 2 + asc);
+        o.scale(m.width ? r.width / m.width : 1, 1); o.fillText(s.textContent, 0, 0); o.restore();
+      });
+    }, { gap: (w) => (w < 500 ? 3 : 4), radius: 80, shapeColor: true });
+    new MutationObserver(() => setTimeout(() => st.gsDotsBuild && st.gsDotsBuild(), 30)).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
 })();
