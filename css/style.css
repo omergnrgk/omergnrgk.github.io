@@ -1027,3 +1027,9 @@ h1,h2{word-spacing:.12em}
 .intro-logo{width:clamp(48px,4.4vw,70px)}
 /* açılışta logo yok: yalnızca yazı halkası ve yüzde */
 .intro-center{display:none}
+
+/* ===== Yazı tipleri: Sofia Sans Condensed (başlıklar) + Spline Sans Mono (metin) — ikisi de SIL OFL, ticari kullanım serbest ===== */
+:root{--display:"Sofia Sans Condensed","Archivo",system-ui,sans-serif;--mono:"Spline Sans Mono","IBM Plex Mono",ui-monospace,monospace;--body:"Spline Sans Mono","IBM Plex Mono",ui-monospace,monospace}
+body{font-size:15px;line-height:1.65}
+h1,h2,h3,.grid-hero .hero-title,.contact-info h2,.quote p,.acc-t,.acc-big,.acc-n,.acc-list li,.acc-tag,.ring-a span,.intro-pct,.about-name{font-stretch:normal}
+.grid-hero .hero-title{letter-spacing:-.025em}
