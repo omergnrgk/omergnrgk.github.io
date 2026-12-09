@@ -1,4 +1,15 @@
 User-agent: *
 Allow: /
+Disallow: /warp-weft.html
+
+# Siteden kaldırılan görseller Google Görseller'den de düşsün.
+# Warp Weft tekrar yayınlanırsa bu bloktaki warp-weft / ww satırlarını silin (README'ye bakın).
+User-agent: Googlebot-Image
+Disallow: /img/hakkimda
+Disallow: /img/portre-nokta.png
+Disallow: /img/og-warp-weft.jpg
+Disallow: /img/warp-weft-
+Disallow: /img/ww/
+Allow: /
 
 Sitemap: https://omergnrgk.github.io/sitemap.xml

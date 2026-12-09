@@ -44,5 +44,5 @@ git checkout origin/claude/arsiv-warp-weft -- warp-weft.html js/ww.js img/ww img
 
 Sonra arşiv dalındaki `index.html` içinden `<article class="acc-col" data-n="5">` bloğunu ana sayfadaki
 klasörlerin sonuna geri ekleyin, `sitemap.xml`'e `warp-weft.html` satırını ekleyin, ana sayfa
-açıklamasına "oyun tasarımı"nı geri yazın ve `python3 tools/build-en.py` çalıştırın.
+açıklamasına "oyun tasarımı"nı geri yazın ve `python3 tools/build-en.py` çalıştırın. `robots.txt` içindeki `warp-weft` ve `ww` engel satırlarını da silin.
 Stiller (`css/style.css`) ve İngilizce metinler (`js/main.js`) sitede bırakıldı.
