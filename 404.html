@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="gs-build" content="20261209200711">
+<script>
+  // eski önbellekten açılan sayfa: sunucudaki sürüm farklıysa bir kez yenile (GitHub Pages HTML'i 10 dk önbellekte tutar)
+  (function () { try {
+    var b = document.querySelector('meta[name=gs-build]').content;
+    fetch('/version.json?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.v && j.v !== b) { var k = 'gs-reload-' + j.v; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } }
+    }).catch(function () {});
+  } catch (e) {} })();
+</script>
 <title>Sayfa bulunamadı — Günergök Studio</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F5F5F3">
@@ -10,10 +20,10 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/img/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="icon" href="/img/logo.svg?v=202612092002" type="image/svg+xml" sizes="any">
+<link rel="icon" href="/img/logo.svg?v=20261209200711" type="image/svg+xml" sizes="any">
 <link rel="preload" href="/fonts/sofia-sans-condensed.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/spline-sans-mono.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/css/fonts.css?v=202612092002">
+<link rel="stylesheet" href="/css/fonts.css?v=20261209200711">
 <style>
   :root{--paper:#F5F5F3;--ink:#111;--muted:#6B6B6B;--line:rgba(17,17,17,.14)}
   *{box-sizing:border-box}
@@ -55,6 +65,6 @@
     if (l === 'en') { document.documentElement.lang = 'en'; document.title = 'Page not found — Günergök Studio';
       document.querySelectorAll('[data-en]').forEach((e) => { e.textContent = e.dataset.en; }); } })();
 </script>
-<script src="/js/dots.js?v=202612092002"></script>
+<script src="/js/dots.js?v=20261209200711"></script>
 </body>
 </html>

@@ -46,3 +46,9 @@ Sonra arşiv dalındaki `index.html` içinden `<article class="acc-col" data-n="
 klasörlerin sonuna geri ekleyin, `sitemap.xml`'e `warp-weft.html` satırını ekleyin, ana sayfa
 açıklamasına "oyun tasarımı"nı geri yazın ve `python3 tools/build-en.py` çalıştırın. `robots.txt` içindeki `warp-weft` ve `ww` engel satırlarını da silin.
 Stiller (`css/style.css`) ve İngilizce metinler (`js/main.js`) sitede bırakıldı.
+
+## Yayınlama
+
+Her değişiklikten sonra `sh tools/bump.sh` çalıştırın, sonra commit + push. Betik CSS/JS önbellek sürümlerini,
+`version.json`'u ve İngilizce sayfayı (`en.html`) günceller. Ziyaretçinin tarayıcısı eski sayfayı önbellekten açarsa
+sayfa `version.json`'a bakıp kendini bir kez yeniler.
