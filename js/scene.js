@@ -178,51 +178,68 @@ function init() {
       const HT = W * 0.0035;                                // hologram etiketinin kalınlığı (~0,13 mm)
       const a = holoSlab(s, HT, HOLO.tam);
       // arkadan bakana göre döndürülmüş; üstteki kanadın üstüne yapışık
-      a.rotation.set(0, Math.PI, (st.turn ? Math.PI / 2 : 0) + (st.flip ? Math.PI : 0)); a.position.set(st.x, st.y, -D / 2 - T - HT - 0.0004);
+      a.rotation.set(0, Math.PI, (st.turn ? Math.PI / 2 : 0) + (st.flip ? Math.PI : 0)); a.position.set(st.x, st.y, -D / 2 - 0.0008 - 2 * T - HT - 0.0004);
       box.add(a);
       // kanatların birleşimi (fotoğraftaki gibi). Kanatlar iç içe geçer: orta bölümde (dokudaki iki kertik arası)
       // üstte kalan kanat değişir. Üstteki kanat gerçekten kağıt kalınlığı kadar yüksekte, kesik kenarı görünür;
       // alttaki kanada kraft lifli hafif bir gölge düşer.
       if (st.seam) {
-        const backMat = box.material[5];                    // arka yüz baskısı
-        const edgeX = (u) => W * (0.5 - u / 663);            // uç bölümlerde x = 242, ortada x = 211
-        const sw = W * 0.05;
-        const cuts = [0, 0.2527, 0.7422, 1];                 // dokudaki kertikler (y = 348 ve 1022 / 1377)
-        const flapPlane = (xa, xb, ya, yb, z) => {           // arka yüz dokusundan ilgili parçayı taşıyan düzlem
-          const g = new THREE.PlaneGeometry(Math.abs(xb - xa), Math.abs(yb - ya));
-          g.rotateY(Math.PI); g.translate((xa + xb) / 2, (ya + yb) / 2, z);
-          const p = g.attributes.position, uv = g.attributes.uv;
-          for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 - p.getX(i) / W, 0.5 + p.getY(i) / H);
-          return new THREE.Mesh(g, backMat);
-        };
-        const wallX = (x, ya, yb) => {                       // dikey kesik kenar (kanat kenarı)
-          const m = new THREE.Mesh(new THREE.PlaneGeometry(T, Math.abs(yb - ya)), paperEdgeMat);
-          m.rotation.y = Math.PI / 2; m.position.set(x, (ya + yb) / 2, -D / 2 - T / 2); return m;
-        };
-        const wallY = (xa, xb, y) => {                       // yatay kenar (kertik basamağı / kutu ucu)
-          const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(xb - xa), T), paperEdgeMat);
-          m.rotation.x = Math.PI / 2; m.position.set((xa + xb) / 2, y, -D / 2 - T / 2); return m;
-        };
-        for (let i = 0; i < 3; i++) {
-          const y0 = H / 2 - cuts[i] * H, y1 = H / 2 - cuts[i + 1] * H, h = y0 - y1;
-          const mid = i === 1;                               // ortada üstteki kanat öbür tarafta
-          const sx = edgeX(mid ? 211 : 242);
-          // üstteki kanat: uçlarda barkod tarafı (kutunun -x yönü), ortada el yazısı tarafı (+x)
-          const far = mid ? W / 2 : -W / 2;
-          box.add(flapPlane(sx, far, y0, y1, -D / 2 - T));
-          box.add(wallX(sx, y0, y1));
-          box.add(wallX(far, y0, y1));                       // kutunun yan kenarında kanat kalınlığı
-          if (i === 0) box.add(wallY(sx, far, y0));          // kutunun üst ucu
-          if (i === 2) box.add(wallY(sx, far, y1));          // kutunun alt ucu
-          if (i < 2) {                                       // kertik: bir kanattan ötekine geçiş basamağı
-            const nx = edgeX(i === 0 ? 211 : 242), nfar = i === 0 ? W / 2 : -W / 2;
-            box.add(wallY(sx, far, y1)); box.add(wallY(nx, nfar, y1));
+        // Arka yüz iki kağıt parçasıdır: B (barkod/yazı tarafı, kapak açma) ve A (el yazısı tarafı, kilit kanadı).
+        // Her biri tek parça kabarık bir kağıt. Aradaki birleşim çizgisi dokudaki kesimi izler: uçlarda x = 242,
+        // ortada x = 211 (kertikler ikisini birleştirir). B düz, kağıt kalınlığı kadar yüksekte. A esnek: uçlarda
+        // B'nin altında, ortada (kilit) B'nin üstünde; geçişte kağıt gibi yumuşakça bükülür.
+        const backMat = box.material[5].clone(); backMat.side = THREE.DoubleSide;
+        const xU = (u) => W * (0.5 - u / 663);
+        const cuts = [0, 0.2527, 0.7422, 1];
+        const yC1 = H / 2 - cuts[1] * H, yC2 = H / 2 - cuts[2] * H;   // kertiklerin y'si (yC1 > yC2)
+        const inMid = (y) => y < yC1 && y > yC2;
+        const seamX = (y) => (inMid(y) ? xU(211) : xU(242));
+        const ramp = H * 0.035;                                       // bükülme boyu (~3 mm)
+        const sm = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+        const hB = T;                                                 // B: düz
+        const hA = (y) => (inMid(y) ? 2 * T * sm(Math.min(yC1 - y, y - yC2) / ramp) : 0);   // A: bükülen
+        const z = (h) => -D / 2 - 0.0008 - h;
+        const ROWS = 400;
+        const rowY = (j) => H / 2 - (j / ROWS) * H;
+        const uvOf = (g) => { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 - p.getX(i) / W, 0.5 + p.getY(i) / H); };
+        // ızgara kağıt: col 0 → x0(y), col son → x1(y); yüz -z yönüne bakar
+        const sheet = (x0, x1, h, cols = 4) => {
+          const g = new THREE.PlaneGeometry(1, 1, cols, ROWS); const p = g.attributes.position;
+          for (let i = 0; i <= cols; i++) for (let j = 0; j <= ROWS; j++) {
+            const k = j * (cols + 1) + i, y = rowY(j), t = i / cols;
+            p.setXYZ(k, x0(y) + (x1(y) - x0(y)) * t, y, z(h(y)));
           }
-          // alttaki kanada düşen gölge: kenardan alttaki kanadın üstüne doğru
+          uvOf(g); g.computeVertexNormals(); return new THREE.Mesh(g, backMat);
+        };
+        // kesik kenar şeridi: verilen x(y) çizgisinde iki yükseklik arasında dikey kağıt kenarı
+        const edgeStrip = (x, hLo, hHi) => {
+          const g = new THREE.PlaneGeometry(1, 1, 1, ROWS); const p = g.attributes.position;
+          for (let j = 0; j <= ROWS; j++) { const y = rowY(j); p.setXYZ(j * 2, x(y), y, z(hLo(y))); p.setXYZ(j * 2 + 1, x(y), y, z(hHi(y))); }
+          g.computeVertexNormals(); return new THREE.Mesh(g, paperEdgeMat);
+        };
+        const edgeY = (xa, xb, y, h0, h1) => {                       // yatay kenar (uçlar, kertik basamağı)
+          const g = new THREE.PlaneGeometry(Math.abs(xb - xa), Math.abs(h1 - h0) || 0.0001);
+          const m = new THREE.Mesh(g, paperEdgeMat); m.rotation.x = Math.PI / 2;
+          m.position.set((xa + xb) / 2, y, (z(h0) + z(h1)) / 2); return m;
+        };
+        // B: -W/2 ile birleşim çizgisi arası, düz
+        box.add(sheet(() => -W / 2, seamX, () => hB));
+        // A: birleşim çizgisi ile +W/2 arası, bükülen
+        box.add(sheet(seamX, () => W / 2, hA));
+        // kenarlar: birleşimde iki kağıt arasındaki basamak; kutunun yan kenarlarında ve uçlarında kağıt kalınlığı
+        box.add(edgeStrip(seamX, (y) => Math.min(hA(y), hB), (y) => Math.max(hA(y), hB)));
+        box.add(edgeStrip(() => -W / 2, () => -0.0008 / 1, () => hB));
+        box.add(edgeStrip(() => W / 2, () => 0, hA));
+        box.add(edgeY(-W / 2, xU(242), H / 2, 0, hB)); box.add(edgeY(-W / 2, xU(242), -H / 2, 0, hB));
+        box.add(edgeY(xU(242), xU(211), yC1, 0, hB)); box.add(edgeY(xU(242), xU(211), yC2, 0, hB)); // B'nin kilit dili
+        // gölge: üstteki kağıdın kenarından alttakinin üstüne, kraft lifli; uçlarda A'ya, ortada B'ye düşer
+        const sw = W * 0.05;
+        for (let i = 0; i < 3; i++) {
+          const y0 = H / 2 - cuts[i] * H, y1 = H / 2 - cuts[i + 1] * H, h = y0 - y1, mid = i === 1;
+          const sx = mid ? xU(211) : xU(242);
           const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, h), seamMat());
-          m.rotation.y = Math.PI;
-          if (mid) m.scale.x = -1;
-          m.position.set(sx + (mid ? -1 : 1) * sw / 2, (y0 + y1) / 2, -D / 2 - 0.0006);
+          m.rotation.y = Math.PI; if (mid) m.scale.x = -1;
+          m.position.set(sx + (mid ? -1 : 1) * sw / 2, (y0 + y1) / 2, z(mid ? hB : 0) - 0.0004);
           m.renderOrder = 1; box.add(m);
         }
       }
