@@ -189,49 +189,52 @@ function init() {
         // ortada x = 211 (kertikler ikisini birleştirir). B düz, kağıt kalınlığı kadar yüksekte. A esnek: uçlarda
         // B'nin altında, ortada (kilit) B'nin üstünde; geçişte kağıt gibi yumuşakça bükülür.
         const backMat = box.material[5].clone(); backMat.side = THREE.DoubleSide;
+        backMat.polygonOffset = true; backMat.polygonOffsetFactor = -1; backMat.polygonOffsetUnits = -4;
         const xU = (u) => W * (0.5 - u / 663);
         const cuts = [0, 0.2527, 0.7422, 1];
         const yC1 = H / 2 - cuts[1] * H, yC2 = H / 2 - cuts[2] * H;   // kertiklerin y'si (yC1 > yC2)
         const inMid = (y) => y < yC1 && y > yC2;
-        const seamX = (y) => (inMid(y) ? xU(211) : xU(242));
+        const x242 = xU(242), x211 = xU(211);
+        const seamX = (y) => (inMid(y) ? x211 : x242);
         const ramp = H * 0.035;                                       // bükülme boyu (~3 mm)
         const sm = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+        const midK = (y) => (inMid(y) ? sm(Math.min(yC1 - y, y - yC2) / ramp) : 0);   // kertiklerden içeri yumuşak geçiş
         const hB = T;                                                 // B: düz
-        const hA = (y) => (inMid(y) ? 2 * T * sm(Math.min(yC1 - y, y - yC2) / ramp) : 0);   // A: bükülen
-        const z = (h) => -D / 2 - 0.0008 - h;
+        // B'nin kilit dili (A'nın altına giren kısım): birleşime doğru içe çöker
+        const hTongue = (x, y) => T * (1 - 0.7 * midK(y) * sm((x - x242) / (x211 - x242)));
+        const hA = (y) => 2 * T * midK(y);                            // A: uçlarda yüzeyde düz, ortada bükülerek yükselir
+        const z = (h) => -D / 2 - 0.0003 - h;
         const ROWS = 400;
         const rowY = (j) => H / 2 - (j / ROWS) * H;
-        const uvOf = (g) => { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 - p.getX(i) / W, 0.5 + p.getY(i) / H); };
-        // ızgara kağıt: col 0 → x0(y), col son → x1(y); yüz -z yönüne bakar
+        const uvOf = (g) => { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, Math.min(1, Math.max(0, 0.5 - p.getX(i) / W)), Math.min(1, Math.max(0, 0.5 + p.getY(i) / H))); };
+        // ızgara kağıt: col 0 → x0(y), col son → x1(y); yükseklik h(x, y)
         const sheet = (x0, x1, h, cols = 4) => {
           const g = new THREE.PlaneGeometry(1, 1, cols, ROWS); const p = g.attributes.position;
           for (let i = 0; i <= cols; i++) for (let j = 0; j <= ROWS; j++) {
-            const k = j * (cols + 1) + i, y = rowY(j), t = i / cols;
-            p.setXYZ(k, x0(y) + (x1(y) - x0(y)) * t, y, z(h(y)));
+            const k = j * (cols + 1) + i, y = rowY(j), x = x0(y) + (x1(y) - x0(y)) * (i / cols);
+            p.setXYZ(k, x, y, z(h(x, y)));
           }
           uvOf(g); g.computeVertexNormals(); return new THREE.Mesh(g, backMat);
         };
-        // kesik kenar şeridi: verilen x(y) çizgisinde iki yükseklik arasında dikey kağıt kenarı
+        // kalınlık şeritleri ambalajın kendi baskısını taşır (renk geçişi kesintisiz)
         const edgeStrip = (x, hLo, hHi) => {
           const g = new THREE.PlaneGeometry(1, 1, 1, ROWS); const p = g.attributes.position;
           for (let j = 0; j <= ROWS; j++) { const y = rowY(j); p.setXYZ(j * 2, x(y), y, z(hLo(y))); p.setXYZ(j * 2 + 1, x(y), y, z(hHi(y))); }
-          g.computeVertexNormals(); return new THREE.Mesh(g, paperEdgeMat);
+          uvOf(g); g.computeVertexNormals(); return new THREE.Mesh(g, backMat);
         };
-        const edgeY = (xa, xb, y, h0, h1) => {                       // yatay kenar (uçlar, kertik basamağı)
-          const g = new THREE.PlaneGeometry(Math.abs(xb - xa), Math.abs(h1 - h0) || 0.0001);
-          const m = new THREE.Mesh(g, paperEdgeMat); m.rotation.x = Math.PI / 2;
-          m.position.set((xa + xb) / 2, y, (z(h0) + z(h1)) / 2); return m;
+        const edgeY = (xa, xb, y, h0, h1) => {
+          const g = new THREE.PlaneGeometry(1, 1); const p = g.attributes.position;
+          p.setXYZ(0, xa, y, z(h1)); p.setXYZ(1, xb, y, z(h1)); p.setXYZ(2, xa, y, z(h0)); p.setXYZ(3, xb, y, z(h0));
+          uvOf(g); g.computeVertexNormals(); return new THREE.Mesh(g, backMat);
         };
-        // B: -W/2 ile birleşim çizgisi arası, düz
-        box.add(sheet(() => -W / 2, seamX, () => hB));
-        // A: birleşim çizgisi ile +W/2 arası, bükülen
-        box.add(sheet(seamX, () => W / 2, hA));
-        // kenarlar: birleşimde iki kağıt arasındaki basamak; kutunun yan kenarlarında ve uçlarında kağıt kalınlığı
-        box.add(edgeStrip(seamX, (y) => Math.min(hA(y), hB), (y) => Math.max(hA(y), hB)));
-        box.add(edgeStrip(() => -W / 2, () => -0.0008 / 1, () => hB));
-        box.add(edgeStrip(() => W / 2, () => 0, hA));
-        box.add(edgeY(-W / 2, xU(242), H / 2, 0, hB)); box.add(edgeY(-W / 2, xU(242), -H / 2, 0, hB));
-        box.add(edgeY(xU(242), xU(211), yC1, 0, hB)); box.add(edgeY(xU(242), xU(211), yC2, 0, hB)); // B'nin kilit dili
+        const LO = -0.0003;                                           // kutu yüzeyine kadar in (boşluk kalmasın)
+        box.add(sheet(() => -W / 2, () => x242, () => hB));           // B ana gövde
+        box.add(sheet(() => x242, seamX, hTongue, 8));                // B kilit dili (yalnız ortada genişliği var)
+        box.add(sheet(seamX, () => W / 2, (x, y) => hA(y), 4));       // A
+        box.add(edgeStrip(seamX, (y) => Math.min(hA(y), hTongue(seamX(y), y)), (y) => Math.max(hA(y), hTongue(seamX(y), y))));
+        box.add(edgeStrip(() => -W / 2, () => LO, () => hB));
+        box.add(edgeY(-W / 2, x242, H / 2, LO, hB)); box.add(edgeY(-W / 2, x242, -H / 2, LO, hB));
+        box.add(edgeY(x242, x211, yC1, LO, hB)); box.add(edgeY(x242, x211, yC2, LO, hB));
         // gölge: üstteki kağıdın kenarından alttakinin üstüne, kraft lifli; uçlarda A'ya, ortada B'ye düşer
         const sw = W * 0.05;
         for (let i = 0; i < 3; i++) {
