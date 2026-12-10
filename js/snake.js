@@ -25,18 +25,26 @@
   topCv.className = 'snake-top'; topCv.setAttribute('aria-hidden', 'true');
   document.body.insertBefore(topCv, bites);
   const tctx = topCv.getContext('2d');
+  // görünür alanın belge koordinatında dikdörtgeni (kenarlarda bir hücre pay)
+  const viewRect = () => [window.scrollX, window.scrollY - 64, window.innerWidth, window.innerHeight + 128];
+  const clearView = (c, prev) => {
+    const cur = viewRect();
+    for (const r of [prev, cur]) if (r) c.clearRect(Math.floor(r[0] * dpr), Math.floor(r[1] * dpr), Math.ceil(r[2] * dpr) + 2, Math.ceil(r[3] * dpr) + 2);
+  };
+  let basePrev = null, topPrev = null;
   const drawTop = () => {
     if (topCv.width !== cv.width || topCv.height !== cv.height) { topCv.width = cv.width; topCv.height = cv.height; }
     tctx.setTransform(1, 0, 0, 1, 0, 0);
-    tctx.clearRect(0, 0, topCv.width, topCv.height);
+    // tuval sayfaya bağlı (kaydırmayla birlikte hareket eder): yalnızca önceki ve şimdiki görünür alan temizlenir
+    clearView(tctx, topPrev); topPrev = viewRect();
     if (document.documentElement.classList.contains('inspecting')) return;
-    const sx = window.scrollX, sy = window.scrollY;
+    const sx = 0, sy = 0, SX = window.scrollX, SY = window.scrollY;
     document.querySelectorAll('.q-kicker').forEach((el) => {
       const r = el.getBoundingClientRect();
       if (!r.width || r.bottom < 0 || r.top > window.innerHeight) return;
-      // alan hücre çizgilerine oturur: kare yarıda kesilmez
-      const x0 = Math.floor((r.left + sx) / CELL) * CELL - sx, y0 = Math.floor((r.top + sy) / CELL) * CELL - sy;
-      const x1 = Math.ceil((r.right + sx) / CELL) * CELL - sx, y1 = Math.ceil((r.bottom + sy) / CELL) * CELL - sy;
+      // alan hücre çizgilerine oturur: kare yarıda kesilmez (belge koordinatı)
+      const x0 = Math.floor((r.left + SX) / CELL) * CELL - sx, y0 = Math.floor((r.top + SY) / CELL) * CELL - sy;
+      const x1 = Math.ceil((r.right + SX) / CELL) * CELL - sx, y1 = Math.ceil((r.bottom + SY) / CELL) * CELL - sy;
       const X = Math.max(0, Math.round(x0 * dpr)), Y = Math.max(0, Math.round(y0 * dpr));
       const w = Math.min(cv.width, Math.round(x1 * dpr)) - X, h = Math.min(cv.height, Math.round(y1 * dpr)) - Y;
       if (w > 0 && h > 0) tctx.drawImage(cv, X, Y, w, h, X, Y, w, h);
@@ -173,6 +181,7 @@
     return g;
   };
   let heroY0 = 0, heroY1 = 0, navH = 64;
+  let farSince = 0, lostFood = 0;
   let snake = [], dir = DIRS.left, queue = [], food = null, noPath = 0, lastTail = null, level = 1, shed = [];
   let mode = 'auto'; // auto | play | over
   let score = 0, best = 0, eaten = 0, acc = 0, last = 0, raf = 0, playSince = 0, smooth = 1;
@@ -391,9 +400,12 @@
     const h = hero.getBoundingClientRect();
     heroY0 = Math.floor((h.top + sy) / CELL); heroY1 = Math.floor((h.bottom + sy) / CELL) - 1;
 
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cw = Math.round(window.innerWidth * dpr), ch = Math.round(window.innerHeight * dpr);
-    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    // tuval tüm sayfa boyunda ve sayfaya bağlı: kaydırırken yılan ve yem sayfayla tam birlikte hareket eder.
+    // Bellek sınırı için en fazla ~8 milyon piksel; kareler image-rendering:pixelated ile keskin kalır.
+    dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(8e6 / (W * H))));
+    const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; basePrev = topPrev = null; }
+    cv.style.width = W + 'px'; cv.style.height = H + 'px'; topCv.style.width = W + 'px'; topCv.style.height = H + 'px';
     if (!snake.length) resetSnake();
     if (!raid && (!food || solid[idx(food[0], food[1])])) placeFood();
   };
@@ -535,7 +547,10 @@
       return DLIST.find((d) => same(nb(hx, hy, d), to));
     }
     if (raid) { if (++noPath > 40) endRaid(); } // gövde yolu geçici kapatmış olabilir: dolaşıp yeniden dener, uzun sürerse baskın biter
-    else if (++noPath > 30) placeFood(); // ulaşılamayan yem: yenisini at
+    else if (++noPath > 30) { // ulaşılamayan yem: yenisini at; üst üste olursa yılan kapalı bir bölgede kalmıştır, görünen alanda yeniden doğar
+      if (++lostFood > 3) { lostFood = 0; resetSnake(); }
+      placeFood();
+    }
     let bestD = null, bestN = -1;
     for (const d of DLIST) {
       const [nx, ny] = nb(hx, hy, d);
@@ -595,6 +610,7 @@
     else if (queue.length) dir = queue.shift();
     const head = nb(snake[0][0], snake[0][1], dir);
     const eat = food && head[0] === food[0] && head[1] === food[1];
+    if (eat) lostFood = 0;
     const hitSelf = snake.slice(0, eat ? snake.length : -1).some((s) => s[0] === head[0] && s[1] === head[1]);
     const crossBlock = block && inBlock(head[0], head[1]) !== inBlock(snake[0][0], snake[0][1]);
     if (!open(head[0], head[1]) || hitSelf || crossBlock) {
@@ -685,8 +701,9 @@
   }, { passive: true });
 
   const drawBase = () => {
-    ctx.setTransform(dpr, 0, 0, dpr, -window.scrollX * dpr, -window.scrollY * dpr);
-    ctx.clearRect(window.scrollX, window.scrollY, window.innerWidth, window.innerHeight);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    clearView(ctx, basePrev); basePrev = viewRect();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const vy0 = Math.floor(window.scrollY / CELL) - 1, vy1 = vy0 + Math.ceil(window.innerHeight / CELL) + 2;
     if (food && food[1] >= vy0 && food[1] <= vy1) {
       const [fx, fy] = food, p = CELL * 0.2, q = CELL * 0.35;
@@ -783,6 +800,9 @@
       // yılan ekranın dışındaysa ölmeden, sayfanın içinden yol bularak hızlanıp yetişir
       const hy = snake.length ? snake[0][1] : y0;
       const far = hy < y0 ? y0 - hy : hy > y1 ? hy - y1 : 0;
+      // yılan uzun süre ekrana yetişemiyorsa (duvarla ayrılmış bir bölgede kalmış olabilir) görünen alanda yeniden doğar
+      if (far > 2 && mode === 'auto' && !raid) { if (!farSince) farSince = now; else if (now - farSince > 4500) { resetSnake(); placeFood(); farSince = 0; } }
+      else farSince = 0;
       const base = CELL < 20 ? 62 : 95;
       const target = far > 2 ? Math.max(CELL < 20 ? 24 : 34, base * 0.74 - far * 0.8) : base;
       tick = tickNow += (target - tickNow) * 0.08; // hız yumuşak değişir

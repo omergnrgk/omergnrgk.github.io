@@ -78,6 +78,9 @@
     if (fine) c.addEventListener('mouseenter', () => { clearTimeout(shut); open(c); });
     c.querySelector('.acc-head').addEventListener('click', () => (c.classList.contains('open') && !fine ? closeAll() : open(c)));
     c.addEventListener('focusin', () => open(c));
+    // telefonda: açık klasörün numarasına ya da adına dokununca klasör kapanır
+    const top = c.querySelector('.acc-top');
+    if (!fine && top) top.addEventListener('click', () => { if (!c.classList.contains('open')) return; closeAll(); if (document.activeElement && c.contains(document.activeElement)) document.activeElement.blur(); });
   });
   // görseller: açık ve ekranda görünen sütunda 3,2 sn'de bir
   let vis = false;

@@ -1121,7 +1121,7 @@ h2.kicker{font-weight:400;line-height:1.65;text-transform:uppercase;font-stretch
 .lightbox:focus{outline:none}
 /* 3D inceleme düğmeleri: ışık kutusu gibi ince ve yarı saydam; telefonda tek sıra, birbirinin üstüne binmez */
 .insp-faces button,.insp-nav button,.insp-zoom button,.insp-close{background:rgba(var(--card-rgb),.38);border:1px solid rgba(var(--ink-rgb),.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s,color .2s,opacity .2s}
-.insp-unfold{background:rgba(var(--card-rgb),.45);border-color:rgba(var(--ink-rgb),.14)}
+.insp-unfold{background:rgba(var(--card-rgb),.72);border-color:rgba(var(--ink-rgb),.14)}
 .insp-nav .insp-photo{background:var(--ink);border-color:var(--ink);color:var(--card)}
 @media(max-width:760px){
   .insp-close{top:16px;right:14px;width:38px;height:38px;font-size:20px}
@@ -1137,3 +1137,14 @@ h2.kicker{font-weight:400;line-height:1.65;text-transform:uppercase;font-stretch
   .insp-zoom{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 140px);right:14px;gap:6px}
   .insp-zoom button{width:38px;height:38px;font-size:18px}
 }
+/* yılan katmanları sayfaya bağlı (fixed değil): kaydırmada sayfayla aynı anda hareket eder */
+.snake-canvas,.snake-top{position:absolute;inset:auto;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
+@media (hover:none),(pointer:coarse){.acc-col.open .acc-top{cursor:pointer;-webkit-tap-highlight-color:transparent}}
+/* iletişim koyu bandından hemen sonra gelen alt bilgi çizgisi gereksiz: bandın köşelerinde çıkıntı yapıyordu */
+.contact + .foot,main:has(> .contact:last-child) + .foot{border-top-color:transparent}
+@media(max-width:520px){.case-cat{font-size:11px;letter-spacing:.04em;white-space:nowrap}.case-cat i{margin:0 2px}}
+/* 3D tuvali sayfaya bağlı; scene.js her karede kaydırma konumuna taşır */
+.gl{position:absolute;inset:auto;left:0;top:0;width:auto;height:auto;will-change:transform}
+body{position:relative}
+.gl-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+html.inspecting .gl-wrap{z-index:75}

@@ -35,7 +35,18 @@ function init() {
   const canvas = document.querySelector('canvas.gl');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-  renderer.setSize(innerWidth, innerHeight, false);
+  // Tuval sayfaya bağlıdır (fixed değil) ve her karede kaydırma konumuna taşınır: tarayıcı sayfayı kaydırırken
+  // modeller sayfayla birlikte hareket eder, ayrı bir katman gibi geride kalmaz. Üst/alt pay (PADY) hızlı
+  // kaydırmada kenarda boşluk görünmesin diye.
+  const PADY = 160;
+  // taşan tuval sayfayı uzatmasın: sayfa boyunca kırpan bir kabın içine alınır
+  const wrap = document.createElement('div'); wrap.className = 'gl-wrap';
+  canvas.parentNode.insertBefore(wrap, canvas); wrap.appendChild(canvas);
+  const fit = () => {
+    renderer.setSize(innerWidth, innerHeight + PADY * 2, false);
+    canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + PADY * 2 + 'px';
+  };
+  fit();
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -489,7 +500,7 @@ function init() {
   // =====================================================================
   // ÇİZİM DÖNGÜSÜ
   // =====================================================================
-  window.addEventListener('resize', () => renderer.setSize(innerWidth, innerHeight, false));
+  window.addEventListener('resize', fit);
   const clock = new THREE.Clock();
   let ready = false;
   const frame = () => {
@@ -498,12 +509,14 @@ function init() {
     renderer.clear();
     renderer.setScissorTest(true);
     const inspecting = document.documentElement.classList.contains('inspecting');
+    const H = innerHeight + PADY * 2;
+    canvas.style.transform = `translate3d(${scrollX}px, ${scrollY - PADY}px, 0)`;
     for (const v of views) {
       if (inspecting !== !!v.modal) continue; // inceleme açıkken yalnızca o sahne çizilir
       const r = v.el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight || r.width < 2 || r.height < 2) continue;
+      if (r.bottom < -PADY || r.top > innerHeight + PADY || r.width < 2 || r.height < 2) continue;
       try { v.update(dt, t, r); } catch (err) { console.error(err); continue; }
-      const y = innerHeight - r.bottom;
+      const y = H - (r.bottom + PADY);
       renderer.setViewport(r.left, y, r.width, r.height);
       renderer.setScissor(r.left, y, r.width, r.height);
       v.camera.aspect = r.width / r.height;
