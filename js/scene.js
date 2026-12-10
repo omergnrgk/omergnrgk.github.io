@@ -27,7 +27,7 @@ const BOX = {
   termos:   { W: 446, D: 234, H: 708, work: 2, sticker: { edge: 'on-ust', x: 0, size: 0.27 } },            // ön yüz ↔ kapak, ortada
   termos2:  { W: 443, D: 236, H: 710, work: 3, sticker: { edge: 'on-ust', x: 0, size: 0.27 } },            // siyah bloklu ikinci tasarım; ölçüler kendi PDF'inden
   hoparlor: { W: 518, D: 530, H: 190, work: 1, sticker: { edge: 'on-alt', x: -0.45, size: 0.27 } },        // siyah ön kanat ↔ alt yüz; logoyu kapatmasın diye solda
-  cikolata: { W: 386, D: 54, H: 812, work: 0, sticker: { edge: 'arka-duz', x: 0.225, y: -0.02, size: 0.24, turn: true } } // arka yüz, kanatların birleşim çizgisindeki boş alan; sağa 90° döndürülmüş
+  cikolata: { W: 386, D: 54, H: 812, work: 0, sticker: { edge: 'arka-duz', x: 0.225, y: -0.02, size: 0.24, turn: true, flip: true } } // arka yüz, kanatların birleşim çizgisindeki boş alan; 90° + 180° döndürülmüş (yazı doğru yönde)
 };
 const INSPECT_ORDER = ['termos', 'hoparlor', 'cikolata', 'termos2'];
 
@@ -137,7 +137,7 @@ function init() {
     } else if (st.edge === 'arka-duz') { // arka yüzde düz
       const a = new THREE.Mesh(new THREE.PlaneGeometry(s, s), HOLO.tam);
       // arkadan bakana göre saat yönünde 90° (sağa) döndürülmüş
-      a.rotation.set(0, Math.PI, st.turn ? Math.PI / 2 : 0); a.position.set(st.x, st.y, -D / 2 - e);
+      a.rotation.set(0, Math.PI, (st.turn ? Math.PI / 2 : 0) + (st.flip ? Math.PI : 0)); a.position.set(st.x, st.y, -D / 2 - e);
       box.add(a);
     }
   };
