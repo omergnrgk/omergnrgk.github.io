@@ -27,7 +27,7 @@ const BOX = {
   termos:   { W: 446, D: 234, H: 708, work: 2, sticker: { edge: 'on-ust', x: 0, size: 0.27 } },            // ön yüz ↔ kapak, ortada
   termos2:  { W: 443, D: 236, H: 710, work: 3, sticker: { edge: 'on-ust', x: 0, size: 0.27 } },            // siyah bloklu ikinci tasarım; ölçüler kendi PDF'inden
   hoparlor: { W: 518, D: 530, H: 190, work: 1, sticker: { edge: 'on-alt', x: -0.45, size: 0.27 } },        // siyah ön kanat ↔ alt yüz; logoyu kapatmasın diye solda
-  cikolata: { W: 386, D: 54, H: 812, work: 0, sticker: { edge: 'arka-duz', x: 0.225, y: -0.02, size: 0.24, turn: true, flip: true } } // arka yüz, kanatların birleşim çizgisindeki boş alan; 90° + 180° döndürülmüş (yazı doğru yönde)
+  cikolata: { W: 386, D: 54, H: 812, work: 0, sticker: { edge: 'arka-duz', x: 0.225, y: -0.02, size: 0.24, turn: true, flip: true, seam: true } } // arka yüz, kanatların birleşim çizgisindeki boş alan; 90° + 180° döndürülmüş (yazı doğru yönde)
 };
 const INSPECT_ORDER = ['termos', 'hoparlor', 'cikolata', 'termos2'];
 
@@ -122,6 +122,22 @@ function init() {
     });
   };
   const HOLO = { alt: holoMat('alt'), ust: holoMat('ust'), tam: holoMat('tam') };
+  // birleşim gölgesi dokusu: u=0 gölgenin uzak ucu (saydam) → birleşime doğru koyulaşır → en uçta ince açık kenar
+  let seamTex = null;
+  const seamMat = () => {
+    if (!seamTex) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 4;
+      const g = c.getContext('2d');
+      const k = 256 * (0.06 / 0.066);                       // gölge kısmının bitişi
+      const gr = g.createLinearGradient(0, 0, k, 0);
+      gr.addColorStop(0, 'rgba(30,22,16,0)'); gr.addColorStop(0.55, 'rgba(30,22,16,.10)');
+      gr.addColorStop(0.88, 'rgba(30,22,16,.30)'); gr.addColorStop(1, 'rgba(30,22,16,.55)');
+      g.fillStyle = gr; g.fillRect(0, 0, k, 4);
+      g.fillStyle = 'rgba(255,246,232,.38)'; g.fillRect(k, 0, 256 - k, 4); // üst kanadın kesik kenarı
+      seamTex = new THREE.CanvasTexture(c); seamTex.colorSpace = THREE.SRGBColorSpace;
+    }
+    return new THREE.MeshBasicMaterial({ map: seamTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+  };
   const addSticker = (box, st) => {
     const { width: W, height: H, depth: D } = box.geometry.parameters;
     const s = st.size, e = 0.003;
@@ -139,6 +155,14 @@ function init() {
       // arkadan bakana göre saat yönünde 90° (sağa) döndürülmüş
       a.rotation.set(0, Math.PI, (st.turn ? Math.PI / 2 : 0) + (st.flip ? Math.PI : 0)); a.position.set(st.x, st.y, -D / 2 - e);
       box.add(a);
+      // kanatların birleşimi: üstteki kanadın kenarı ince bir ışık çizgisi, alttaki kanada düşen yumuşak gölge (fotoğraftaki gibi)
+      if (st.seam) {
+        const sw = W * 0.06, hl = W * 0.006;              // gölge genişliği, kenar ışığı payı
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(sw + hl, H), seamMat());
+        m.rotation.y = Math.PI;                             // arkadan bakana dönük
+        m.position.set(st.x + (sw - hl) / 2, 0, -D / 2 - e * 0.5);
+        m.renderOrder = 1; box.add(m);
+      }
     }
   };
 
