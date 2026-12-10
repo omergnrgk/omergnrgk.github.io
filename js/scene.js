@@ -127,17 +127,39 @@ function init() {
   let seamTex = null;
   const seamMat = () => {
     if (!seamTex) {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 4;
-      const g = c.getContext('2d');
-      const k = 256 * (0.05 / 0.055);                       // gölge kısmının bitişi
-      const gr = g.createLinearGradient(0, 0, k, 0);
-      gr.addColorStop(0, 'rgba(30,22,16,0)'); gr.addColorStop(0.6, 'rgba(30,22,16,.05)');
-      gr.addColorStop(0.9, 'rgba(30,22,16,.13)'); gr.addColorStop(1, 'rgba(30,22,16,.24)');
-      g.fillStyle = gr; g.fillRect(0, 0, k, 4);
-      g.fillStyle = 'rgba(255,246,232,.22)'; g.fillRect(k, 0, 256 - k, 4); // üst kanadın kesik kenarı
+      // gölge: birleşimde koyu, uzağa doğru kaybolur; kraft lifleri gibi düzensiz (hafif kabartma hissi)
+      const Wc = 128, Hc = 512, c = document.createElement('canvas'); c.width = Wc; c.height = Hc;
+      const g = c.getContext('2d'), im = g.createImageData(Wc, Hc);
+      let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const fib = new Float32Array(Wc * Hc);
+      for (let i = 0; i < fib.length; i++) fib[i] = rnd();
+      for (let y = 0; y < Hc; y++) for (let x = 0; x < Wc; x++) {
+        // dikey uzun lifler: aynı sütunda komşu satırların ortalaması
+        let f = 0; for (let k = -3; k <= 3; k++) f += fib[((y + k + Hc) % Hc) * Wc + x]; f /= 7;
+        const u = x / (Wc - 1), base = 0.30 * Math.pow(u, 2.2);   // u=1 birleşim
+        const a = Math.max(0, base * (0.72 + 0.56 * f));
+        const i = (y * Wc + x) * 4; im.data[i] = 30; im.data[i + 1] = 22; im.data[i + 2] = 16; im.data[i + 3] = Math.round(a * 255);
+      }
+      g.putImageData(im, 0, 0);
       seamTex = new THREE.CanvasTexture(c); seamTex.colorSpace = THREE.SRGBColorSpace;
+      seamTex.wrapT = THREE.RepeatWrapping; seamTex.repeat.set(1, 4);
     }
     return new THREE.MeshBasicMaterial({ map: seamTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+  };
+  // kağıt kalınlığı: üstteki kanadın kesik kenarı (açık kraft) ve hologram etiketinin kenarı
+  const paperEdgeMat = new THREE.MeshStandardMaterial({ color: 0xc49c72, roughness: 0.95, metalness: 0, toneMapped: false, side: THREE.DoubleSide });
+  const holoEdgeMat = new THREE.MeshPhysicalMaterial({ color: 0xdedfe4, metalness: 0.9, roughness: 0.28, clearcoat: 1, envMapIntensity: 1.4 });
+  // yuvarlak köşeli ince hologram etiketi (ön yüzü hologram dokusu, kenarı metalik)
+  const holoSlab = (s, th, mat) => {
+    const r = s * 0.11, h = s / 2, sh = new THREE.Shape();
+    sh.moveTo(-h + r, -h); sh.lineTo(h - r, -h); sh.quadraticCurveTo(h, -h, h, -h + r); sh.lineTo(h, h - r); sh.quadraticCurveTo(h, h, h - r, h);
+    sh.lineTo(-h + r, h); sh.quadraticCurveTo(-h, h, -h, h - r); sh.lineTo(-h, -h + r); sh.quadraticCurveTo(-h, -h, -h + r, -h);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false, curveSegments: 6 });
+    const uv = g.attributes.uv, pos = g.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / s + 0.5, pos.getY(i) / s + 0.5); // kapak yüzleri 0..1
+    g.translate(0, 0, -th);                                 // ön yüz z=0'da, kalınlık geriye (kutuya doğru)
+    const front = mat.clone(); front.side = THREE.FrontSide; front.transparent = false; front.alphaTest = 0.4;
+    return new THREE.Mesh(g, [front, holoEdgeMat]);
   };
   const addSticker = (box, st) => {
     const { width: W, height: H, depth: D } = box.geometry.parameters;
@@ -152,25 +174,55 @@ function init() {
       const b = new THREE.Mesh(half(), HOLO.alt); b.rotation.x = Math.PI / 2; b.position.set(st.x, -H / 2 - e, D / 2 - s / 4);
       box.add(a, b);
     } else if (st.edge === 'arka-duz') { // arka yüzde düz
-      const a = new THREE.Mesh(new THREE.PlaneGeometry(s, s), HOLO.tam);
-      // arkadan bakana göre saat yönünde 90° (sağa) döndürülmüş
-      a.rotation.set(0, Math.PI, (st.turn ? Math.PI / 2 : 0) + (st.flip ? Math.PI : 0)); a.position.set(st.x, st.y, -D / 2 - e);
+      const T = st.seam ? W * 0.0078 : 0;                   // kağıt kalınlığı (~0,3 mm)
+      const HT = W * 0.0035;                                // hologram etiketinin kalınlığı (~0,13 mm)
+      const a = holoSlab(s, HT, HOLO.tam);
+      // arkadan bakana göre döndürülmüş; üstteki kanadın üstüne yapışık
+      a.rotation.set(0, Math.PI, (st.turn ? Math.PI / 2 : 0) + (st.flip ? Math.PI : 0)); a.position.set(st.x, st.y, -D / 2 - T - HT - 0.0004);
       box.add(a);
-      // kanatların birleşimi (fotoğraftaki gibi): üstteki kanadın kenarı ince bir ışık, alttaki kanada düşen hafif gölge.
-      // Kanatlar iç içe geçer: orta bölümde (doku üzerindeki iki kertik arası) üstte kalan kanat değişir, gölge ters yöne bakar.
+      // kanatların birleşimi (fotoğraftaki gibi). Kanatlar iç içe geçer: orta bölümde (dokudaki iki kertik arası)
+      // üstte kalan kanat değişir. Üstteki kanat gerçekten kağıt kalınlığı kadar yüksekte, kesik kenarı görünür;
+      // alttaki kanada kraft lifli hafif bir gölge düşer.
       if (st.seam) {
-        // kanat kenarı: uç bölümlerde dokudaki x = 242 çizgisi, ortada x = 211 (kertikler ikisini birleştirir)
-        const edgeX = (u) => W * (0.5 - u / 663);
-        const sw = W * 0.05, hl = W * 0.005;                // gölge genişliği, kenar ışığı payı
-        const cuts = [0, 0.2527, 0.7422, 1];                // dokudaki kertikler (y = 348 ve 1022 / 1377)
+        const backMat = box.material[5];                    // arka yüz baskısı
+        const edgeX = (u) => W * (0.5 - u / 663);            // uç bölümlerde x = 242, ortada x = 211
+        const sw = W * 0.05;
+        const cuts = [0, 0.2527, 0.7422, 1];                 // dokudaki kertikler (y = 348 ve 1022 / 1377)
+        const flapPlane = (xa, xb, ya, yb, z) => {           // arka yüz dokusundan ilgili parçayı taşıyan düzlem
+          const g = new THREE.PlaneGeometry(Math.abs(xb - xa), Math.abs(yb - ya));
+          g.rotateY(Math.PI); g.translate((xa + xb) / 2, (ya + yb) / 2, z);
+          const p = g.attributes.position, uv = g.attributes.uv;
+          for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 - p.getX(i) / W, 0.5 + p.getY(i) / H);
+          return new THREE.Mesh(g, backMat);
+        };
+        const wallX = (x, ya, yb) => {                       // dikey kesik kenar (kanat kenarı)
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(T, Math.abs(yb - ya)), paperEdgeMat);
+          m.rotation.y = Math.PI / 2; m.position.set(x, (ya + yb) / 2, -D / 2 - T / 2); return m;
+        };
+        const wallY = (xa, xb, y) => {                       // yatay kenar (kertik basamağı / kutu ucu)
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(xb - xa), T), paperEdgeMat);
+          m.rotation.x = Math.PI / 2; m.position.set((xa + xb) / 2, y, -D / 2 - T / 2); return m;
+        };
         for (let i = 0; i < 3; i++) {
           const y0 = H / 2 - cuts[i] * H, y1 = H / 2 - cuts[i + 1] * H, h = y0 - y1;
-          const m = new THREE.Mesh(new THREE.PlaneGeometry(sw + hl, h), seamMat());
-          m.rotation.y = Math.PI;                           // arkadan bakana dönük
-          const flip = i === 1;                             // ortada gölge öbür tarafa
-          const sx = edgeX(flip ? 211 : 242);
-          if (flip) m.scale.x = -1;
-          m.position.set(sx + (flip ? -1 : 1) * (sw - hl) / 2, (y0 + y1) / 2, -D / 2 - e * 0.5);
+          const mid = i === 1;                               // ortada üstteki kanat öbür tarafta
+          const sx = edgeX(mid ? 211 : 242);
+          // üstteki kanat: uçlarda barkod tarafı (kutunun -x yönü), ortada el yazısı tarafı (+x)
+          const far = mid ? W / 2 : -W / 2;
+          box.add(flapPlane(sx, far, y0, y1, -D / 2 - T));
+          box.add(wallX(sx, y0, y1));
+          box.add(wallX(far, y0, y1));                       // kutunun yan kenarında kanat kalınlığı
+          if (i === 0) box.add(wallY(sx, far, y0));          // kutunun üst ucu
+          if (i === 2) box.add(wallY(sx, far, y1));          // kutunun alt ucu
+          if (i < 2) {                                       // kertik: bir kanattan ötekine geçiş basamağı
+            const nx = edgeX(i === 0 ? 211 : 242), nfar = i === 0 ? W / 2 : -W / 2;
+            box.add(wallY(sx, far, y1)); box.add(wallY(nx, nfar, y1));
+          }
+          // alttaki kanada düşen gölge: kenardan alttaki kanadın üstüne doğru
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, h), seamMat());
+          m.rotation.y = Math.PI;
+          if (mid) m.scale.x = -1;
+          m.position.set(sx + (mid ? -1 : 1) * sw / 2, (y0 + y1) / 2, -D / 2 - 0.0006);
           m.renderOrder = 1; box.add(m);
         }
       }

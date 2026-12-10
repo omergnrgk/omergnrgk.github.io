@@ -52,3 +52,9 @@ Stiller (`css/style.css`) ve İngilizce metinler (`js/main.js`) sitede bırakıl
 Her değişiklikten sonra `sh tools/bump.sh` çalıştırın, sonra commit + push. Betik CSS/JS önbellek sürümlerini,
 `version.json`'u ve İngilizce sayfayı (`en.html`) günceller. Ziyaretçinin tarayıcısı eski sayfayı önbellekten açarsa
 sayfa `version.json`'a bakıp kendini bir kez yeniler.
+
+## Kayıtlı aşamalar
+
+- `claude/cikolata-kayit-1` — Nomad Çikolata 3D modelinin 11 Aralık 2026 aşaması (hologram 180°, PDF'ten alt yüz,
+  ortalanmış logo, iç içe birleşim gölgesi, temizlenmiş kesim izleri; kağıt kalınlığı eklenmeden önce).
+  Geri dönmek için: `git checkout origin/claude/cikolata-kayit-1 -- js/scene.js img/kutu/cikolata-*.webp`
