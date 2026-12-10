@@ -27,7 +27,7 @@ const BOX = {
   termos:   { W: 446, D: 234, H: 708, work: 2, sticker: { edge: 'on-ust', x: 0, size: 0.27 } },            // ön yüz ↔ kapak, ortada
   termos2:  { W: 443, D: 236, H: 710, work: 3, sticker: { edge: 'on-ust', x: 0, size: 0.27 } },            // siyah bloklu ikinci tasarım; ölçüler kendi PDF'inden
   hoparlor: { W: 518, D: 530, H: 190, work: 1, sticker: { edge: 'on-alt', x: -0.45, size: 0.27 } },        // siyah ön kanat ↔ alt yüz; logoyu kapatmasın diye solda
-  cikolata: { W: 386, D: 54, H: 812, work: 0, sticker: { edge: 'arka-duz', x: 0.225, y: -0.02, size: 0.24, turn: true, flip: true, seam: true } } // arka yüz, kanatların birleşim çizgisindeki boş alan; 90° + 180° döndürülmüş (yazı doğru yönde)
+  cikolata: { W: 386, D: 54, H: 799, work: 0, sticker: { edge: 'arka-duz', x: 0.225, y: -0.02, size: 0.24, turn: true, flip: true, seam: true } } // arka yüz, kanatların birleşim çizgisindeki boş alan; 90° + 180° döndürülmüş (yazı doğru yönde)
 };
 const INSPECT_ORDER = ['termos', 'hoparlor', 'cikolata', 'termos2'];
 
@@ -95,11 +95,12 @@ function init() {
     m.rotation.x = -Math.PI / 2; m.position.y = y + 0.002; m.renderOrder = -1;
     return m;
   };
+  const BUILD = (document.querySelector('meta[name=gs-build]') || {}).content || '1';
   const texCache = {};
   const tex = (name, rot180 = false) => {
     const k = name + (rot180 ? ':r' : '');
     if (texCache[k]) return texCache[k];
-    const t = tl.load(`img/kutu/${name}.webp`);
+    const t = tl.load(`img/kutu/${name}.webp?v=${BUILD}`); // sürüm: değişen doku önbellekten eski gelmesin
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
     if (rot180) { t.center.set(0.5, 0.5); t.rotation = Math.PI; }
     return (texCache[k] = t);
@@ -160,7 +161,7 @@ function init() {
       if (st.seam) {
         const sx = W * (0.5 - 0.318);                       // birleşim çizgisi (doku: x = 211 / 663)
         const sw = W * 0.05, hl = W * 0.005;                // gölge genişliği, kenar ışığı payı
-        const cuts = [0, 0.249, 0.73, 1];                   // dokudaki kertikler (y = 348 ve 1022 / 1400)
+        const cuts = [0, 0.2527, 0.7422, 1];                // dokudaki kertikler (y = 348 ve 1022 / 1377)
         for (let i = 0; i < 3; i++) {
           const y0 = H / 2 - cuts[i] * H, y1 = H / 2 - cuts[i + 1] * H, h = y0 - y1;
           const m = new THREE.Mesh(new THREE.PlaneGeometry(sw + hl, h), seamMat());
