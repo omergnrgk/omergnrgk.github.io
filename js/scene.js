@@ -159,7 +159,8 @@ function init() {
       // kanatların birleşimi (fotoğraftaki gibi): üstteki kanadın kenarı ince bir ışık, alttaki kanada düşen hafif gölge.
       // Kanatlar iç içe geçer: orta bölümde (doku üzerindeki iki kertik arası) üstte kalan kanat değişir, gölge ters yöne bakar.
       if (st.seam) {
-        const sx = W * (0.5 - 0.318);                       // birleşim çizgisi (doku: x = 211 / 663)
+        // kanat kenarı: uç bölümlerde dokudaki x = 242 çizgisi, ortada x = 211 (kertikler ikisini birleştirir)
+        const edgeX = (u) => W * (0.5 - u / 663);
         const sw = W * 0.05, hl = W * 0.005;                // gölge genişliği, kenar ışığı payı
         const cuts = [0, 0.2527, 0.7422, 1];                // dokudaki kertikler (y = 348 ve 1022 / 1377)
         for (let i = 0; i < 3; i++) {
@@ -167,6 +168,7 @@ function init() {
           const m = new THREE.Mesh(new THREE.PlaneGeometry(sw + hl, h), seamMat());
           m.rotation.y = Math.PI;                           // arkadan bakana dönük
           const flip = i === 1;                             // ortada gölge öbür tarafa
+          const sx = edgeX(flip ? 211 : 242);
           if (flip) m.scale.x = -1;
           m.position.set(sx + (flip ? -1 : 1) * (sw - hl) / 2, (y0 + y1) / 2, -D / 2 - e * 0.5);
           m.renderOrder = 1; box.add(m);
