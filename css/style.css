@@ -1148,3 +1148,9 @@ h2.kicker{font-weight:400;line-height:1.65;text-transform:uppercase;font-stretch
 body{position:relative}
 .gl-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 html.inspecting .gl-wrap{z-index:75}
+/* dar ekranda açılan klasörün içeriği yükseklik açılırken yumuşakça belirir */
+@media(max-width:900px){
+  .acc-col.open .acc-body{animation:accIn .55s .1s both}
+  @keyframes accIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){.acc-col.open .acc-body{animation:none}}
