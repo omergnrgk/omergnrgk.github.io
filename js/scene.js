@@ -206,6 +206,7 @@ function init() {
         const wA = W / 2 - x211;
         const hA = (x, y) => 2 * T * midK(y) * (1 - sm((x - x211 - 0.42 * wA) / (0.16 * wA)));
         const z = (h) => -D / 2 - 0.0003 - h;
+        const LO = -0.0003;                                           // kutu yüzeyine kadar in (boşluk kalmasın)
         const ROWS = 400;
         const rowY = (j) => H / 2 - (j / ROWS) * H;
         const uvOf = (g) => { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, Math.min(1, Math.max(0, 0.5 - p.getX(i) / W)), Math.min(1, Math.max(0, 0.5 + p.getY(i) / H))); };
@@ -229,13 +230,22 @@ function init() {
           p.setXYZ(0, xa, y, z(h1)); p.setXYZ(1, xb, y, z(h1)); p.setXYZ(2, xa, y, z(h0)); p.setXYZ(3, xb, y, z(h0));
           uvOf(g); g.computeVertexNormals(); return new THREE.Mesh(g, backMat);
         };
-        const LO = -0.0003;                                           // kutu yüzeyine kadar in (boşluk kalmasın)
-        box.add(sheet(() => -W / 2, () => x242, () => hB));           // B ana gövde
+        // B'nin dış kenarı katlama çizgisidir: kalınlık orada yok, kağıt yüzeye yumuşakça iner
+        const fw = W * 0.03, xF = -W / 2 + fw;
+        const hFold = (x) => LO + (hB - LO) * sm((x + W / 2) / fw);
+        box.add(sheet(() => -W / 2, () => xF, (x) => hFold(x), 8));    // B katlama kenarı
+        box.add(sheet(() => xF, () => x242, () => hB));               // B ana gövde
         box.add(sheet(() => x242, seamX, hTongue, 8));                // B kilit dili (yalnız ortada genişliği var)
         box.add(sheet(seamX, () => W / 2, hA, 32));       // A
         box.add(edgeStrip(seamX, (y) => Math.min(hA(seamX(y), y), hTongue(seamX(y), y)), (y) => Math.max(hA(seamX(y), y), hTongue(seamX(y), y))));
-        box.add(edgeStrip(() => -W / 2, () => LO, () => hB));
-        box.add(edgeY(-W / 2, x242, H / 2, LO, hB)); box.add(edgeY(-W / 2, x242, -H / 2, LO, hB));
+        // uç kenarlar: üst çizgi katlamadaki inişi izler
+        const endEdge = (y) => {
+          const n = 10, g = new THREE.PlaneGeometry(1, 1, n + 1, 1); const p = g.attributes.position;
+          const xs = [...Array(n + 1)].map((_, i) => -W / 2 + fw * i / n).concat([x242]);
+          xs.forEach((x, i) => { const h = x < xF ? hFold(x) : hB; p.setXYZ(i, x, y, z(h)); p.setXYZ(i + n + 2, x, y, z(LO)); });
+          uvOf(g); g.computeVertexNormals(); return new THREE.Mesh(g, backMat);
+        };
+        box.add(endEdge(H / 2)); box.add(endEdge(-H / 2));
         box.add(edgeY(x242, x211, yC1, LO, hB)); box.add(edgeY(x242, x211, yC2, LO, hB));
         // gölge: üstteki kağıdın kenarından alttakinin üstüne, kraft lifli; uçlarda A'ya, ortada B'ye düşer
         const sw = W * 0.05;
