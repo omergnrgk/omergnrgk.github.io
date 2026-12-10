@@ -62,35 +62,12 @@
   const acc = document.querySelector('.acc'); if (!acc) return;
   const cols = [...acc.querySelectorAll('.acc-col')];
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  // dar ekranda klasörler alt alta: açılıp kapanırken yükseklik yumuşakça değişir (masaüstündeki genişlik geçişi gibi)
-  const stacked = matchMedia('(max-width: 900px)');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const animate = (change) => {
-    if (!stacked.matches || calm.matches) { change(); return; }
-    const before = cols.map((x) => x.getBoundingClientRect().height);
-    const y0 = acc.getBoundingClientRect().top;
-    change();
-    const after = cols.map((x) => x.getBoundingClientRect().height);
-    cols.forEach((x, i) => {
-      if (Math.abs(before[i] - after[i]) < 1) return;
-      x.style.transition = 'none'; x.style.height = before[i] + 'px'; x.style.overflow = 'hidden';
-    });
-    // klasör başlığı ekranda yerinde kalsın (üstteki klasör kapanınca sayfa zıplamasın)
-    const dy = acc.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy);
-    acc.offsetHeight; // geçişin başlangıç değeri uygulansın
-    cols.forEach((x, i) => {
-      if (!x.style.height) return;
-      x.style.transition = 'height .6s cubic-bezier(.65,0,.25,1)'; x.style.height = after[i] + 'px';
-      const done = (e) => { if (e && e.propertyName !== 'height') return; x.style.height = ''; x.style.transition = ''; x.style.overflow = ''; x.removeEventListener('transitionend', done); };
-      x.addEventListener('transitionend', done); setTimeout(done, 700);
-    });
-  };
   const open = (c) => {
     if (c.classList.contains('open')) return;
-    animate(() => cols.forEach((x) => { x.classList.toggle('open', x === c); x.querySelector('.acc-head').setAttribute('aria-expanded', String(x === c)); }));
+    cols.forEach((x) => { x.classList.toggle('open', x === c); x.querySelector('.acc-head').setAttribute('aria-expanded', String(x === c)); });
   };
   // fare bölümden çıkınca hepsi kapanır, sütunlar eşit genişliğe döner
-  const closeAll = () => animate(() => cols.forEach((x) => { x.classList.remove('open'); x.querySelector('.acc-head').setAttribute('aria-expanded', 'false'); }));
+  const closeAll = () => cols.forEach((x) => { x.classList.remove('open'); x.querySelector('.acc-head').setAttribute('aria-expanded', 'false'); });
   // fare kenardan bir piksel taşınca hemen kapanmaz (alt/üst çizgide gidip gelince sütunlar titremesin)
   let shut = 0;
   if (fine) {

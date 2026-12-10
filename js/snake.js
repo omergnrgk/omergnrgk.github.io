@@ -17,13 +17,16 @@
   const pad = hero.querySelector('.snake-pad');
   const nav = document.querySelector('.nav');
   // tuval ve etiketler tüm sayfayı kapsasın
-  cv.classList.add('snake-canvas'); document.body.appendChild(cv);
+  // tuvaller sayfa boyunca kırpan bir kabın içinde: sayfa kısalınca (ör. klasör kapanınca) tuval sayfayı uzatmasın
+  const snakeWrap = document.createElement('div'); snakeWrap.className = 'snake-wrap'; snakeWrap.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(snakeWrap);
+  cv.classList.add('snake-canvas'); snakeWrap.appendChild(cv);
   bites.classList.add('page-bites'); document.body.appendChild(bites);
   const ctx = cv.getContext('2d');
   // üst katman: yılan yalnızca soru satırının alanında yazıların üstünde görünür
   const topCv = document.createElement('canvas');
   topCv.className = 'snake-top'; topCv.setAttribute('aria-hidden', 'true');
-  document.body.insertBefore(topCv, bites);
+  snakeWrap.appendChild(topCv);
   const tctx = topCv.getContext('2d');
   // görünür alanın belge koordinatında dikdörtgeni (kenarlarda bir hücre pay)
   const viewRect = () => [window.scrollX, window.scrollY - 64, window.innerWidth, window.innerHeight + 128];
@@ -392,7 +395,7 @@
       markShape(el, sx, sy);
     });
     // koyu bantlar: yılan orada açık renkte çizilir
-    document.querySelectorAll('.dark-band, .band, .statement').forEach((el) => {
+    document.querySelectorAll('.dark-band, .band, .statement, .foot').forEach((el) => {
       const r = el.getBoundingClientRect(), bg = getComputedStyle(el).backgroundColor.match(/\d+/g);
       if (!bg || (+bg[0] + +bg[1] + +bg[2]) / 3 > 90 || (bg[3] !== undefined && +bg[3] === 0)) return; // yalnızca gerçekten koyu zeminler
       for (let y = Math.max(0, Math.floor((r.top + sy) / CELL)); y <= Math.min(rows - 1, Math.floor((r.bottom + sy - 1) / CELL)); y++) dark[y] = 1;

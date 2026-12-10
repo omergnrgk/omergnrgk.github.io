@@ -1141,16 +1141,20 @@ h2.kicker{font-weight:400;line-height:1.65;text-transform:uppercase;font-stretch
 .snake-canvas,.snake-top{position:absolute;inset:auto;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
 @media (hover:none),(pointer:coarse){.acc-col.open .acc-top{cursor:pointer;-webkit-tap-highlight-color:transparent}}
 /* iletişim koyu bandından hemen sonra gelen alt bilgi çizgisi gereksiz: bandın köşelerinde çıkıntı yapıyordu */
-.contact + .foot,main:has(> .contact:last-child) + .foot{border-top-color:transparent}
 @media(max-width:520px){.case-cat{font-size:11px;letter-spacing:.04em;white-space:nowrap}.case-cat i{margin:0 2px}}
 /* 3D tuvali sayfaya bağlı; scene.js her karede kaydırma konumuna taşır */
 .gl{position:absolute;inset:auto;left:0;top:0;width:auto;height:auto;will-change:transform}
 body{position:relative}
 .gl-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 html.inspecting .gl-wrap{z-index:75}
-/* dar ekranda açılan klasörün içeriği yükseklik açılırken yumuşakça belirir */
-@media(max-width:900px){
-  .acc-col.open .acc-body{animation:accIn .55s .1s both}
-  @keyframes accIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-}
-@media (prefers-reduced-motion:reduce){.acc-col.open .acc-body{animation:none}}
+/* yılan tuvallerinin kabı: sayfa boyunda kırpar (z-index yok: içindeki katmanlar sayfanın katman sırasına katılır) */
+.snake-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+html.inspecting .snake-wrap{display:none}
+/* alt bilgi: iletişim bandının devamı gibi koyu zemin; formdan ince açık bir çizgiyle ayrılır (çizgi içerik genişliğinde) */
+.foot{--ink:#F2F2F0;--muted:#9A9A98;--clay-text:#F2F2F0;--fgut:max(max(5vw,18px),calc((100% - var(--maxw)) / 2));
+  background:#111;color:#9A9A98;width:auto!important;max-width:none;margin:0;border-top:0;
+  padding:28px var(--fgut) calc(28px + env(safe-area-inset-bottom))}
+.foot::before{content:"";position:absolute;top:0;left:var(--fgut);right:var(--fgut);height:1px;background:rgba(242,242,240,.3)}
+.foot a{color:#C9C9C6}
+.foot a:hover,.foot a:focus-visible{color:#F2F2F0}
+@media (max-width:720px){.foot{--fgut:var(--gut)}}
