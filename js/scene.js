@@ -178,7 +178,7 @@ function init() {
       const HT = W * 0.0035;                                // hologram etiketinin kalınlığı (~0,13 mm)
       const a = holoSlab(s, HT, HOLO.tam);
       // arkadan bakana göre döndürülmüş; üstteki kanadın üstüne yapışık
-      a.rotation.set(0, Math.PI, (st.turn ? Math.PI / 2 : 0) + (st.flip ? Math.PI : 0)); a.position.set(st.x, st.y, -D / 2 - 0.0003 - T - HT - 0.0004);
+      a.rotation.set(0, Math.PI, (st.turn ? Math.PI / 2 : 0) + (st.flip ? Math.PI : 0)); a.position.set(st.x, st.y, -D / 2 - 0.0003 - 2 * T - HT - 0.0004);
       box.add(a);
       // kanatların birleşimi (fotoğraftaki gibi). Kanatlar iç içe geçer: orta bölümde (dokudaki iki kertik arası)
       // üstte kalan kanat değişir. Üstteki kanat gerçekten kağıt kalınlığı kadar yüksekte, kesik kenarı görünür;
@@ -202,7 +202,9 @@ function init() {
         const hB = T;                                                 // B: düz
         // B'nin kilit dili (A'nın altına giren kısım): birleşime doğru içe çöker
         const hTongue = (x, y) => T * (1 - 0.7 * midK(y) * sm((x - x242) / (x211 - x242)));
-        const hA = () => 0;                                           // A: kabartmasız, kutu yüzeyinde düz
+        // A: uçlarda yüzeyde düz. Ortadaki kilit alanında birleşime yakın yarısı kabarık kalır, dış yarısı yüzeye iner
+        const wA = W / 2 - x211;
+        const hA = (x, y) => 2 * T * midK(y) * (1 - sm((x - x211 - 0.42 * wA) / (0.16 * wA)));
         const z = (h) => -D / 2 - 0.0003 - h;
         const ROWS = 400;
         const rowY = (j) => H / 2 - (j / ROWS) * H;
@@ -230,8 +232,8 @@ function init() {
         const LO = -0.0003;                                           // kutu yüzeyine kadar in (boşluk kalmasın)
         box.add(sheet(() => -W / 2, () => x242, () => hB));           // B ana gövde
         box.add(sheet(() => x242, seamX, hTongue, 8));                // B kilit dili (yalnız ortada genişliği var)
-        box.add(sheet(seamX, () => W / 2, (x, y) => hA(y), 4));       // A
-        box.add(edgeStrip(seamX, (y) => Math.min(hA(y), hTongue(seamX(y), y)), (y) => Math.max(hA(y), hTongue(seamX(y), y))));
+        box.add(sheet(seamX, () => W / 2, hA, 32));       // A
+        box.add(edgeStrip(seamX, (y) => Math.min(hA(seamX(y), y), hTongue(seamX(y), y)), (y) => Math.max(hA(seamX(y), y), hTongue(seamX(y), y))));
         box.add(edgeStrip(() => -W / 2, () => LO, () => hB));
         box.add(edgeY(-W / 2, x242, H / 2, LO, hB)); box.add(edgeY(-W / 2, x242, -H / 2, LO, hB));
         box.add(edgeY(x242, x211, yC1, LO, hB)); box.add(edgeY(x242, x211, yC2, LO, hB));
