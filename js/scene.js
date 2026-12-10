@@ -178,7 +178,7 @@ function init() {
       const HT = W * 0.0035;                                // hologram etiketinin kalınlığı (~0,13 mm)
       const a = holoSlab(s, HT, HOLO.tam);
       // arkadan bakana göre döndürülmüş; üstteki kanadın üstüne yapışık
-      a.rotation.set(0, Math.PI, (st.turn ? Math.PI / 2 : 0) + (st.flip ? Math.PI : 0)); a.position.set(st.x, st.y, -D / 2 - 0.0008 - 2 * T - HT - 0.0004);
+      a.rotation.set(0, Math.PI, (st.turn ? Math.PI / 2 : 0) + (st.flip ? Math.PI : 0)); a.position.set(st.x, st.y, -D / 2 - 0.0003 - T - HT - 0.0004);
       box.add(a);
       // kanatların birleşimi (fotoğraftaki gibi). Kanatlar iç içe geçer: orta bölümde (dokudaki iki kertik arası)
       // üstte kalan kanat değişir. Üstteki kanat gerçekten kağıt kalınlığı kadar yüksekte, kesik kenarı görünür;
@@ -202,7 +202,7 @@ function init() {
         const hB = T;                                                 // B: düz
         // B'nin kilit dili (A'nın altına giren kısım): birleşime doğru içe çöker
         const hTongue = (x, y) => T * (1 - 0.7 * midK(y) * sm((x - x242) / (x211 - x242)));
-        const hA = (y) => 2 * T * midK(y);                            // A: uçlarda yüzeyde düz, ortada bükülerek yükselir
+        const hA = () => 0;                                           // A: kabartmasız, kutu yüzeyinde düz
         const z = (h) => -D / 2 - 0.0003 - h;
         const ROWS = 400;
         const rowY = (j) => H / 2 - (j / ROWS) * H;
