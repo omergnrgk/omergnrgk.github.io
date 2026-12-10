@@ -128,12 +128,12 @@ function init() {
     if (!seamTex) {
       const c = document.createElement('canvas'); c.width = 256; c.height = 4;
       const g = c.getContext('2d');
-      const k = 256 * (0.06 / 0.066);                       // gölge kısmının bitişi
+      const k = 256 * (0.05 / 0.055);                       // gölge kısmının bitişi
       const gr = g.createLinearGradient(0, 0, k, 0);
-      gr.addColorStop(0, 'rgba(30,22,16,0)'); gr.addColorStop(0.55, 'rgba(30,22,16,.10)');
-      gr.addColorStop(0.88, 'rgba(30,22,16,.30)'); gr.addColorStop(1, 'rgba(30,22,16,.55)');
+      gr.addColorStop(0, 'rgba(30,22,16,0)'); gr.addColorStop(0.6, 'rgba(30,22,16,.05)');
+      gr.addColorStop(0.9, 'rgba(30,22,16,.13)'); gr.addColorStop(1, 'rgba(30,22,16,.24)');
       g.fillStyle = gr; g.fillRect(0, 0, k, 4);
-      g.fillStyle = 'rgba(255,246,232,.38)'; g.fillRect(k, 0, 256 - k, 4); // üst kanadın kesik kenarı
+      g.fillStyle = 'rgba(255,246,232,.22)'; g.fillRect(k, 0, 256 - k, 4); // üst kanadın kesik kenarı
       seamTex = new THREE.CanvasTexture(c); seamTex.colorSpace = THREE.SRGBColorSpace;
     }
     return new THREE.MeshBasicMaterial({ map: seamTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
@@ -155,13 +155,21 @@ function init() {
       // arkadan bakana göre saat yönünde 90° (sağa) döndürülmüş
       a.rotation.set(0, Math.PI, (st.turn ? Math.PI / 2 : 0) + (st.flip ? Math.PI : 0)); a.position.set(st.x, st.y, -D / 2 - e);
       box.add(a);
-      // kanatların birleşimi: üstteki kanadın kenarı ince bir ışık çizgisi, alttaki kanada düşen yumuşak gölge (fotoğraftaki gibi)
+      // kanatların birleşimi (fotoğraftaki gibi): üstteki kanadın kenarı ince bir ışık, alttaki kanada düşen hafif gölge.
+      // Kanatlar iç içe geçer: orta bölümde (doku üzerindeki iki kertik arası) üstte kalan kanat değişir, gölge ters yöne bakar.
       if (st.seam) {
-        const sw = W * 0.06, hl = W * 0.006;              // gölge genişliği, kenar ışığı payı
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(sw + hl, H), seamMat());
-        m.rotation.y = Math.PI;                             // arkadan bakana dönük
-        m.position.set(st.x + (sw - hl) / 2, 0, -D / 2 - e * 0.5);
-        m.renderOrder = 1; box.add(m);
+        const sx = W * (0.5 - 0.318);                       // birleşim çizgisi (doku: x = 211 / 663)
+        const sw = W * 0.05, hl = W * 0.005;                // gölge genişliği, kenar ışığı payı
+        const cuts = [0, 0.249, 0.73, 1];                   // dokudaki kertikler (y = 348 ve 1022 / 1400)
+        for (let i = 0; i < 3; i++) {
+          const y0 = H / 2 - cuts[i] * H, y1 = H / 2 - cuts[i + 1] * H, h = y0 - y1;
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(sw + hl, h), seamMat());
+          m.rotation.y = Math.PI;                           // arkadan bakana dönük
+          const flip = i === 1;                             // ortada gölge öbür tarafa
+          if (flip) m.scale.x = -1;
+          m.position.set(sx + (flip ? -1 : 1) * (sw - hl) / 2, (y0 + y1) / 2, -D / 2 - e * 0.5);
+          m.renderOrder = 1; box.add(m);
+        }
       }
     }
   };
