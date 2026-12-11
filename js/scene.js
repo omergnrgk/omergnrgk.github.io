@@ -230,7 +230,7 @@ vec3 aurora(vec2 uv, vec3 r, float t){
       const a = holoSlab(s, HT, HOLO.tam);
       // arkadan bakana göre döndürülmüş; üstteki kanadın üstüne yapışık
       a.rotation.set(0, Math.PI, (st.turn ? Math.PI / 2 : 0) + (st.flip ? Math.PI : 0)); a.position.set(st.x, st.y, -D / 2 - 0.0003 - 2 * T - HT - 0.0004);
-      box.add(a);
+      if (!st.seam) box.add(a);
       // kanatların birleşimi (fotoğraftaki gibi). Kanatlar iç içe geçer: orta bölümde (dokudaki iki kertik arası)
       // üstte kalan kanat değişir. Üstteki kanat gerçekten kağıt kalınlığı kadar yüksekte, kesik kenarı görünür;
       // alttaki kanada kraft lifli hafif bir gölge düşer.
@@ -307,6 +307,38 @@ vec3 aurora(vec2 uv, vec3 r, float t){
           m.rotation.y = Math.PI; if (mid) m.scale.x = -1;
           m.position.set(sx + (mid ? -1 : 1) * sw / 2, (y0 + y1) / 2, z(mid ? hB : 0) - 0.0004);
           m.renderOrder = 1; box.add(m);
+        }
+        // hologram: A ve B yüzeylerine yapışık ince etiket; yükseklik farkı olan birleşimde ortadan esneyip bükülür
+        {
+          const bw = W * 0.014;                                       // basamağın üstünde etiketin eğildiği genişlik
+          const hBs = (x, y) => (x < xF ? hFold(x) : x < x242 ? hB : hTongue(x, y));
+          // alçak taraftan basamağın üst kenarına doğru eğimle çıkar, basamağın içine girmez
+          const surfH = (x, y) => {
+            const sx = seamX(y), hi = Math.max(hA(sx, y), hBs(sx, y));
+            if (x >= sx) return Math.max(hA(x, y), hBs(x, y) * (hBs(sx, y) >= hA(sx, y) ? 1 : 0), hi * (1 - sm((x - sx) / (2 * bw))));
+            return Math.max(hBs(x, y), hi * sm((x - sx + 2 * bw) / (2 * bw)));
+          };
+          const M = new THREE.Matrix4().makeRotationFromEuler(a.rotation).setPosition(st.x, st.y, 0);
+          const v = new THREE.Vector3(), off = 0.0004;
+          const place = (lx, ly, top) => { v.set(lx, ly, 0).applyMatrix4(M); return [v.x, v.y, z(surfH(v.x, v.y)) - off - (top ? HT : 0)]; };
+          // ön yüz: sık bölünmüş düzlem (yuvarlak köşeler dokunun saydamlığından)
+          const N = 48, fg = new THREE.PlaneGeometry(s, s, N, N), fp = fg.attributes.position;
+          for (let i = 0; i < fp.count; i++) fp.setXYZ(i, ...place(fp.getX(i), fp.getY(i), true));
+          fg.computeVertexNormals();
+          const fm = addAurora(HOLO.tam.clone()); fm.side = THREE.FrontSide; fm.transparent = false; fm.alphaTest = 0.4;
+          box.add(new THREE.Mesh(fg, fm));
+          // kenar: yuvarlak köşeli dış hat boyunca etiket kalınlığı
+          const r = s * 0.11, hh = s / 2 * 0.985, sh = new THREE.Shape();
+          sh.moveTo(-hh + r, -hh); sh.lineTo(hh - r, -hh); sh.quadraticCurveTo(hh, -hh, hh, -hh + r); sh.lineTo(hh, hh - r); sh.quadraticCurveTo(hh, hh, hh - r, hh);
+          sh.lineTo(-hh + r, hh); sh.quadraticCurveTo(-hh, hh, -hh, hh - r); sh.lineTo(-hh, -hh + r); sh.quadraticCurveTo(-hh, -hh, -hh + r, -hh);
+          const pts = [];
+          sh.getPoints(8).forEach((p, k, arr) => { if (k) { const q = arr[k - 1]; for (let t = 1; t <= 6; t++) pts.push(new THREE.Vector2(q.x + (p.x - q.x) * t / 6, q.y + (p.y - q.y) * t / 6)); } else pts.push(p); });
+          const ev = [], idx = [];
+          pts.forEach((p) => { ev.push(...place(p.x, p.y, true), ...place(p.x, p.y, false)); });
+          for (let k = 0; k < pts.length; k++) { const a0 = k * 2, b0 = ((k + 1) % pts.length) * 2; idx.push(a0, a0 + 1, b0, b0, a0 + 1, b0 + 1); }
+          const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(ev, 3)); eg.setIndex(idx); eg.computeVertexNormals();
+          const em = holoEdgeMat.clone(); em.side = THREE.DoubleSide;
+          box.add(new THREE.Mesh(eg, em));
         }
       }
     }
