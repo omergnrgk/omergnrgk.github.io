@@ -18,7 +18,7 @@
   const nav = document.querySelector('.nav');
   // tuval ve etiketler tüm sayfayı kapsasın
   // tuvaller sayfa boyunca kırpan bir kabın içinde: sayfa kısalınca (ör. klasör kapanınca) tuval sayfayı uzatmasın
-  const snakeWrap = document.createElement('div'); snakeWrap.className = 'snake-wrap'; snakeWrap.setAttribute('aria-hidden', 'true');
+  const snakeWrap = document.createElement('div'); snakeWrap.className = 'snake-layer'; snakeWrap.setAttribute('aria-hidden', 'true');
   document.body.appendChild(snakeWrap);
   cv.classList.add('snake-canvas'); snakeWrap.appendChild(cv);
   bites.classList.add('page-bites'); document.body.appendChild(bites);

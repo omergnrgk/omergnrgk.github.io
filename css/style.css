@@ -1148,8 +1148,8 @@ body{position:relative}
 .gl-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 html.inspecting .gl-wrap{z-index:75}
 /* yılan tuvallerinin kabı: sayfa boyunda kırpar (z-index yok: içindeki katmanlar sayfanın katman sırasına katılır) */
-.snake-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-html.inspecting .snake-wrap{display:none}
+.snake-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+html.inspecting .snake-layer{display:none}
 /* alt bilgi: iletişim bandının devamı gibi koyu zemin; formdan ince açık bir çizgiyle ayrılır (çizgi içerik genişliğinde) */
 .foot{--ink:#F2F2F0;--muted:#9A9A98;--clay-text:#F2F2F0;--fgut:max(max(5vw,18px),calc((100% - var(--maxw)) / 2));
   background:#111;color:#9A9A98;width:auto!important;max-width:none;margin:0;border-top:0;
