@@ -255,7 +255,8 @@ vec3 aurora(vec2 uv, vec3 r, float t){
         const hTongue = (x, y) => T * (1 - 0.7 * midK(y) * sm((x - x242) / (x211 - x242)));
         // A: uçlarda yüzeyde düz. Ortadaki kilit alanında birleşime yakın yarısı kabarık kalır, dış yarısı yüzeye iner
         const wA = W / 2 - x211;
-        const hA = (x, y) => 2 * T * midK(y) * (1 - sm((x - x211 - 0.42 * wA) / (0.16 * wA)));
+        // birleşimde tam yükseklik, içe doğru kama gibi incelerek yüzeye iner
+        const hA = (x, y) => 2 * T * midK(y) * (1 - sm((x - x211 - 0.06 * wA) / (0.36 * wA)));
         const z = (h) => -D / 2 - 0.0003 - h;
         const LO = -0.0003;                                           // kutu yüzeyine kadar in (boşluk kalmasın)
         const ROWS = 400;
@@ -587,11 +588,12 @@ vec3 aurora(vec2 uv, vec3 r, float t){
     });
     const up = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (ptrs.size === 1) last = { ...[...ptrs.values()][0] }; };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    // tekerlek: aşağı = kutuyu aç, yukarı = kapat; Ctrl + tekerlek: yakınlaş
+    // tekerlek: yakınlaş / uzaklaş. Açılım: Shift + tekerlek ya da imleç açılım çubuğunun üstündeyken tekerlek
     overlay.addEventListener('wheel', (e) => {
       e.preventDefault();
-      if (e.ctrlKey) { zoom = THREE.MathUtils.clamp(zoom * (1 + e.deltaY * 0.004), 0.35, 2.2); return; }
-      setUnfold(unfoldT + e.deltaY * 0.0011); lastWheel = performance.now();
+      const d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      if (e.shiftKey || e.target.closest('.insp-unfold')) { setUnfold(unfoldT + (d || e.deltaX) * 0.0011); lastWheel = performance.now(); return; }
+      zoom = THREE.MathUtils.clamp(zoom * Math.exp(d * 0.0016), 0.35, 2.2);
     }, { passive: false });
     el.addEventListener('dblclick', () => { target = HOME; zoom = 1; setUnfold(0); });
     views.push({
