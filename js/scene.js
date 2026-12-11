@@ -122,7 +122,58 @@ function init() {
       envMapIntensity: 1.8, side: THREE.DoubleSide
     });
   };
-  const HOLO = { alt: holoMat('alt'), ust: holoMat('ust'), tam: holoMat('tam') };
+  // aurora: ışık yüzeye çarptığında (yansıma ışığa yöneldikçe) yeşil-turkuaz-mor perdeler hafifçe yükselir
+  const auroraU = { uTime: { value: 0 } };
+  const addAurora = (m) => {
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uTime = auroraU.uTime;
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>
+uniform float uTime;
+vec3 aGlow = vec3(0.0), aTint = vec3(1.0); float aK = 0.0;
+float aHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float aNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(aHash(i), aHash(i + vec2(1, 0)), f.x), mix(aHash(i + vec2(0, 1)), aHash(i + vec2(1, 1)), f.x), f.y); }
+vec3 aurora(vec2 uv, vec3 r, float t){
+  vec2 q = uv * vec2(2.2, 3.0) + r.xy * 1.6;
+  float w = aNoise(q * 1.7 + vec2(t * 0.05, -t * 0.03)) * 1.6;
+  float c1 = pow(0.5 + 0.5 * sin(q.x * 3.1 + w * 2.4 + t * 0.35), 3.0);
+  float c2 = pow(0.5 + 0.5 * sin(q.x * 2.3 - q.y * 1.4 + w * 3.0 - t * 0.27 + 1.7), 3.0);
+  float c3 = pow(0.5 + 0.5 * sin(q.y * 2.6 + w * 2.0 + t * 0.21 + 3.1), 4.0);
+  return vec3(0.18, 1.0, 0.62) * c1 + vec3(0.25, 0.78, 1.0) * c2 * 0.8 + vec3(0.72, 0.36, 1.0) * c3 * 0.9;
+}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+{
+  vec3 vd = normalize(vViewPosition);
+  vec3 nn = normalize(vNormal);
+  vec3 rf = reflect(vd, nn);
+  vec3 L = normalize(vec3(-0.45, 0.6, 0.66));
+  float hit = 0.25 + 0.75 * pow(max(dot(rf, L), 0.0), 1.5) + 0.35 * pow(1.0 - abs(dot(nn, -vd)), 2.0);
+  #ifdef USE_MAP
+    float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    vec2 auv = vMapUv;
+  #else
+    float lum = 1.0; vec2 auv = vec2(0.5);
+  #endif
+  vec3 au = aurora(auv, rf, uTime);
+  float k = clamp(hit, 0.0, 1.0) * smoothstep(0.2, 0.6, lum);
+  // yansıma rengi aurora tonlarına döner (metal yüzeyde ışığın rengi değişir), parlak noktada hafif ışıma
+  aTint = au; aK = k; aGlow = au * pow(max(dot(rf, L), 0.0), 3.0) * 0.25 * k;
+}`)
+        .replace('#include <opaque_fragment>', `{
+  // parlak metal yüzey beyaza doyduğu için çarpmak yetmez: aurora tonuna (parlaklığı koruyarak) karıştır
+  float aM = max(aTint.r, max(aTint.g, aTint.b));
+  vec3 aHue = aTint / max(aM, 1e-3);
+  float aL = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+  vec3 aC = aHue * clamp(aL, 0.0, 1.0);
+  outgoingLight = mix(min(outgoingLight, vec3(1.0)), aC, 0.9 * aK * smoothstep(0.05, 0.5, aM)) + aGlow;
+}
+#include <opaque_fragment>`);
+    };
+    m.customProgramCacheKey = () => 'aurora7';
+    return m;
+  };
+  const HOLO = { alt: addAurora(holoMat('alt')), ust: addAurora(holoMat('ust')), tam: addAurora(holoMat('tam')) };
   // birleşim gölgesi dokusu: u=0 gölgenin uzak ucu (saydam) → birleşime doğru koyulaşır → en uçta ince açık kenar
   let seamTex = null;
   const seamMat = () => {
@@ -158,7 +209,7 @@ function init() {
     const uv = g.attributes.uv, pos = g.attributes.position;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / s + 0.5, pos.getY(i) / s + 0.5); // kapak yüzleri 0..1
     g.translate(0, 0, -th);                                 // ön yüz z=0'da, kalınlık geriye (kutuya doğru)
-    const front = mat.clone(); front.side = THREE.FrontSide; front.transparent = false; front.alphaTest = 0.4;
+    const front = addAurora(mat.clone()); front.side = THREE.FrontSide; front.transparent = false; front.alphaTest = 0.4;
     return new THREE.Mesh(g, [front, holoEdgeMat]);
   };
   const addSticker = (box, st) => {
@@ -624,6 +675,7 @@ function init() {
   let ready = false;
   const frame = () => {
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+    auroraU.uTime.value = t;
     renderer.setScissorTest(false);
     renderer.clear();
     renderer.setScissorTest(true);
