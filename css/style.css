@@ -904,8 +904,8 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none
   color-scheme:light;
 }
 /* yılanın ızgarası: her karenin köşesinde ince nokta (yılan hücreleriyle hizalı) */
-body{background-color:var(--paper);background-image:radial-gradient(circle,rgba(var(--ink-rgb),.16) 1px,transparent 1.5px);background-size:var(--cell) var(--cell);background-position:0 0}
-@media (max-width:720px){:root{--cell:13px}body{background-image:radial-gradient(circle,rgba(var(--ink-rgb),.13) .8px,transparent 1.2px)}}
+body{background-color:var(--paper);background-image:radial-gradient(circle,rgba(var(--ink-rgb),.115) .8px,transparent 1.25px);background-size:var(--cell) var(--cell);background-position:0 0}
+@media (max-width:720px){:root{--cell:13px}body{background-image:radial-gradient(circle,rgba(var(--ink-rgb),.10) .8px,transparent 1.2px)}}
 html::after,body::before{display:none}
 .hero,.hero.snake{background:none}
 .intro{background-image:none}
