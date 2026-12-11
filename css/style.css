@@ -903,7 +903,9 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none
   --view-a:#FAFAF9; --view-b:#E4E4E1; --insp-a:#FAFAF9; --insp-b:#E8E8E5; --insp-c:#D6D6D2;
   color-scheme:light;
 }
-body{background-image:none;background-color:var(--paper)}
+/* yılanın ızgarası: her karenin köşesinde ince nokta (yılan hücreleriyle hizalı) */
+body{background-color:var(--paper);background-image:radial-gradient(circle,rgba(var(--ink-rgb),.16) 1px,transparent 1.5px);background-size:var(--cell) var(--cell);background-position:0 0}
+@media (max-width:720px){:root{--cell:13px}body{background-image:radial-gradient(circle,rgba(var(--ink-rgb),.13) .8px,transparent 1.2px)}}
 html::after,body::before{display:none}
 .hero,.hero.snake{background:none}
 .intro{background-image:none}
