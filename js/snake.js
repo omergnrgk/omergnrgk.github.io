@@ -98,7 +98,8 @@
     return actx;
   };
   ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => { if (soundOn) ensureCtx(); }, { capture: true, passive: true }));
-  const audio = () => (soundOn ? ensureCtx() : null);
+  // mobil gezgin (radyo kadranı) kullanılırken yılan sesleri susar: window.__gsQuiet
+  const audio = () => (soundOn && !window.__gsQuiet ? ensureCtx() : null);
   const tone = (f, dur, { type = 'square', to = 0, at = 0, vol = 1 } = {}) => {
     const a = audio(); if (!a) return;
     const play = () => {
