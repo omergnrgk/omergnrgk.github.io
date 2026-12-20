@@ -145,12 +145,18 @@
     if (i >= 0) { handled = performance.now(); go(i); } else { scrubbing = false; rest(); }
   });
   list.addEventListener('pointercancel', () => { lp = null; scrubbing = false; rest(); });
+  // parmak kalkınca tarayıcının ayrıca ürettiği tıklama, katman kapandıktan sonra alttaki sayfaya düşüp oradaki
+  // bağlantıyı/klasörü açıyordu: dokunmatikte bu tıklama hiç üretilmesin (seçim zaten pointerup'ta yapılıyor)
+  list.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); if (!ghost() && performance.now() - handled > 700) go(i); })); // klavye / ekran okuyucu
 
   // karartılmış alan yalnızca kendisine basılıp bırakılınca kapatır (şeride dokunuşun tıklaması buraya düşmesin)
   const dim = layer.querySelector('.rn-dim'); let dimDown = false;
   dim.addEventListener('pointerdown', () => { dimDown = true; });
   dim.addEventListener('pointerup', () => { if (dimDown && !ghost()) close(); dimDown = false; });
+  dim.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  const xbtn = layer.querySelector('.rn-close');
+  xbtn.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); close(); }, { passive: false });
   dim.addEventListener('pointercancel', () => { dimDown = false; });
   layer.querySelector('.rn-close').addEventListener('click', () => close());
   addEventListener('keydown', (e) => {
