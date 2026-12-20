@@ -20,6 +20,7 @@
   const nav = document.createElement('nav');
   nav.className = 'rn'; nav.setAttribute('aria-label', en ? 'Sections' : 'Bölümler');
   nav.innerHTML = `<div class="rn-glow" aria-hidden="true"></div>
+    <div class="rn-dial" aria-hidden="true"><i class="rn-ticks"></i><i class="rn-needle"></i></div>
     <ol class="rn-items">${SECS.map(([id, t], i) => `<li><a href="${sec(id) ? '' : home}#${id}" data-i="${i}" tabindex="-1"><span class="rn-t">${t}</span><span class="rn-n">${two(i)}</span></a></li>`).join('')}</ol>`;
   // şerit ayrı öğe: sayfanın rengine göre tersine dönebilsin (açık zeminde koyu, koyu zeminde açık)
   const rail = document.createElement('button');
@@ -52,6 +53,25 @@
     if (!active) mark(c, false);
   };
 
+  // ---- radyo kadranı: dokununca ölçek çizgileri belirir, ibre parmağı izler; bırakınca ibre en yakın bölüme
+  // hafifçe taşıp geri gelerek oturur (istasyonu bulmuş gibi), seçilen ad kısa bir an parlar
+  const dial = nav.querySelector('.rn-dial');
+  const navY = (y) => y - nav.getBoundingClientRect().top;
+  const needle = (y, snap) => {
+    dial.classList.toggle('snap', !!snap);
+    nav.style.setProperty('--ny', `${navY(y).toFixed(1)}px`);
+  };
+  let tickOff = 0, lastY = null;
+  const turn = (y) => {             // kadran ölçeği parmağın tersine kayar, çevirme tuşu gibi
+    if (lastY !== null) { tickOff -= (y - lastY) * 0.8; nav.style.setProperty('--tk', `${tickOff.toFixed(1)}px`); }
+    lastY = y;
+  };
+  const lock = (i) => {
+    const a = items[i]; if (!a) return;
+    a.classList.remove('lock'); void a.offsetWidth; a.classList.add('lock');
+    if (navigator.vibrate) try { navigator.vibrate([4, 40, 8]); } catch (er) {}
+  };
+  const centerOf = (i) => { const r = items[i].getBoundingClientRect(); return r.top + r.height / 2; };
   const show = () => { clearTimeout(hideT); active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true'); };
   const hide = (delay = 0) => {
     clearTimeout(hideT);
@@ -125,9 +145,9 @@
     pid = e.pointerId; sy = e.clientY; moved = false; atEnd = false; onItems = e.currentTarget !== rail;
     try { e.currentTarget.setPointerCapture(pid); } catch (er) {}
     tops = [...SECS.map((_, i) => topOf(i)), Math.max(0, document.documentElement.scrollHeight - innerHeight)];
-    show();
-    if (onItems) { const i = indexAt(e.clientY); hot = i; mark(i, e.clientY); if (local) jump(i); }
-    else mark(cur, false);
+    show(); lastY = e.clientY;
+    if (onItems) { const i = indexAt(e.clientY); hot = i; mark(i, e.clientY); needle(e.clientY, false); if (local) jump(i); }
+    else { mark(cur, false); needle(centerOf(cur), true); }
   };
   const move = (e) => {
     if (e.pointerId !== pid) return;
@@ -135,12 +155,13 @@
     moved = true;
     const f = fracAt(e.clientY), i = Math.min(SECS.length - 1, Math.round(f));
     atEnd = f > SECS.length - 0.5;
-    mark(i, e.clientY);
+    mark(i, e.clientY); needle(e.clientY, false); turn(e.clientY);
     if (local) aim(scrollFor(f));
     if (i !== hot) { hot = i; if (navigator.vibrate) try { navigator.vibrate(5); } catch (er) {} }
   };
   const up = (e) => {
-    if (e.pointerId !== pid) return; pid = null;
+    if (e.pointerId !== pid) return; pid = null; lastY = null;
+    if (hot >= 0 && (moved || onItems)) { needle(atEnd ? centerOf(SECS.length - 1) + 40 : centerOf(hot), true); lock(hot); }
     if (!local) { if (hot >= 0 && (moved || onItems)) jump(hot); return; }
     if (moved && hot >= 0) aim(atEnd ? tops[ENDK] : tops[hot]);      // bırakınca en yakın bölümün başına (ya da sayfanın sonuna) oturur
     else if (raf === 0 && goal === null) { /* yalnızca dokunuş */ }
