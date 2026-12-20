@@ -75,9 +75,11 @@
   const rest = () => { hot = -1; links.forEach((a) => { a.style.setProperty('--f', 0); a.classList.remove('hot'); }); };
 
   // ---- aç / kapat / git
-  let lastFocus = null;
+  let lastFocus = null, openedAt = 0, hideT = 0;
+  const isOpen = () => layer.classList.contains('on');
   const open = () => {
-    if (!layer.hidden) return;
+    if (isOpen()) return;
+    clearTimeout(hideT); openedAt = performance.now();
     lastFocus = document.activeElement;
     layer.hidden = false; rail.setAttribute('aria-expanded', 'true');
     links.forEach((a, i) => a.classList.toggle('now', i === cur));
@@ -86,11 +88,11 @@
     document.documentElement.classList.add('rn-lock');
   };
   const close = (focusBack = true) => {
-    if (layer.hidden) return;
+    if (!isOpen()) return;
     layer.classList.remove('on'); rail.setAttribute('aria-expanded', 'false');
     document.documentElement.classList.remove('rn-lock');
     rest(); scrubbing = false;
-    setTimeout(() => { if (!layer.classList.contains('on')) layer.hidden = true; }, calm.matches ? 0 : 420);
+    clearTimeout(hideT); hideT = setTimeout(() => { if (!isOpen()) layer.hidden = true; }, calm.matches ? 0 : 420);
     if (focusBack && lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   };
   const go = (i) => {
@@ -104,6 +106,9 @@
     }, calm.matches ? 0 : 180);
   };
 
+  // açılıştan hemen sonra gelen "hayalet" tıklamalar (parmak kalkınca tarayıcının ürettiği tıklama, katman açılmışken
+  // parmağın altındaki öğeye düşer) yok sayılır; yoksa katman açılır açılmaz kapanır ya da istenmeyen bölüme gider
+  const ghost = () => performance.now() - openedAt < 400;
   // şerit: dokun = aç; bas ve kaydır = aç + doğrudan seç
   let sx = 0, sy = 0, moved = false, pid = null;
   rail.addEventListener('pointerdown', (e) => {
@@ -121,7 +126,10 @@
     if (e.pointerId !== pid) return; pid = null;
     if (moved && hot >= 0) go(hot); else { scrubbing = false; rest(); links[cur].focus({ preventScroll: true }); }
   };
-  rail.addEventListener('pointerup', railUp); rail.addEventListener('pointercancel', (e) => { pid = null; scrubbing = false; rest(); });
+  rail.addEventListener('pointerup', railUp);
+  // dokunmatikte şeridin kendi tıklama/fare olaylarını üretmesini engelle (hayalet tıklamanın kaynağı)
+  rail.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  rail.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }); rail.addEventListener('pointercancel', (e) => { pid = null; scrubbing = false; rest(); });
   rail.addEventListener('click', (e) => { if (e.detail === 0) { open(); links[cur].focus(); } }); // klavye
 
   // katman içinde de kaydırarak seçilir
@@ -137,16 +145,16 @@
     if (i >= 0) { handled = performance.now(); go(i); } else { scrubbing = false; rest(); }
   });
   list.addEventListener('pointercancel', () => { lp = null; scrubbing = false; rest(); });
-  links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); if (performance.now() - handled > 700) go(i); })); // klavye / ekran okuyucu
+  links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); if (!ghost() && performance.now() - handled > 700) go(i); })); // klavye / ekran okuyucu
 
   // karartılmış alan yalnızca kendisine basılıp bırakılınca kapatır (şeride dokunuşun tıklaması buraya düşmesin)
   const dim = layer.querySelector('.rn-dim'); let dimDown = false;
   dim.addEventListener('pointerdown', () => { dimDown = true; });
-  dim.addEventListener('pointerup', () => { if (dimDown) close(); dimDown = false; });
+  dim.addEventListener('pointerup', () => { if (dimDown && !ghost()) close(); dimDown = false; });
   dim.addEventListener('pointercancel', () => { dimDown = false; });
   layer.querySelector('.rn-close').addEventListener('click', () => close());
   addEventListener('keydown', (e) => {
-    if (layer.hidden) return;
+    if (!isOpen()) return;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
     if (e.key === 'Tab') { // odak katmanda kalsın
       const f = [layer.querySelector('.rn-close'), ...links], k = f.indexOf(document.activeElement);
