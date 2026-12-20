@@ -57,34 +57,52 @@
     hideT = setTimeout(() => { active = false; nav.classList.remove('on'); rail.setAttribute('aria-expanded', 'false'); hot = -1; mark(cur, false); }, delay);
   };
 
-  // ---- bölüme anında git
-  const jump = (i) => {
-    const [id] = SECS[i], s = sec(id);
-    if (!s) { location.href = `${home}#${id}`; return; }
+  // ---- akıcı kaydırma: sayfa parmağı sürekli izler (bölümler arasında da ara konumlardan geçer), yumuşak bir yayla
+  // hedefe yaklaşır; bırakınca en yakın bölümün başına oturur. Ani atlama yok
+  const topOf = (i) => {
+    const s = sec(SECS[i][0]); if (!s) return 0;
     const max = document.documentElement.scrollHeight - innerHeight;
-    const top = Math.min(max, Math.max(0, s.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(s).scrollMarginTop) || 0)));
-    slide(top);
+    return Math.min(max, Math.max(0, s.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(s).scrollMarginTop) || 0)));
   };
-  // geçiş: sayfa gidilen yöne doğru kısa ve yumuşak kayar. Uzak bölümlerde aradaki içerik hızla akıp gözü yormasın diye
-  // önce hedefe bir ekran boyu kala yere atlanır, son kısım kayarak gelir
-  let raf = 0;
-  const slide = (to) => {
-    cancelAnimationFrame(raf);
-    const from0 = scrollY, d = to - from0;
-    if (calm.matches || Math.abs(d) < 2) { window.scrollTo({ top: to, behavior: 'instant' }); return; }
-    const reach = Math.min(Math.abs(d), innerHeight * 0.85);
-    const from = to - Math.sign(d) * reach;
-    if (from !== from0) window.scrollTo({ top: from, behavior: 'instant' });
-    const dur = 300, t0 = performance.now();
-    const ease = (t) => 1 - Math.pow(1 - t, 3);
-    const step = (now) => {
-      const t = Math.min(1, (now - t0) / dur);
-      window.scrollTo({ top: from + (to - from) * ease(t), behavior: 'instant' });
-      if (t < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
+  let tops = [], goal = null, pos = 0, raf = 0, last = 0, veilA = 0;
+  const veil = document.createElement('div'); veil.className = 'rn-veil'; veil.setAttribute('aria-hidden', 'true'); document.body.append(veil);
+  const loop = (now) => {
+    const dt = Math.min(64, now - (last || now)); last = now;
+    const k = 1 - Math.exp(-dt / 110);          // ~110 ms zaman sabiti: akıcı ama gecikmesiz
+    const prev = pos;
+    pos += (goal - pos) * k;
+    if (Math.abs(goal - pos) < 0.5) pos = goal;
+    window.scrollTo({ top: pos, behavior: 'instant' });
+    // hızlı geçişte siyah ve beyaz bantlar gözü yormasın: hızla orantılı, nötr gri bir perde karşıtlığı yumuşatır
+    const v = Math.abs(pos - prev) * (16 / Math.max(dt, 1));
+    veilA += (Math.min(0.62, Math.max(0, (v - 25) / 260)) - veilA) * (v > 25 ? 0.5 : 0.18);
+    veil.style.opacity = veilA.toFixed(3);
+    if (pos !== goal || pid !== null || veilA > 0.01) raf = requestAnimationFrame(loop); else { raf = 0; goal = null; veil.style.opacity = 0; veilA = 0; }
   };
-  const indexAt = (y) => { const cs = centers(); let b = 0; cs.forEach((c, k) => { if (Math.abs(y - c) < Math.abs(y - cs[b])) b = k; }); return b; };
+  const aim = (to) => {
+    if (calm.matches) { window.scrollTo({ top: to, behavior: 'instant' }); return; }
+    if (goal === null) pos = scrollY;
+    goal = to;
+    if (!raf) { last = 0; raf = requestAnimationFrame(loop); }
+  };
+  // kullanıcı sayfayı kendisi kaydırırsa animasyon bırakılır
+  const stopAim = () => { if (raf && pid === null) { cancelAnimationFrame(raf); raf = 0; goal = null; veilA = 0; veil.style.opacity = 0; } };
+  addEventListener('wheel', stopAim, { passive: true });
+  document.addEventListener('touchstart', (e) => { if (!e.target.closest('.rn, .rn-rail')) stopAim(); }, { passive: true });
+
+  const jump = (i) => {
+    const [id] = SECS[i];
+    if (!sec(id)) { location.href = `${home}#${id}`; return; }
+    aim(topOf(i));
+  };
+  // parmağın yüksekliği → sürekli konum (0 = ilk bölüm, 4 = son bölüm; aradaki değerler ara konum)
+  const fracAt = (y) => {
+    const cs = centers(); if (y <= cs[0]) return 0; if (y >= cs[cs.length - 1]) return cs.length - 1;
+    for (let k = 0; k < cs.length - 1; k++) if (y <= cs[k + 1]) return k + (y - cs[k]) / (cs[k + 1] - cs[k]);
+    return cs.length - 1;
+  };
+  const scrollFor = (f) => { const a = Math.floor(f), b = Math.min(tops.length - 1, a + 1); return tops[a] + (tops[b] - tops[a]) * (f - a); };
+  const indexAt = (y) => Math.round(fracAt(y));
 
   // ---- tek hareket: bas, kaydır, bırak
   let pid = null, sy = 0, moved = false, onItems = false;
@@ -92,6 +110,7 @@
     if (e.button > 0) return;
     pid = e.pointerId; sy = e.clientY; moved = false; onItems = e.currentTarget !== rail;
     try { e.currentTarget.setPointerCapture(pid); } catch (er) {}
+    tops = SECS.map((_, i) => topOf(i));
     show();
     if (onItems) { const i = indexAt(e.clientY); hot = i; mark(i, e.clientY); if (local) jump(i); }
     else mark(cur, false);
@@ -100,17 +119,16 @@
     if (e.pointerId !== pid) return;
     if (!moved && Math.abs(e.clientY - sy) < 6) return;
     moved = true;
-    const i = indexAt(e.clientY);
+    const f = fracAt(e.clientY), i = Math.round(f);
     mark(i, e.clientY);
-    if (i !== hot) {
-      hot = i;
-      if (local) jump(i);
-      if (navigator.vibrate) try { navigator.vibrate(5); } catch (er) {}
-    }
+    if (local) aim(scrollFor(f));
+    if (i !== hot) { hot = i; if (navigator.vibrate) try { navigator.vibrate(5); } catch (er) {} }
   };
   const up = (e) => {
     if (e.pointerId !== pid) return; pid = null;
-    if (!local && hot >= 0 && (moved || onItems)) { jump(hot); return; }
+    if (!local) { if (hot >= 0 && (moved || onItems)) jump(hot); return; }
+    if (moved && hot >= 0) aim(tops[hot]);      // bırakınca en yakın bölümün başına yumuşakça oturur
+    else if (raf === 0 && goal === null) { /* yalnızca dokunuş */ }
     // yalnızca şeride dokunuldu: adlar 2,5 sn görünür kalır, istenen ada dokunulabilir. Kaydırıldıysa hemen söner
     hide(moved || onItems ? 450 : 2500);
   };
