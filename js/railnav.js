@@ -1,7 +1,7 @@
-// Mobil bölüm menüsü: sağ kenarda ince şerit; dokununca ya da üzerinde kaydırınca sağdan siyah bir katman açılır.
-// Başparmak numara şeridinde kaydıkça en yakın bölüm dalga gibi sola taşar; parmak bırakılınca o bölüme gidilir.
+// Mobil bölüm gezgini: sağ kenardaki ince şeride basılıp parmak yukarı aşağı kaydırıldıkça sayfa, parmağın üstündeki
+// bölüme anında kayar. Açılan pencere yok: dokunulan yerde sağ kenarda yuvarlak, hafif koyu bir gölge ve bölüm adları belirir.
+// Tüm etkileşim tek bir dokunuş hareketi içinde, tek bir sabit öğe üzerinde olur; tarayıcının ayrıca ürettiği tıklama kapatılır.
 (() => {
-  const mq = matchMedia('(max-width: 880px)');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const en = (document.documentElement.lang || 'tr').startsWith('en');
   const home = en ? 'en.html' : 'index.html';
@@ -13,160 +13,106 @@
     ['iletisim', en ? 'Contact' : 'İletişim'],
   ];
   const two = (i) => String(i + 1).padStart(2, '0');
-  const onPage = (id) => document.getElementById(id);
+  const sec = (id) => document.getElementById(id);
+  const local = SECS.some(([id]) => sec(id));
 
-  // ---- şerit (kapalı hâl)
+  const nav = document.createElement('nav');
+  nav.className = 'rn'; nav.setAttribute('aria-label', en ? 'Sections' : 'Bölümler');
+  nav.innerHTML = `<div class="rn-glow" aria-hidden="true"></div>
+    <ol class="rn-items">${SECS.map(([id, t], i) => `<li><a href="${sec(id) ? '' : home}#${id}" data-i="${i}" tabindex="-1"><span class="rn-t">${t}</span><span class="rn-n">${two(i)}</span></a></li>`).join('')}</ol>`;
+  // şerit ayrı öğe: sayfanın rengine göre tersine dönebilsin (açık zeminde koyu, koyu zeminde açık)
   const rail = document.createElement('button');
-  rail.type = 'button'; rail.className = 'rn-rail';
-  rail.setAttribute('aria-label', en ? 'Open section menu' : 'Bölüm menüsünü aç');
-  rail.setAttribute('aria-expanded', 'false'); rail.setAttribute('aria-controls', 'rn-layer');
-  rail.innerHTML = '<span class="rn-track"><i class="rn-fill"></i></span><span class="rn-num">01</span>';
-  const fill = rail.querySelector('.rn-fill'), num = rail.querySelector('.rn-num');
+  rail.type = 'button'; rail.className = 'rn-rail'; rail.setAttribute('aria-expanded', 'false');
+  rail.setAttribute('aria-label', en ? 'Sections: slide your thumb up and down' : 'Bölümler: başparmağını yukarı aşağı kaydır');
+  rail.innerHTML = '<span class="rn-num">01</span><span class="rn-track"><i class="rn-fill"></i></span>';
+  document.body.append(nav, rail);
+  const num = rail.querySelector('.rn-num'), fill = rail.querySelector('.rn-fill');
+  const items = [...nav.querySelectorAll('.rn-items a')];
 
-  // ---- katman
-  const layer = document.createElement('div');
-  layer.className = 'rn-layer'; layer.id = 'rn-layer'; layer.hidden = true;
-  layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true');
-  layer.setAttribute('aria-label', en ? 'Sections' : 'Bölümler');
-  layer.innerHTML = `<div class="rn-dim"></div>
-  <nav class="rn-panel">
-    <div class="rn-head mono"><button type="button" class="rn-close">[ ${en ? 'Close' : 'Kapat'} ]</button></div>
-    <ol class="rn-list">${SECS.map(([id, t], i) => `<li><a href="${onPage(id) ? '' : home}#${id}" data-i="${i}"><span class="rn-t">${t}</span><span class="rn-n mono">${two(i)}</span></a></li>`).join('')}</ol>
-    <ul class="rn-social mono">
-      <li><a href="https://www.linkedin.com/in/%C3%B6mer-g%C3%BCnerg%C3%B6k-07a0672b4/" target="_blank" rel="noopener" lang="en">LinkedIn ↗</a></li>
-      <li><a href="https://www.behance.net/merfarukgnergk" target="_blank" rel="noopener" lang="en">Behance ↗</a></li>
-      <li><a href="https://www.instagram.com/omer_gunergok/" target="_blank" rel="noopener" lang="en">Instagram ↗</a></li>
-    </ul>
-    <p class="rn-hint mono">${en ? 'Slide your thumb along the numbers' : 'Başparmağını numaralarda kaydır'}</p>
-  </nav>`;
-  const panel = layer.querySelector('.rn-panel'), list = layer.querySelector('.rn-list');
-  const links = [...layer.querySelectorAll('.rn-list a')];
-  document.body.append(rail, layer);
+  let active = false, hot = -1, hideT = 0, cur = 0;
+  const centers = () => items.map((a) => { const r = a.getBoundingClientRect(); return r.top + r.height / 2; });
+  // dalga: parmağa yakın ad büyür ve sola taşar
+  const mark = (i, waveY) => {
+    const cs = centers(), gap = cs.length > 1 ? (cs[cs.length - 1] - cs[0]) / (cs.length - 1) : 50;
+    items.forEach((a, k) => {
+      const d = waveY === false ? (k === i ? 0 : 9) : (waveY - cs[k]) / gap;
+      a.style.setProperty('--f', calm.matches ? (k === i ? 1 : 0) : Math.exp(-d * d / 0.5).toFixed(3));
+      a.classList.toggle('hot', k === i);
+    });
+  };
 
   // ---- bulunulan bölüm ve ilerleme
-  let cur = 0;
   const track = () => {
-    const y = scrollY + innerHeight * 0.4;
-    let c = 0;
-    SECS.forEach(([id], i) => { const s = onPage(id); if (s && s.getBoundingClientRect().top + scrollY <= y) c = i; });
+    const y = scrollY + innerHeight * 0.4; let c = 0;
+    SECS.forEach(([id], i) => { const s = sec(id); if (s && s.getBoundingClientRect().top + scrollY <= y) c = i; });
     cur = c; num.textContent = two(c);
     const max = document.documentElement.scrollHeight - innerHeight;
     fill.style.transform = `scaleY(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    if (!active) mark(c, false);
   };
-  addEventListener('scroll', track, { passive: true }); addEventListener('resize', track); track();
 
-  // ---- dalga
-  let hot = -1, scrubbing = false;
-  const centers = () => links.map((a) => { const r = a.getBoundingClientRect(); return r.top + r.height / 2; });
-  const wave = (y) => {
-    const cs = centers(), gap = cs.length > 1 ? (cs[cs.length - 1] - cs[0]) / (cs.length - 1) : 60;
-    let best = 0, bd = 1e9;
-    links.forEach((a, i) => {
-      const d = (y - cs[i]) / gap, f = Math.exp(-d * d / 0.55);
-      if (Math.abs(y - cs[i]) < bd) { bd = Math.abs(y - cs[i]); best = i; }
-      a.style.setProperty('--f', calm.matches ? 0 : f.toFixed(3));
-    });
-    if (best !== hot) {
-      hot = best;
-      links.forEach((a, i) => a.classList.toggle('hot', i === hot));
-      if (navigator.vibrate && scrubbing) try { navigator.vibrate(6); } catch (e) {}
-    }
+  const show = () => { clearTimeout(hideT); active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true'); };
+  const hide = (delay = 0) => {
+    clearTimeout(hideT);
+    hideT = setTimeout(() => { active = false; nav.classList.remove('on'); rail.setAttribute('aria-expanded', 'false'); hot = -1; mark(cur, false); }, delay);
   };
-  const rest = () => { hot = -1; links.forEach((a) => { a.style.setProperty('--f', 0); a.classList.remove('hot'); }); };
 
-  // ---- aç / kapat / git
-  let lastFocus = null, openedAt = 0, hideT = 0;
-  const isOpen = () => layer.classList.contains('on');
-  const open = () => {
-    if (isOpen()) return;
-    clearTimeout(hideT); openedAt = performance.now();
-    lastFocus = document.activeElement;
-    layer.hidden = false; rail.setAttribute('aria-expanded', 'true');
-    links.forEach((a, i) => a.classList.toggle('now', i === cur));
-    try { const k = +(localStorage.getItem('gs-rn') || 0); layer.classList.toggle('seen', k >= 2); localStorage.setItem('gs-rn', k + 1); } catch (er) {}
-    requestAnimationFrame(() => layer.classList.add('on'));
-    document.documentElement.classList.add('rn-lock');
-  };
-  const close = (focusBack = true) => {
-    if (!isOpen()) return;
-    layer.classList.remove('on'); rail.setAttribute('aria-expanded', 'false');
-    document.documentElement.classList.remove('rn-lock');
-    rest(); scrubbing = false;
-    clearTimeout(hideT); hideT = setTimeout(() => { if (!isOpen()) layer.hidden = true; }, calm.matches ? 0 : 420);
-    if (focusBack && lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
-  };
-  const go = (i) => {
-    const [id] = SECS[i], s = onPage(id);
-    close(false);
+  // ---- bölüme anında git
+  const jump = (i) => {
+    const [id] = SECS[i], s = sec(id);
     if (!s) { location.href = `${home}#${id}`; return; }
-    setTimeout(() => {
-      s.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
-      history.replaceState(null, '', `#${id}`);
-      s.setAttribute('tabindex', '-1'); s.focus({ preventScroll: true });
-    }, calm.matches ? 0 : 180);
+    const top = s.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(s).scrollMarginTop) || 0);
+    window.scrollTo({ top, behavior: 'instant' });
   };
+  const indexAt = (y) => { const cs = centers(); let b = 0; cs.forEach((c, k) => { if (Math.abs(y - c) < Math.abs(y - cs[b])) b = k; }); return b; };
 
-  // açılıştan hemen sonra gelen "hayalet" tıklamalar (parmak kalkınca tarayıcının ürettiği tıklama, katman açılmışken
-  // parmağın altındaki öğeye düşer) yok sayılır; yoksa katman açılır açılmaz kapanır ya da istenmeyen bölüme gider
-  const ghost = () => performance.now() - openedAt < 400;
-  // şerit: dokun = aç; bas ve kaydır = aç + doğrudan seç
-  let sx = 0, sy = 0, moved = false, pid = null;
-  rail.addEventListener('pointerdown', (e) => {
-    pid = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false;
-    try { rail.setPointerCapture(pid); } catch (er) {}
-    open(); scrubbing = true;
-    requestAnimationFrame(() => { if (scrubbing && pid !== null) wave(e.clientY); });
-  });
-  rail.addEventListener('pointermove', (e) => {
-    if (e.pointerId !== pid || !scrubbing) return;
-    if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) moved = true;
-    wave(e.clientY);
-  });
-  const railUp = (e) => {
-    if (e.pointerId !== pid) return; pid = null;
-    if (moved && hot >= 0) go(hot); else { scrubbing = false; rest(); links[cur].focus({ preventScroll: true }); }
+  // ---- tek hareket: bas, kaydır, bırak
+  let pid = null, sy = 0, moved = false, onItems = false;
+  const down = (e) => {
+    if (e.button > 0) return;
+    pid = e.pointerId; sy = e.clientY; moved = false; onItems = e.currentTarget !== rail;
+    try { e.currentTarget.setPointerCapture(pid); } catch (er) {}
+    show();
+    if (onItems) { const i = indexAt(e.clientY); hot = i; mark(i, e.clientY); if (local) jump(i); }
+    else mark(cur, false);
   };
-  rail.addEventListener('pointerup', railUp);
-  // dokunmatikte şeridin kendi tıklama/fare olaylarını üretmesini engelle (hayalet tıklamanın kaynağı)
-  rail.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-  rail.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }); rail.addEventListener('pointercancel', (e) => { pid = null; scrubbing = false; rest(); });
-  rail.addEventListener('click', (e) => { if (e.detail === 0) { open(); links[cur].focus(); } }); // klavye
-
-  // katman içinde de kaydırarak seçilir
-  // seçim tıklama olayını beklemeden parmak kalkınca yapılır: dalga öğeyi parmağın altında kaydırdığında
-  // bazı tarayıcılar (özellikle iOS Safari) tıklamayı iptal edebiliyor
-  let lp = null, lmoved = false, ly = 0, lt = 0, handled = 0;
-  const pick = (x, y) => { const a = document.elementFromPoint(x, y)?.closest('.rn-list a'); return a ? +a.dataset.i : -1; };
-  list.addEventListener('pointerdown', (e) => { lp = e.pointerId; ly = e.clientY; lt = performance.now(); lmoved = false; scrubbing = true; wave(e.clientY); });
-  list.addEventListener('pointermove', (e) => { if (e.pointerId !== lp) return; if (Math.abs(e.clientY - ly) > 10) lmoved = true; wave(e.clientY); });
-  list.addEventListener('pointerup', (e) => {
-    if (e.pointerId !== lp) return; lp = null;
-    const i = lmoved ? hot : (pick(e.clientX, e.clientY) >= 0 ? pick(e.clientX, e.clientY) : hot);
-    if (i >= 0) { handled = performance.now(); go(i); } else { scrubbing = false; rest(); }
-  });
-  list.addEventListener('pointercancel', () => { lp = null; scrubbing = false; rest(); });
-  // parmak kalkınca tarayıcının ayrıca ürettiği tıklama, katman kapandıktan sonra alttaki sayfaya düşüp oradaki
-  // bağlantıyı/klasörü açıyordu: dokunmatikte bu tıklama hiç üretilmesin (seçim zaten pointerup'ta yapılıyor)
-  list.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-  links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); if (!ghost() && performance.now() - handled > 700) go(i); })); // klavye / ekran okuyucu
-
-  // karartılmış alan yalnızca kendisine basılıp bırakılınca kapatır (şeride dokunuşun tıklaması buraya düşmesin)
-  const dim = layer.querySelector('.rn-dim'); let dimDown = false;
-  dim.addEventListener('pointerdown', () => { dimDown = true; });
-  dim.addEventListener('pointerup', () => { if (dimDown && !ghost()) close(); dimDown = false; });
-  dim.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-  const xbtn = layer.querySelector('.rn-close');
-  xbtn.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); close(); }, { passive: false });
-  dim.addEventListener('pointercancel', () => { dimDown = false; });
-  layer.querySelector('.rn-close').addEventListener('click', () => close());
-  addEventListener('keydown', (e) => {
-    if (!isOpen()) return;
-    if (e.key === 'Escape') { e.preventDefault(); close(); }
-    if (e.key === 'Tab') { // odak katmanda kalsın
-      const f = [layer.querySelector('.rn-close'), ...links], k = f.indexOf(document.activeElement);
-      if (e.shiftKey && k <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
-      else if (!e.shiftKey && k === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  const move = (e) => {
+    if (e.pointerId !== pid) return;
+    if (!moved && Math.abs(e.clientY - sy) < 6) return;
+    moved = true;
+    const i = indexAt(e.clientY);
+    mark(i, e.clientY);
+    if (i !== hot) {
+      hot = i;
+      if (local) jump(i);
+      if (navigator.vibrate) try { navigator.vibrate(5); } catch (er) {}
     }
+  };
+  const up = (e) => {
+    if (e.pointerId !== pid) return; pid = null;
+    if (!local && hot >= 0 && (moved || onItems)) { jump(hot); return; }
+    // yalnızca şeride dokunuldu: adlar 2,5 sn görünür kalır, istenen ada dokunulabilir. Kaydırıldıysa hemen söner
+    hide(moved || onItems ? 450 : 2500);
+  };
+  for (const el of [rail, nav.querySelector('.rn-items')]) {
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', (e) => { if (e.pointerId === pid) { pid = null; hide(450); } });
+    // dokunmatikte ayrıca üretilen tıklama ve kaydırma olmasın (alttaki sayfaya düşmesin)
+    el.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    el.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  }
+  // klavye / ekran okuyucu
+  rail.addEventListener('click', (e) => {
+    if (e.detail !== 0) return;
+    show(); items.forEach((a) => { a.tabIndex = 0; }); items[cur].focus();
   });
-  mq.addEventListener('change', () => { if (!mq.matches) close(false); });
+  items.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); if (e.detail === 0) { jump(i); hide(0); rail.focus(); } }));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && active) { hide(0); rail.focus(); } });
+  nav.addEventListener('focusout', () => setTimeout(() => {
+    if (!nav.contains(document.activeElement)) { items.forEach((a) => { a.tabIndex = -1; }); if (pid === null) hide(300); }
+  }, 0));
+
+  addEventListener('scroll', track, { passive: true }); addEventListener('resize', track); track();
 })();
