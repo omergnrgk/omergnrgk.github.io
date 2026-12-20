@@ -67,7 +67,11 @@
     // sabit üst menünün altında kalmasın: bölümün başlığı menünün hemen altında görünsün
     const head = document.querySelector('.nav'), hb = head ? head.getBoundingClientRect().bottom : 0;
     const pad = Math.max(hb, parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8;
-    return Math.min(max, Math.max(0, s.getBoundingClientRect().top + scrollY - pad));
+    // bölümün kendi üst boşluğu farklı olabilir: hizalama başlık satırına (■ 04 …) göre yapılır, hepsi aynı yerde durur
+    // konum, beliriş animasyonunun geçici kaydırmasından etkilenmesin diye offsetTop zinciriyle ölçülür
+    const k = s.querySelector('.kicker') || s;
+    let y = 0; for (let el = k; el; el = el.offsetParent) y += el.offsetTop;
+    return Math.min(max, Math.max(0, y - pad));
   };
   let tops = [], goal = null, pos = 0, raf = 0, last = 0, veilA = 0;
   const veil = document.createElement('div'); veil.className = 'rn-veil'; veil.setAttribute('aria-hidden', 'true'); document.body.append(veil);
