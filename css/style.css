@@ -1189,10 +1189,6 @@ html.inspecting .snake-layer{display:none}
   .rn.on .rn-t{opacity:calc(.78 + .22 * var(--f));transform:translateX(calc(var(--f) * -14px)) scale(calc(1 + var(--f) * .4))}
   .rn.on .rn-n{opacity:calc(.7 + .3 * var(--f))}
   .rn.on .rn-items a:nth-child(1) .rn-t{transition-delay:0s}
-  .rn-t .roll{vertical-align:middle;line-height:1.45}
-  .rn-t .roll .r2{top:100%}
-  .rn-t .roll i{transition-duration:.34s;transition-delay:calc(var(--i) * 16ms)}
-  .rn.on .rn-items a.hot .rn-t .roll i,.rn-items a:focus-visible .rn-t .roll i{transform:translateY(-100%)}
   .rn-items a:focus-visible{outline:none}.rn-items a:focus-visible .rn-t{text-decoration:underline;text-underline-offset:4px}
 }
 @media (max-width:880px) and (prefers-reduced-motion:reduce){.rn-glow,.rn-t,.rn-n,.rn-rail{transition:none}}
