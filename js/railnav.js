@@ -72,10 +72,27 @@
     if (navigator.vibrate) try { navigator.vibrate([4, 40, 8]); } catch (er) {}
   };
   const centerOf = (i) => { const r = items[i].getBoundingClientRect(); return r.top + r.height / 2; };
-  const show = () => { clearTimeout(hideT); active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true'); };
+  // açılış / kapanış: gölge parmağın değdiği noktadan büyür (kapanırken oraya toplanır); adlar o noktadan uzaklığına göre
+  // sırayla kayarak gelir (kapanırken sırayla çekilir)
+  let animT = 0;
+  const stage = (y) => {
+    if (y != null) nav.style.setProperty('--oy', `${navY(y).toFixed(1)}px`);
+    const oy = y != null ? y : centerOf(hot >= 0 ? hot : cur);
+    const cs = centers(), gap = cs.length > 1 ? (cs[cs.length - 1] - cs[0]) / (cs.length - 1) : 50;
+    items.forEach((a, k) => a.style.setProperty('--d', Math.abs(cs[k] - oy) / gap));
+    nav.classList.add('anim'); clearTimeout(animT); animT = setTimeout(() => nav.classList.remove('anim'), 650);
+  };
+  const show = (y) => {
+    clearTimeout(hideT);
+    if (!active) stage(y);
+    active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true');
+  };
   const hide = (delay = 0) => {
     clearTimeout(hideT);
-    hideT = setTimeout(() => { active = false; nav.classList.remove('on'); rail.setAttribute('aria-expanded', 'false'); hot = -1; mark(cur, false); }, delay);
+    hideT = setTimeout(() => {
+      stage(null);
+      active = false; nav.classList.remove('on'); rail.setAttribute('aria-expanded', 'false'); hot = -1; mark(cur, false);
+    }, delay);
   };
 
   // ---- akıcı kaydırma: sayfa parmağı sürekli izler (bölümler arasında da ara konumlardan geçer), yumuşak bir yayla
@@ -145,7 +162,7 @@
     pid = e.pointerId; sy = e.clientY; moved = false; atEnd = false; onItems = e.currentTarget !== rail;
     try { e.currentTarget.setPointerCapture(pid); } catch (er) {}
     tops = [...SECS.map((_, i) => topOf(i)), Math.max(0, document.documentElement.scrollHeight - innerHeight)];
-    show(); lastY = e.clientY;
+    show(e.clientY); lastY = e.clientY;
     if (onItems) { const i = indexAt(e.clientY); hot = i; mark(i, e.clientY); needle(e.clientY, false); if (local) jump(i); }
     else { mark(cur, false); needle(centerOf(cur), true); }
   };
@@ -180,7 +197,7 @@
   // klavye / ekran okuyucu
   rail.addEventListener('click', (e) => {
     if (e.detail !== 0) return;
-    show(); items.forEach((a) => { a.tabIndex = 0; }); items[cur].focus();
+    show(centerOf(cur)); items.forEach((a) => { a.tabIndex = 0; }); items[cur].focus();
   });
   items.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); if (e.detail === 0) { jump(i); hide(0); rail.focus(); } }));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && active) { hide(0); rail.focus(); } });

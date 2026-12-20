@@ -1177,9 +1177,9 @@ html.inspecting .snake-layer{display:none}
     background:radial-gradient(ellipse 100% 50% at 100% 50%,rgba(14,14,14,.86) 0%,rgba(14,14,14,.74) 40%,rgba(14,14,14,.36) 68%,rgba(14,14,14,0) 100%);
     -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
     -webkit-mask-image:radial-gradient(ellipse 100% 50% at 100% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 100% 50% at 100% 50%,#000 55%,transparent 100%);
-    opacity:0;transform:scaleX(.6);transform-origin:right center;transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1)}
+    opacity:0;transform:scale(.18);transform-origin:100% calc(var(--oy, 50%) + 110px);transition:opacity .3s,transform .34s cubic-bezier(.5,0,.75,0)}
   .rn-items{position:absolute;inset:0;margin:0;padding:0 16px 34px 0;list-style:none;display:flex;flex-direction:column;justify-content:space-evenly;touch-action:none;-webkit-user-select:none;user-select:none}
-  .rn.on .rn-glow{opacity:1;transform:none}
+  .rn.on .rn-glow{opacity:1;transform:none;transition:opacity .2s,transform .46s cubic-bezier(.18,.9,.25,1.04)}
   /* radyo kadranı: ince ölçek çizgileri, her bölümde uzun çizgi; yatay ibre */
   .rn{--ny:50%;--tk:0px}
   .rn-dial{position:absolute;top:0;bottom:0;right:0;width:100%;pointer-events:none}
@@ -1200,10 +1200,14 @@ html.inspecting .snake-layer{display:none}
   .rn.on .rn-items{pointer-events:auto}
   .rn-items a{--f:0;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:44px;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
   .rn-t{font:700 19px/1 var(--display);font-stretch:78%;text-transform:uppercase;letter-spacing:.01em;text-shadow:0 1px 3px rgba(0,0,0,.7);
-    opacity:0;transform:translateX(12px);transform-origin:right center;transition:opacity .18s,transform .16s ease-out}
+    opacity:0;transform:translateX(38px);transform-origin:right center;transition:opacity .18s,transform .16s ease-out}
   .rn-n{width:22px;text-align:right;font:500 9px/1 var(--mono);opacity:0;text-shadow:0 1px 6px rgba(0,0,0,.6);transition:opacity .18s}
   .rn.on .rn-t{opacity:calc(.78 + .22 * var(--f));transform:translateX(calc(var(--f) * -14px)) scale(calc(1 + var(--f) * .4))}
   .rn.on .rn-n{opacity:calc(.7 + .3 * var(--f))}
+  /* açılış/kapanış sırasında adlar parmaktan uzaklığa göre sırayla gelir/çekilir */
+  .rn.anim .rn-t{transition:opacity .26s,transform .42s cubic-bezier(.2,.85,.25,1);transition-delay:calc(var(--d, 0) * 45ms)}
+  .rn.anim .rn-n{transition:opacity .26s;transition-delay:calc(var(--d, 0) * 45ms)}
+  .rn.anim:not(.on) .rn-t{transition:opacity .2s,transform .3s cubic-bezier(.5,0,.75,0);transition-delay:calc((5 - var(--d, 0)) * 28ms)}
   .rn.on .rn-items a:nth-child(1) .rn-t{transition-delay:0s}
   .rn-items a:focus-visible{outline:none}.rn-items a:focus-visible .rn-t{text-decoration:underline;text-underline-offset:4px}
 }
