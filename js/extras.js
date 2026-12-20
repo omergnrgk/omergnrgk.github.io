@@ -12,22 +12,15 @@
   };
   const rollAll = () => document.querySelectorAll('.nav-links a, .nav-cta, .socials a').forEach((a) => { a.dataset.rolled = ''; roll(a); });
 
-  // 2) Bölüm numaraları: "01 / 04" — ilk sayı bölümün sırası, ikincisi bölümdeki klasör/öğe sayısı (kendiliğinden sayılır).
-  // Öğesi olmayan bölümde yalnızca sıra numarası görünür. Klasör eklenip çıkarılınca sayı güncellenir.
-  const SECS = [['#isler', '.acc-col'], ['#hizmetler', '.svc'], ['#hakkimda', null], ['#surec', '.step'], ['#iletisim', null]]
-    .map(([s, item]) => [document.querySelector(s), item]).filter(([s]) => s);
+  // 2) Bölüm numaraları: 01, 02, 03… bölümün sırası (mobil gezgindeki numaralarla aynı)
+  const SECS = ['#isler', '#hizmetler', '#hakkimda', '#surec', '#iletisim'].map((s) => document.querySelector(s)).filter(Boolean);
   const two = (v) => String(v).padStart(2, '0');
-  const number = () => SECS.forEach(([s, item], i) => {
+  SECS.forEach((s, i) => {
     const k = s.querySelector('.kicker'); if (!k) return;
     let n = k.querySelector('.sec-n');
     if (!n) { n = document.createElement('span'); n.className = 'sec-n'; n.setAttribute('aria-hidden', 'true'); k.prepend(n); }
-    const box = item && (s.id === 'hakkimda' ? null : s);
-    const count = box ? box.querySelectorAll(item).length : 0;
-    const t = count ? `${two(i + 1)} / ${two(count)}` : two(i + 1);
-    if (n.textContent !== t) n.textContent = t;
+    n.textContent = two(i + 1);
   });
-  number();
-  SECS.forEach(([s, item]) => { if (item) new MutationObserver(number).observe(s, { childList: true, subtree: true }); });
 
   // 3) Söz: kaydırdıkça kelime kelime belirir
   const q = document.querySelector('.about .quote p');

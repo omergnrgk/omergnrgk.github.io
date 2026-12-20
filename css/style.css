@@ -1192,3 +1192,18 @@ html.inspecting .snake-layer{display:none}
   .rn-items a:focus-visible{outline:none}.rn-items a:focus-visible .rn-t{text-decoration:underline;text-underline-offset:4px}
 }
 @media (max-width:880px) and (prefers-reduced-motion:reduce){.rn-glow,.rn-t,.rn-n,.rn-rail{transition:none}}
+
+/* dokunmatik ve fareli cihaza göre değişen açıklama */
+.for-touch{display:none}
+@media (hover:none),(pointer:coarse){.for-touch{display:inline}.for-mouse{display:none}}
+
+/* dokunmatik ekranda küçük bağlantılar: görünüm aynı kalır, parmakla basılabilen alan büyür (en az ~44 px) */
+@media (pointer:coarse){
+  .logo{min-height:44px;min-width:44px}
+  .nav-cta{min-height:44px;display:inline-flex;align-items:center}
+  .lang{min-height:44px}
+  .more,.mail,.back,.foot a,.socials a,.consent a,.page-foot a{padding-block:11px;margin-block:-11px}
+  .more,.mail,.back{display:inline-block}
+  .socials a{min-height:44px}
+  .chips label{min-height:44px;align-items:center}
+}
