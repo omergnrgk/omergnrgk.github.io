@@ -13,13 +13,18 @@
     ['iletisim', en ? 'Contact' : 'İletişim'],
   ];
   const two = (i) => String(i + 1).padStart(2, '0');
+  // üst menü butonlarındaki harf kayması: seçilen adın harfleri sırayla yukarı kayar, aynısı alttan gelir
+  const roll = (t) => {
+    const row = (c) => `<span class="rl ${c}" aria-hidden="true">${[...t].map((ch, i) => `<i style="--i:${i}">${ch === ' ' ? '&nbsp;' : ch}</i>`).join('')}</span>`;
+    return `<span class="roll">${row('r1')}${row('r2')}</span>`;
+  };
   const sec = (id) => document.getElementById(id);
   const local = SECS.some(([id]) => sec(id));
 
   const nav = document.createElement('nav');
   nav.className = 'rn'; nav.setAttribute('aria-label', en ? 'Sections' : 'Bölümler');
   nav.innerHTML = `<div class="rn-glow" aria-hidden="true"></div>
-    <ol class="rn-items">${SECS.map(([id, t], i) => `<li><a href="${sec(id) ? '' : home}#${id}" data-i="${i}" tabindex="-1"><span class="rn-t">${t}</span><span class="rn-n">${two(i)}</span></a></li>`).join('')}</ol>`;
+    <ol class="rn-items">${SECS.map(([id, t], i) => `<li><a href="${sec(id) ? '' : home}#${id}" data-i="${i}" tabindex="-1"><span class="rn-t" aria-label="${t}">${roll(t)}</span><span class="rn-n">${two(i)}</span></a></li>`).join('')}</ol>`;
   // şerit ayrı öğe: sayfanın rengine göre tersine dönebilsin (açık zeminde koyu, koyu zeminde açık)
   const rail = document.createElement('button');
   rail.type = 'button'; rail.className = 'rn-rail'; rail.setAttribute('aria-expanded', 'false');
