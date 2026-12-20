@@ -6,15 +6,16 @@
   const en = (document.documentElement.lang || 'tr').startsWith('en');
   const home = en ? 'en.html' : 'index.html';
   const SECS = [
+    ['top', en ? 'Top' : 'Başa dön'],
     ['isler', en ? 'Work' : 'İşler'],
     ['hizmetler', en ? 'Services' : 'Hizmetler'],
     ['hakkimda', en ? 'About' : 'Hakkımda'],
     ['surec', en ? 'Process' : 'Süreç'],
     ['iletisim', en ? 'Contact' : 'İletişim'],
   ];
-  const two = (i) => String(i + 1).padStart(2, '0');
-  const sec = (id) => document.getElementById(id);
-  const local = SECS.some(([id]) => sec(id));
+  const two = (i) => String(i).padStart(2, '0');
+  const sec = (id) => (id === 'top' ? document.body : document.getElementById(id));
+  const local = SECS.some(([id]) => id !== 'top' && sec(id));
 
   const nav = document.createElement('nav');
   nav.className = 'rn'; nav.setAttribute('aria-label', en ? 'Sections' : 'Bölümler');
@@ -44,7 +45,7 @@
   // ---- bulunulan bölüm ve ilerleme
   const track = () => {
     const y = scrollY + innerHeight * 0.4; let c = 0;
-    SECS.forEach(([id], i) => { const s = sec(id); if (s && s.getBoundingClientRect().top + scrollY <= y) c = i; });
+    SECS.forEach(([id], i) => { if (id === 'top') return; const s = sec(id); if (s && s.getBoundingClientRect().top + scrollY <= y) c = i; });
     cur = c; num.textContent = two(c);
     const max = document.documentElement.scrollHeight - innerHeight;
     fill.style.transform = `scaleY(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
@@ -60,6 +61,7 @@
   // ---- akıcı kaydırma: sayfa parmağı sürekli izler (bölümler arasında da ara konumlardan geçer), yumuşak bir yayla
   // hedefe yaklaşır; bırakınca en yakın bölümün başına oturur. Ani atlama yok
   const topOf = (i) => {
+    if (SECS[i][0] === 'top') return 0;
     const s = sec(SECS[i][0]); if (!s) return 0;
     const max = document.documentElement.scrollHeight - innerHeight;
     return Math.min(max, Math.max(0, s.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(s).scrollMarginTop) || 0)));
@@ -92,25 +94,30 @@
 
   const jump = (i) => {
     const [id] = SECS[i];
-    if (!sec(id)) { location.href = `${home}#${id}`; return; }
+    if (id !== 'top' && !document.getElementById(id)) { location.href = `${home}#${id}`; return; }
     aim(topOf(i));
   };
   // parmağın yüksekliği → sürekli konum (0 = ilk bölüm, 4 = son bölüm; aradaki değerler ara konum)
+  // parmağın yüksekliği → sürekli konum. Ad merkezleri sırayla bölüm başlarına karşılık gelir; listenin alt kenarı sayfanın
+  // en sonuna. Böylece tek hareketle sayfanın başından sonuna kadar kaydırılabilir
+  const ENDK = SECS.length;                     // sanal son nokta: sayfanın sonu
   const fracAt = (y) => {
-    const cs = centers(); if (y <= cs[0]) return 0; if (y >= cs[cs.length - 1]) return cs.length - 1;
-    for (let k = 0; k < cs.length - 1; k++) if (y <= cs[k + 1]) return k + (y - cs[k]) / (cs[k + 1] - cs[k]);
-    return cs.length - 1;
+    const cs = centers(), box = nav.querySelector('.rn-items').getBoundingClientRect();
+    const pts = [...cs, Math.max(cs[cs.length - 1] + 1, box.bottom - 4)];
+    if (y <= pts[0]) return 0; if (y >= pts[pts.length - 1]) return ENDK;
+    for (let k = 0; k < pts.length - 1; k++) if (y <= pts[k + 1]) return k + (y - pts[k]) / (pts[k + 1] - pts[k]);
+    return ENDK;
   };
   const scrollFor = (f) => { const a = Math.floor(f), b = Math.min(tops.length - 1, a + 1); return tops[a] + (tops[b] - tops[a]) * (f - a); };
-  const indexAt = (y) => Math.round(fracAt(y));
+  const indexAt = (y) => Math.min(SECS.length - 1, Math.round(fracAt(y)));
 
   // ---- tek hareket: bas, kaydır, bırak
-  let pid = null, sy = 0, moved = false, onItems = false;
+  let pid = null, sy = 0, moved = false, onItems = false, atEnd = false;
   const down = (e) => {
     if (e.button > 0) return;
-    pid = e.pointerId; sy = e.clientY; moved = false; onItems = e.currentTarget !== rail;
+    pid = e.pointerId; sy = e.clientY; moved = false; atEnd = false; onItems = e.currentTarget !== rail;
     try { e.currentTarget.setPointerCapture(pid); } catch (er) {}
-    tops = SECS.map((_, i) => topOf(i));
+    tops = [...SECS.map((_, i) => topOf(i)), Math.max(0, document.documentElement.scrollHeight - innerHeight)];
     show();
     if (onItems) { const i = indexAt(e.clientY); hot = i; mark(i, e.clientY); if (local) jump(i); }
     else mark(cur, false);
@@ -119,7 +126,8 @@
     if (e.pointerId !== pid) return;
     if (!moved && Math.abs(e.clientY - sy) < 6) return;
     moved = true;
-    const f = fracAt(e.clientY), i = Math.round(f);
+    const f = fracAt(e.clientY), i = Math.min(SECS.length - 1, Math.round(f));
+    atEnd = f > SECS.length - 0.5;
     mark(i, e.clientY);
     if (local) aim(scrollFor(f));
     if (i !== hot) { hot = i; if (navigator.vibrate) try { navigator.vibrate(5); } catch (er) {} }
@@ -127,7 +135,7 @@
   const up = (e) => {
     if (e.pointerId !== pid) return; pid = null;
     if (!local) { if (hot >= 0 && (moved || onItems)) jump(hot); return; }
-    if (moved && hot >= 0) aim(tops[hot]);      // bırakınca en yakın bölümün başına yumuşakça oturur
+    if (moved && hot >= 0) aim(atEnd ? tops[ENDK] : tops[hot]);      // bırakınca en yakın bölümün başına (ya da sayfanın sonuna) oturur
     else if (raf === 0 && goal === null) { /* yalnızca dokunuş */ }
     // yalnızca şeride dokunuldu: adlar 2,5 sn görünür kalır, istenen ada dokunulabilir. Kaydırıldıysa hemen söner
     hide(moved || onItems ? 450 : 2500);
