@@ -61,8 +61,28 @@
   const jump = (i) => {
     const [id] = SECS[i], s = sec(id);
     if (!s) { location.href = `${home}#${id}`; return; }
-    const top = s.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(s).scrollMarginTop) || 0);
-    window.scrollTo({ top, behavior: 'instant' });
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const top = Math.min(max, Math.max(0, s.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(s).scrollMarginTop) || 0)));
+    slide(top);
+  };
+  // geçiş: sayfa gidilen yöne doğru kısa ve yumuşak kayar. Uzak bölümlerde aradaki içerik hızla akıp gözü yormasın diye
+  // önce hedefe bir ekran boyu kala yere atlanır, son kısım kayarak gelir
+  let raf = 0;
+  const slide = (to) => {
+    cancelAnimationFrame(raf);
+    const from0 = scrollY, d = to - from0;
+    if (calm.matches || Math.abs(d) < 2) { window.scrollTo({ top: to, behavior: 'instant' }); return; }
+    const reach = Math.min(Math.abs(d), innerHeight * 0.85);
+    const from = to - Math.sign(d) * reach;
+    if (from !== from0) window.scrollTo({ top: from, behavior: 'instant' });
+    const dur = 300, t0 = performance.now();
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / dur);
+      window.scrollTo({ top: from + (to - from) * ease(t), behavior: 'instant' });
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
   };
   const indexAt = (y) => { const cs = centers(); let b = 0; cs.forEach((c, k) => { if (Math.abs(y - c) < Math.abs(y - cs[b])) b = k; }); return b; };
 
