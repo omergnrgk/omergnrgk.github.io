@@ -30,8 +30,13 @@
   layer.setAttribute('aria-label', en ? 'Sections' : 'Bölümler');
   layer.innerHTML = `<div class="rn-dim"></div>
   <nav class="rn-panel">
-    <div class="rn-head mono"><span>${en ? 'Sections' : 'Bölümler'}</span><button type="button" class="rn-close">[ ${en ? 'Close' : 'Kapat'} ]</button></div>
+    <div class="rn-head mono"><button type="button" class="rn-close">[ ${en ? 'Close' : 'Kapat'} ]</button></div>
     <ol class="rn-list">${SECS.map(([id, t], i) => `<li><a href="${onPage(id) ? '' : home}#${id}" data-i="${i}"><span class="rn-t">${t}</span><span class="rn-n mono">${two(i)}</span></a></li>`).join('')}</ol>
+    <ul class="rn-social mono">
+      <li><a href="https://www.linkedin.com/in/%C3%B6mer-g%C3%BCnerg%C3%B6k-07a0672b4/" target="_blank" rel="noopener" lang="en">LinkedIn ↗</a></li>
+      <li><a href="https://www.behance.net/merfarukgnergk" target="_blank" rel="noopener" lang="en">Behance ↗</a></li>
+      <li><a href="https://www.instagram.com/omer_gunergok/" target="_blank" rel="noopener" lang="en">Instagram ↗</a></li>
+    </ul>
     <p class="rn-hint mono">${en ? 'Slide your thumb along the numbers' : 'Başparmağını numaralarda kaydır'}</p>
   </nav>`;
   const panel = layer.querySelector('.rn-panel'), list = layer.querySelector('.rn-list');
@@ -76,6 +81,7 @@
     lastFocus = document.activeElement;
     layer.hidden = false; rail.setAttribute('aria-expanded', 'true');
     links.forEach((a, i) => a.classList.toggle('now', i === cur));
+    try { const k = +(localStorage.getItem('gs-rn') || 0); layer.classList.toggle('seen', k >= 2); localStorage.setItem('gs-rn', k + 1); } catch (er) {}
     requestAnimationFrame(() => layer.classList.add('on'));
     document.documentElement.classList.add('rn-lock');
   };
@@ -104,7 +110,7 @@
     pid = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false;
     try { rail.setPointerCapture(pid); } catch (er) {}
     open(); scrubbing = true;
-    requestAnimationFrame(() => wave(e.clientY));
+    requestAnimationFrame(() => { if (scrubbing && pid !== null) wave(e.clientY); });
   });
   rail.addEventListener('pointermove', (e) => {
     if (e.pointerId !== pid || !scrubbing) return;
@@ -119,14 +125,25 @@
   rail.addEventListener('click', (e) => { if (e.detail === 0) { open(); links[cur].focus(); } }); // klavye
 
   // katman içinde de kaydırarak seçilir
-  let lp = null, lmoved = false, ly = 0;
-  list.addEventListener('pointerdown', (e) => { lp = e.pointerId; ly = e.clientY; lmoved = false; scrubbing = true; wave(e.clientY); });
+  // seçim tıklama olayını beklemeden parmak kalkınca yapılır: dalga öğeyi parmağın altında kaydırdığında
+  // bazı tarayıcılar (özellikle iOS Safari) tıklamayı iptal edebiliyor
+  let lp = null, lmoved = false, ly = 0, lt = 0, handled = 0;
+  const pick = (x, y) => { const a = document.elementFromPoint(x, y)?.closest('.rn-list a'); return a ? +a.dataset.i : -1; };
+  list.addEventListener('pointerdown', (e) => { lp = e.pointerId; ly = e.clientY; lt = performance.now(); lmoved = false; scrubbing = true; wave(e.clientY); });
   list.addEventListener('pointermove', (e) => { if (e.pointerId !== lp) return; if (Math.abs(e.clientY - ly) > 10) lmoved = true; wave(e.clientY); });
-  list.addEventListener('pointerup', (e) => { if (e.pointerId !== lp) return; lp = null; if (lmoved && hot >= 0) { e.preventDefault(); go(hot); } });
+  list.addEventListener('pointerup', (e) => {
+    if (e.pointerId !== lp) return; lp = null;
+    const i = lmoved ? hot : (pick(e.clientX, e.clientY) >= 0 ? pick(e.clientX, e.clientY) : hot);
+    if (i >= 0) { handled = performance.now(); go(i); } else { scrubbing = false; rest(); }
+  });
   list.addEventListener('pointercancel', () => { lp = null; scrubbing = false; rest(); });
-  links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); if (!lmoved) go(i); lmoved = false; }));
+  links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); if (performance.now() - handled > 700) go(i); })); // klavye / ekran okuyucu
 
-  layer.querySelector('.rn-dim').addEventListener('click', () => close());
+  // karartılmış alan yalnızca kendisine basılıp bırakılınca kapatır (şeride dokunuşun tıklaması buraya düşmesin)
+  const dim = layer.querySelector('.rn-dim'); let dimDown = false;
+  dim.addEventListener('pointerdown', () => { dimDown = true; });
+  dim.addEventListener('pointerup', () => { if (dimDown) close(); dimDown = false; });
+  dim.addEventListener('pointercancel', () => { dimDown = false; });
   layer.querySelector('.rn-close').addEventListener('click', () => close());
   addEventListener('keydown', (e) => {
     if (layer.hidden) return;
