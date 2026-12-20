@@ -64,7 +64,10 @@
     if (SECS[i][0] === 'top') return 0;
     const s = sec(SECS[i][0]); if (!s) return 0;
     const max = document.documentElement.scrollHeight - innerHeight;
-    return Math.min(max, Math.max(0, s.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(s).scrollMarginTop) || 0)));
+    // sabit üst menünün altında kalmasın: bölümün başlığı menünün hemen altında görünsün
+    const head = document.querySelector('.nav'), hb = head ? head.getBoundingClientRect().bottom : 0;
+    const pad = Math.max(hb, parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8;
+    return Math.min(max, Math.max(0, s.getBoundingClientRect().top + scrollY - pad));
   };
   let tops = [], goal = null, pos = 0, raf = 0, last = 0, veilA = 0;
   const veil = document.createElement('div'); veil.className = 'rn-veil'; veil.setAttribute('aria-hidden', 'true'); document.body.append(veil);
