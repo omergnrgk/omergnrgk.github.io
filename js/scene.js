@@ -2,23 +2,13 @@
 // Tek bir tuval sayfanın üstünde sabit durur; her sahne kendi .view kutusunun
 // konumuna "makas" (scissor) ile çizilir. Böylece tek WebGL bağlamı yeter.
 import * as THREE from 'three';
-import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ACILIM } from './acilim.js';
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const C = { kraft: 0x9e6943, clay: 0xa6654e, sand: 0xe2c0ae, ink: 0x413b36, sage: 0x9faa9c, cap: 0xb47a4e, side: 0x6e4a33, inside: 0xb8956a };
-const G_PATH = 'M829.91,313.24v-147.9H194.09v693.32h635.82v-447.98h-390.49v202.62h145.14v-54.71s97.46,0,97.46,0v152.17h-340.07v-397.52H829.91ZM547.69,202.43h73.73v73.72h-73.73V202.43ZM402.55,202.43h73.73v73.72h-73.73V202.43Z';
+const C = { clay: 0xa6654e, inside: 0xb8956a };
 const lerp = (a, b, k) => a + (b - a) * k;
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const bounceOut = (x) => {
-  const n = 7.5625, d = 2.75;
-  if (x < 1 / d) return n * x * x;
-  if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75;
-  if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375;
-  return n * (x -= 2.625 / d) * x + 0.984375;
-};
 
 // Kutu ölçüleri dieline'lardan (150 dpi piksel). work = galeri/fotoğraf sırası.
 // Hologram etiket yerleri: kullanıcının işaretlediği noktalar.
@@ -107,7 +97,6 @@ function init() {
   };
   // Kutu malzemesi: renk tonu düzeltmesi dışında, ölçülü ışıkla → fotoğraflardaki gibi canlı kraft
   const printMat = (t) => new THREE.MeshStandardMaterial({ map: t, roughness: 0.82, metalness: 0, envMapIntensity: 0.28, toneMapped: false });
-  const insideMat = new THREE.MeshStandardMaterial({ color: C.inside, roughness: 0.9, envMapIntensity: 0.25, toneMapped: false });
 
   // ---------- hologram etiket ----------
   const holoMat = (part) => {
@@ -198,7 +187,6 @@ vec3 aurora(vec2 uv, vec3 r, float t){
     return new THREE.MeshBasicMaterial({ map: seamTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
   };
   // kağıt kalınlığı: üstteki kanadın kesik kenarı (açık kraft) ve hologram etiketinin kenarı
-  const paperEdgeMat = new THREE.MeshStandardMaterial({ color: 0xc49c72, roughness: 0.95, metalness: 0, toneMapped: false, side: THREE.DoubleSide });
   const holoEdgeMat = new THREE.MeshPhysicalMaterial({ color: 0xdedfe4, metalness: 0.9, roughness: 0.28, clearcoat: 1, envMapIntensity: 1.4 });
   // yuvarlak köşeli ince hologram etiketi (ön yüzü hologram dokusu, kenarı metalik)
   const holoSlab = (s, th, mat) => {
@@ -357,16 +345,6 @@ vec3 aurora(vec2 uv, vec3 r, float t){
   };
   const dims = (key) => ({ W: BOX[key].W * S, H: BOX[key].H * S, D: BOX[key].D * S });
 
-  // ---------- G işareti (hizmetler bölümünde) ----------
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path d="${G_PATH}"/></svg>`;
-  const shapes = new SVGLoader().parse(svg).paths.flatMap((p) => SVGLoader.createShapes(p));
-  const gGeo = new THREE.ExtrudeGeometry(shapes, { depth: 150, bevelEnabled: true, bevelThickness: 16, bevelSize: 10, bevelSegments: 5, curveSegments: 6 });
-  gGeo.center();
-  const gMats = [
-    new THREE.MeshPhysicalMaterial({ color: C.cap, roughness: 0.38, metalness: 0.05, clearcoat: 0.5, clearcoatRoughness: 0.3 }),
-    new THREE.MeshPhysicalMaterial({ color: C.side, roughness: 0.55, metalness: 0.05 })
-  ];
-  const makeG = (size) => { const m = new THREE.Mesh(gGeo, gMats); const s = size / 700; m.scale.set(s, -s, s); return m; };
 
   const views = [];
   const pointer = { x: 0, y: 0 };
@@ -388,7 +366,6 @@ vec3 aurora(vec2 uv, vec3 r, float t){
     el.addEventListener('pointercancel', () => { d = null; });
     return () => !!d;
   };
-  const ndcOf = (e, el, out) => { const r = el.getBoundingClientRect(); return out.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); };
 
   // =====================================================================
   // 3) İŞLER: her ürün kendi sahnesinde döner; sürükle, tıkla → 3D inceleme
@@ -699,74 +676,6 @@ vec3 aurora(vec2 uv, vec3 r, float t){
     });
   }
 
-  // =====================================================================
-  // 5) HİZMETLER: her kartta bir 3D nesne
-  // =====================================================================
-  const svcBuilders = [
-    (g) => {
-      g.add(makeG(1.5));
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.025, 12, 96), new THREE.MeshPhysicalMaterial({ color: C.sand, roughness: 0.3, metalness: 0.4 }));
-      g.add(ring);
-      return (t) => { ring.rotation.x = Math.PI / 2 + Math.sin(t) * 0.3; ring.rotation.y = t * 0.6; };
-    },
-    (g) => {
-      const b = makeBox('hoparlor'); b.scale.setScalar(0.95); b.rotation.x = 0.3; g.add(b);
-      return () => {};
-    },
-    (g) => {
-      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 320;
-      const c = cv.getContext('2d');
-      c.fillStyle = '#F3EDE6'; c.fillRect(0, 0, 512, 320);
-      c.fillStyle = '#413B36'; c.fillRect(0, 0, 512, 34);
-      c.fillStyle = '#A6654E'; [18, 36, 54].forEach((x) => { c.beginPath(); c.arc(x, 17, 6, 0, Math.PI * 2); c.fill(); });
-      c.fillStyle = '#413B36'; c.fillRect(32, 66, 230, 30); c.fillRect(32, 106, 170, 30);
-      c.fillStyle = '#9E6943'; c.fillRect(300, 60, 180, 140);
-      c.fillStyle = '#A6654E'; c.fillRect(32, 160, 110, 36);
-      c.fillStyle = '#9FAA9C'; c.fillRect(32, 230, 448, 60);
-      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-      const frame = new THREE.Mesh(new RoundedBoxGeometry(2.25, 1.45, 0.09, 4, 0.04), new THREE.MeshPhysicalMaterial({ color: C.ink, roughness: 0.4 }));
-      const scr = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.31), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
-      scr.position.z = 0.047;
-      g.add(frame, scr);
-      return () => {};
-    },
-    (g) => {
-      const cards = [C.clay, C.sand, C.kraft].map((col) => {
-        const m = new THREE.Mesh(new RoundedBoxGeometry(1.25, 1.25, 0.07, 4, 0.08), new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.45, clearcoat: 0.3 }));
-        g.add(m); return m;
-      });
-      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 16), new THREE.MeshPhysicalMaterial({ color: C.ink, roughness: 0.4 }));
-      g.add(dot);
-      return (t, hov) => {
-        const open = 0.35 + hov * 0.45 + (reduce ? 0 : Math.sin(t) * 0.05);
-        cards.forEach((m, i) => { const k = i - 1; m.position.set(k * 0.32 * open * 2, k * -0.08, -i * 0.12); m.rotation.z = -k * open * 0.5; });
-        dot.position.set(cards[2].position.x + 0.32, cards[2].position.y + 0.32, cards[2].position.z + 0.12);
-      };
-    }
-  ];
-  document.querySelectorAll('[data-view^="svc-"]').forEach((el, i) => {
-    const scene = new THREE.Scene(); scene.environment = env;
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-    camera.position.set(0, 0.3, 6.2); camera.lookAt(0, 0, 0);
-    keyLight(scene, 3, 4, 5, 1.8);
-    const rim = new THREE.DirectionalLight(C.clay, 2.0); rim.position.set(-4, 1, -3); scene.add(rim);
-    const g = new THREE.Group(); scene.add(g);
-    const anim = svcBuilders[i](g);
-    const card = el.closest('.svc');
-    let hov = 0, hovT = 0, spin = 0;
-    card.addEventListener('pointerenter', () => { hovT = 1; });
-    card.addEventListener('pointerleave', () => { hovT = 0; });
-    views.push({
-      el, scene, camera,
-      update(dt, t) {
-        hov = lerp(hov, hovT, 0.08);
-        spin += dt * (reduce ? 0 : 0.35 + hov * 1.6);
-        g.rotation.y = spin + (i === 1 ? 0.6 : 0);
-        g.position.y = hov * 0.15 + (reduce ? 0 : Math.sin(t * 1.1 + i) * 0.05);
-        anim(t, hov);
-      }
-    });
-  });
 
   // =====================================================================
   // ÇİZİM DÖNGÜSÜ

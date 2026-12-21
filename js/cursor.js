@@ -28,14 +28,13 @@
     const bx = { x: 0, y: 0, w: 0, h: 0 }; // köşe tutamaklarının yumuşak konumu
     let drag = null;
 
-    const ACT = 'a, button, [role="tab"], .tile, .view-product, .view-inspect, summary, label[for]';
+    const ACT = 'a, button, [role="tab"], .view-product, .view-inspect, summary, label[for]';
     const TEXT = 'input, textarea, select, [contenteditable="true"]';
     // sürükleyerek seçim yalnızca boş kâğıtta başlar
-    const BUSY = 'a, button, input, textarea, select, label, p, h1, h2, h3, h4, li, blockquote, img, svg, canvas:not(.snake-canvas), .view, .tile, .shelf, .folders, .svc, .form, .product, .lightbox, .inspect, .intro, .nav';
+    const BUSY = 'a, button, input, textarea, select, label, p, h1, h2, h3, h4, li, blockquote, img, svg, canvas:not(.snake-canvas), .view, .svc, .form, .product, .lightbox, .inspect, .intro, .nav';
     const labelOf = (el) => {
       if (el.dataset.cursor) return el.dataset.cursor;
       if (el.matches('.view-product, .view-inspect')) return T('Sürükle · çevir', 'Drag · turn');
-      if (el.matches('.tile-desk')) return T(el.dataset.curTr, el.dataset.curEn);
       if (el.matches('a[target="_blank"]')) return T('Yeni sekmede aç ↗', 'Open in new tab ↗');
       return '';
     };

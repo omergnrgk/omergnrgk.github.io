@@ -382,11 +382,6 @@
         for (let x = Math.max(0, Math.floor((r.left + sx) / CELL) - 1); x <= Math.min(cols - 1, Math.floor((r.right + sx + 200) / CELL)); x++) soft[y * cols + x] = 1;
     });
     navH = nav.getBoundingClientRect().height;
-    const mark = (l, t, r, b) => {
-      const x0 = Math.max(0, Math.floor(l / CELL)), x1 = Math.min(cols - 1, Math.floor(r / CELL));
-      const y0 = Math.max(0, Math.floor(t / CELL)), y1 = Math.min(rows - 1, Math.floor(b / CELL));
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) solid[idx(x, y)] = 1;
-    };
     // yazılar: kutusu değil, harflerin kendisi (anatomisi) duvardır
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) => (!n.nodeValue.trim() || !n.parentElement || n.parentElement.closest(SKIP))
@@ -405,7 +400,7 @@
       markShape(el, sx, sy);
     });
     // koyu bantlar: yılan orada açık renkte çizilir
-    document.querySelectorAll('.dark-band, .band, .statement, .foot').forEach((el) => {
+    document.querySelectorAll('.band, .statement, .foot').forEach((el) => {
       const r = el.getBoundingClientRect(), bg = getComputedStyle(el).backgroundColor.match(/\d+/g);
       if (!bg || (+bg[0] + +bg[1] + +bg[2]) / 3 > 90 || (bg[3] !== undefined && +bg[3] === 0)) return; // yalnızca gerçekten koyu zeminler
       for (let y = Math.max(0, Math.floor((r.top + sy) / CELL)); y <= Math.min(rows - 1, Math.floor((r.bottom + sy - 1) / CELL)); y++) dark[y] = 1;
