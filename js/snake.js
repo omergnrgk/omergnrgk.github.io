@@ -360,6 +360,7 @@
 
   // ---- duvarlar: sayfadaki yazılar ve dolu öğeler ----
   const measure = () => {
+    if (document.documentElement.classList.contains('intro-on')) return; // açılış bitince ölçülür
     const nc = cellFor();
     if (nc !== CELL) { CELL = nc; snake = []; food = null; glyphCache.clear(); }
     const de = document.documentElement;
@@ -826,7 +827,8 @@
     draw();
     raf = requestAnimationFrame(loop);
   };
-  const run = () => { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+  // açılış ekranı sürerken yılan çizilmez: arkadaki tam ekran çizim, açılış logosunun akıcılığını bozuyordu
+  const run = () => { if (!raf && !document.hidden && !document.documentElement.classList.contains('intro-on')) { last = performance.now(); raf = requestAnimationFrame(loop); } };
 
   // ---- ziyaretçi kontrolü: yalnızca ilk bölümdeyken ----
   const heroInView = () => hero.getBoundingClientRect().bottom > window.innerHeight * 0.6;
@@ -903,13 +905,13 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   window.addEventListener('load', measure);
   // giriş ve yazı animasyonları bitince duvarları yeniden ölç
-  const afterIntro = () => { setTimeout(measure, 300); setTimeout(measure, 1600); };
+  const afterIntro = () => { measure(); resetSnake(); placeFood(); run(); setTimeout(measure, 300); setTimeout(measure, 1600); };
   if (window.__introDone) afterIntro(); else window.addEventListener('intro-done', afterIntro, { once: true });
   // sayfada sınıf ya da öğe değişirse (beliren yazılar, açılan klasörler) duvarlar yeniden ölçülür; değişiklik yoksa ölçülmez
   let dirty = false;
   // (kaydırmayla beliren yazıların stil değişimi de sayılır; imleç katmanı sayılmaz)
   new MutationObserver((ms) => { if (ms.some((m) => !(m.target.closest && m.target.closest('canvas, .q, .intro, .caret, .cur')))) dirty = true; })
     .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open', 'style'] });
-  setInterval(() => { if (dirty && !document.hidden) { dirty = false; measure(); } }, 2000);
+  setInterval(() => { if (dirty && !document.hidden && !document.documentElement.classList.contains('intro-on')) { dirty = false; measure(); } }, 2000);
   measure(); run();
 }
