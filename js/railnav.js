@@ -84,8 +84,10 @@
       return R.ctx;
     } catch (er) { return null; }
   };
+  // Tarayıcılar sesi ancak bir dokunuş bittikten sonra açar (basılı tutmak sayılmaz). Ses bağlamı henüz açılmamışsa
+  // bu dokunuşta hiç ses planlanmaz: aksi hâlde biriken sesler parmak kalkınca bir anda patlar.
   const rStart = () => {
-    const c = rWake(); if (!c || R.on) return; R.on = true;
+    const c = rWake(); R.live = false; if (!c || R.on || c.state !== 'running') return; R.on = true; R.live = true;
     const t = c.currentTime;
     const src = c.createBufferSource(); src.buffer = R.noise; src.loop = true;
     const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 0.6;
@@ -121,13 +123,17 @@
     src.connect(hp); hp.connect(g); g.connect(R.out); src.start(t, Math.random()); src.stop(t + 0.07);
   };
   const rLock = () => {
-    const c = R.ctx; if (!c) return; const t = c.currentTime + 0.02;
+    const c = R.ctx; if (!c || !R.live || c.state !== 'running') return; const t = c.currentTime + 0.02;
     [[660, 0], [990, 0.075]].forEach(([f, dt]) => {
       const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f;
       g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(0.035, t + dt + 0.012); g.gain.exponentialRampToValueAtTime(0.0006, t + dt + 0.22);
       o.connect(g); g.connect(R.out); o.start(t + dt); o.stop(t + dt + 0.25);
     });
   };
+
+  // sayfadaki ilk dokunuş / tık / tuşta ses bağlamı sessizce açılır; böylece gezgine ilk basışta da ses hazır olur
+  const unlock = () => { if (rWake() && R.ctx.state === 'running') ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => removeEventListener(ev, unlock, true)); };
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => addEventListener(ev, unlock, { capture: true, passive: true }));
 
   // ---- ses düğmesi: gezgin açıkken (ve kapandıktan sonra kısa bir süre) şeridin üstünde görünür
   const sb = document.createElement('button');
