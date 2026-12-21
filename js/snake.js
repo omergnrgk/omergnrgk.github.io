@@ -32,7 +32,7 @@
   const viewRect = () => [window.scrollX, window.scrollY - 64, window.innerWidth, window.innerHeight + 128];
   const clearView = (c, prev) => {
     const cur = viewRect();
-    for (const r of [prev, cur]) if (r) c.clearRect(Math.floor(r[0] * dpr), Math.floor(r[1] * dpr), Math.ceil(r[2] * dpr) + 2, Math.ceil(r[3] * dpr) + 2);
+    for (const r of [prev, cur]) if (r) c.clearRect(Math.floor(r[0] * dpr), Math.floor((r[1] - bandY) * dpr), Math.ceil(r[2] * dpr) + 2, Math.ceil(r[3] * dpr) + 2);
   };
   let basePrev = null, topPrev = null;
   const drawTop = () => {
@@ -48,8 +48,8 @@
       // alan hücre çizgilerine oturur: kare yarıda kesilmez (belge koordinatı)
       const x0 = Math.floor((r.left + SX) / CELL) * CELL - sx, y0 = Math.floor((r.top + SY) / CELL) * CELL - sy;
       const x1 = Math.ceil((r.right + SX) / CELL) * CELL - sx, y1 = Math.ceil((r.bottom + SY) / CELL) * CELL - sy;
-      const X = Math.max(0, Math.round(x0 * dpr)), Y = Math.max(0, Math.round(y0 * dpr));
-      const w = Math.min(cv.width, Math.round(x1 * dpr)) - X, h = Math.min(cv.height, Math.round(y1 * dpr)) - Y;
+      const X = Math.max(0, Math.round(x0 * dpr)), Y = Math.max(0, Math.round((y0 - bandY) * dpr));
+      const w = Math.min(cv.width, Math.round(x1 * dpr)) - X, h = Math.min(cv.height, Math.round((y1 - bandY) * dpr)) - Y;
       if (w > 0 && h > 0) tctx.drawImage(cv, X, Y, w, h, X, Y, w, h);
     });
   };
@@ -171,6 +171,7 @@
   // yoksa yılan özellikle telefonda dar şeritlere hapsolur. Hizmet ikonları (.pix) ve boş klasör kutuları (.acc-ph) duvardır.
   const BLOCKS = 'img, video, button, input, textarea, select, kbd, .btn, .view, .form, .pix, .acc-ph, .works-3d .product';
 
+  let bandY = 0, bandH = 0, pageW = 0, pageH = 0;
   let cols = 0, rows = 0, dpr = 1, solid = new Uint8Array(0), dark = new Uint8Array(0), soft = new Uint8Array(0);
   // soru satırı ziyareti: yılan ~30–40 sn'de bir bilerek sorunun üstünden geçer ("çözüm bizde")
   let qCells = [], visit = null;
@@ -410,10 +411,16 @@
 
     // tuval tüm sayfa boyunda ve sayfaya bağlı: kaydırırken yılan ve yem sayfayla tam birlikte hareket eder.
     // Bellek sınırı için en fazla ~8 milyon piksel; kareler image-rendering:pixelated ile keskin kalır.
-    dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(8e6 / (W * H))));
-    const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    // Tuval tüm sayfa boyunda değil, görünen alanın çevresinde bir şerit: sayfayla birlikte kayar (yılan sayfaya bağlı
+    // kalır) ama boyu ekran kartının sınırını aşmaz. Eskiden ana sayfada tuval ~11.000 piksel boyundaydı; bu sınırı
+    // aştığı için telefon onu ekran kartında tutamıyor, parmakla kaydırırken yılan takılıyordu.
+    dpr = Math.max(0.5, Math.min(window.devicePixelRatio || 1, 2));
+    pageW = W; pageH = H;
+    bandH = Math.min(H, Math.max(window.innerHeight + 400, Math.floor(Math.min(window.innerHeight * 2.4, 4000 / dpr))));
+    const cw = Math.round(W * dpr), ch = Math.round(bandH * dpr);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; basePrev = topPrev = null; }
-    cv.style.width = W + 'px'; cv.style.height = H + 'px'; topCv.style.width = W + 'px'; topCv.style.height = H + 'px';
+    cv.style.width = W + 'px'; cv.style.height = bandH + 'px'; topCv.style.width = W + 'px'; topCv.style.height = bandH + 'px';
+    placeBand(true);
     if (!snake.length) resetSnake();
     if (!raid && (!food || solid[idx(food[0], food[1])])) placeFood();
   };
@@ -711,7 +718,7 @@
   const drawBase = () => {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     clearView(ctx, basePrev); basePrev = viewRect();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, -bandY * dpr);
     const vy0 = Math.floor(window.scrollY / CELL) - 1, vy1 = vy0 + Math.ceil(window.innerHeight / CELL) + 2;
     if (food && food[1] >= vy0 && food[1] <= vy1) {
       const [fx, fy] = food, p = CELL * 0.2, q = CELL * 0.35;
@@ -787,7 +794,20 @@
     }
   };
 
-  const draw = () => { drawBase(); drawTop(); };
+  // şerit görünen alanı (kenar payıyla) artık kapsamıyorsa ekranın çevresine yeniden yerleşir ve temizlenir
+  function placeBand(force) {
+    if (!bandH) return;
+    const vy = window.scrollY, vh = window.innerHeight;
+    if (!force && vy - 64 >= bandY && vy + vh + 64 <= bandY + bandH) return;
+    const ny = Math.max(0, Math.min(pageH - bandH, Math.round(vy - (bandH - vh) / 2)));
+    if (!force && ny === bandY) return;
+    bandY = ny;
+    cv.style.transform = topCv.style.transform = `translate3d(0,${bandY}px,0)`;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, topCv.width, topCv.height);
+    basePrev = topPrev = null;
+  }
+  const draw = () => { placeBand(false); drawBase(); drawTop(); };
 
   const loop = (now) => {
     raf = 0;
