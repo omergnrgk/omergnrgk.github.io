@@ -1187,9 +1187,6 @@ html.inspecting .snake-layer{display:none}
   .rn-snd svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
   .rn-snd svg path:first-child{stroke:none}
   .rn-snd:focus-visible{outline:1px solid #fff;outline-offset:-6px;opacity:1}
-  /* piksel katman: bulanık gölgenin yerini alır */
-  .rn-glow{display:none}
-  .rn-px{position:absolute;right:0;top:-40px;pointer-events:none;image-rendering:pixelated}
   .rn.on .rn-glow{opacity:1;transform:none;transition:opacity .2s,transform .46s cubic-bezier(.18,.9,.25,1.04)}
   /* radyo kadranı: ince ölçek çizgileri, her bölümde uzun çizgi; yatay ibre */
   .rn{--ny:50%;--tk:0px}
