@@ -1168,9 +1168,6 @@ html.inspecting .snake-layer{display:none}
 @media (max-width:880px){
   /* yan gezginin "00 Başa dön" maddesi aynı işi görür: alt bilgideki bağlantı telefonda gizli */
   .to-top{display:none}
-  /* gezginle hızlı kaydırırken üst menünün buzlu camı, altından hızla geçen beyaz/siyah alanları bulanık lekeler ve
-     kenarda beyaz bir çizgi olarak gösteriyordu. Kaydırma süresince menü opak olur; bırakınca buzlu cama döner */
-  html.rn-scrub .nav,html.rn-scrub .nav.solid{background:rgb(var(--paper-rgb));-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .15s}
   .rn-rail{display:flex;position:fixed;z-index:71;right:0;top:calc(50% - 75px);width:30px;height:150px;padding:0 6px 0 0;border:0;background:transparent;color:#fff;mix-blend-mode:difference;
     flex-direction:column;align-items:flex-end;gap:8px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;opacity:.55;transition:opacity .25s}
   .rn-rail:focus-visible{opacity:1;outline:1px solid #fff;outline-offset:2px}
@@ -1249,3 +1246,6 @@ html.inspecting .snake-layer{display:none}
 /* telefonda sayfa yakınlaştırılmaz (iki parmak / çift dokunuş); yakınlaştırma yalnızca fotoğraf görüntüleyicide ve
    3D incelemede çalışır (orada kendi hareketleri var: touch-action:none) */
 @media (pointer:coarse){html{touch-action:pan-x pan-y}}
+
+/* üst menü: buzlu cam şimdilik kapalı, her zaman düz ve opak (altından geçen içerik leke/çizgi bırakmasın) */
+.nav,.nav.solid{background:rgb(var(--paper-rgb));-webkit-backdrop-filter:none;backdrop-filter:none}
