@@ -139,7 +139,7 @@
   const toggleSound = () => {
     soundOn = !soundOn;
     try { localStorage.setItem('gs-snake-sound', soundOn ? '1' : '0'); } catch (e) {}
-    sndUI();
+    sndUI(); if (window.__gsSoundUI) window.__gsSoundUI();
     if (soundOn) {
       SFX.start();
       // bulunduğu ortam sesi engelliyorsa düğmede belirt

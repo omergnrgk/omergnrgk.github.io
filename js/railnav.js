@@ -132,16 +132,17 @@
     sb.setAttribute('aria-pressed', String(!off));
     sb.setAttribute('aria-label', off ? (en ? 'Sound off. Turn on' : 'Ses kapalı. Aç') : (en ? 'Sound on. Turn off' : 'Ses açık. Kapat'));
   };
-  let sbT = 0;
-  const sbShow = (ms) => { sbUI(); sb.classList.add('show'); clearTimeout(sbT); if (ms) sbT = setTimeout(() => sb.classList.remove('show'), ms); };
+  // simge kalıcıdır (şeridin parçası); gezgin açıkken belirginleşir
+  const sbShow = () => { sbUI(); sb.classList.toggle('lit', active); };
   sb.addEventListener('click', () => {
     const turnOn = muted();
     if (window.__gsSetSound) window.__gsSetSound(turnOn);
     else try { localStorage.setItem('gs-snake-sound', turnOn ? '1' : '0'); } catch (er) {}
     if (!turnOn) rStop();
-    sbShow(3500);
+    sbShow();
   });
-  document.body.append(sb);
+  document.body.append(sb); sbUI(); window.__gsSoundUI = sbUI;
+  addEventListener('storage', (e) => { if (e.key === 'gs-snake-sound') sbUI(); });
 
   // ---- radyo kadranı: dokununca ölçek çizgileri belirir, ibre parmağı izler; bırakınca ibre en yakın bölüme
   // hafifçe taşıp geri gelerek oturur (istasyonu bulmuş gibi), seçilen ad kısa bir an parlar
@@ -183,7 +184,7 @@
     if (!active) stage(y);
     active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true');
     window.__gsQuiet = true;
-    sbShow(0);
+    sbShow();
   };
   const hide = (delay = 0) => {
     clearTimeout(hideT);
@@ -191,7 +192,7 @@
       stage(null);
       active = false; nav.classList.remove('on'); rail.setAttribute('aria-expanded', 'false'); hot = -1; mark(cur, false);
       setTimeout(() => { if (!active) window.__gsQuiet = false; }, 400);
-      sbShow(3500);
+      sbShow();
     }, delay);
   };
 

@@ -1180,10 +1180,10 @@ html.inspecting .snake-layer{display:none}
     opacity:0;transform:scale(.18);transform-origin:100% calc(var(--oy, 50%) + 110px);transition:opacity .3s,transform .34s cubic-bezier(.5,0,.75,0)}
   .rn-items{position:absolute;inset:0;margin:0;padding:0 16px 34px 0;list-style:none;display:flex;flex-direction:column;justify-content:space-evenly;touch-action:none;-webkit-user-select:none;user-select:none}
   /* gezgin ses düğmesi: şeridin üstünde küçük hoparlör */
-  .rn-snd{display:flex;position:fixed;z-index:72;right:2px;top:calc(50% - 246px);width:44px;height:44px;padding:0;border:0;background:transparent;
+  .rn-snd{display:flex;position:fixed;z-index:72;right:-7px;top:calc(50% - 121px);width:44px;height:44px;padding:0;border:0;background:transparent;
     align-items:center;justify-content:center;color:#fff;mix-blend-mode:difference;cursor:pointer;-webkit-tap-highlight-color:transparent;
-    opacity:0;transform:translateX(10px);pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
-  .rn-snd.show{opacity:.85;transform:none;pointer-events:auto}
+    opacity:.55;transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+  .rn-snd.lit{opacity:.95;transform:translate(-9px,-125px)}
   .rn-snd svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
   .rn-snd svg path:first-child{stroke:none}
   .rn-snd:focus-visible{outline:1px solid #fff;outline-offset:-6px;opacity:1}
