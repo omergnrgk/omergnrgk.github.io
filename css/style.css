@@ -1162,7 +1162,7 @@ html.inspecting .snake-layer{display:none}
 @media (max-width:720px){.foot{--fgut:var(--gut)}}
 
 /* ---- mobil bölüm gezgini: sağ kenar şeridi; kaydırınca sayfa anında o bölüme gider ---- */
-.rn,.rn-rail,.rn-veil{display:none}
+.rn,.rn-rail,.rn-veil,.rn-snd{display:none}
 @media (max-width:880px){
   .rn-rail{display:flex;position:fixed;z-index:71;right:0;top:calc(50% - 75px);width:30px;height:150px;padding:0 6px 0 0;border:0;background:transparent;color:#fff;mix-blend-mode:difference;
     flex-direction:column;align-items:flex-end;gap:8px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;opacity:.55;transition:opacity .25s}
@@ -1179,6 +1179,14 @@ html.inspecting .snake-layer{display:none}
     -webkit-mask-image:radial-gradient(ellipse 100% 50% at 100% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 100% 50% at 100% 50%,#000 55%,transparent 100%);
     opacity:0;transform:scale(.18);transform-origin:100% calc(var(--oy, 50%) + 110px);transition:opacity .3s,transform .34s cubic-bezier(.5,0,.75,0)}
   .rn-items{position:absolute;inset:0;margin:0;padding:0 16px 34px 0;list-style:none;display:flex;flex-direction:column;justify-content:space-evenly;touch-action:none;-webkit-user-select:none;user-select:none}
+  /* gezgin ses düğmesi: şeridin üstünde küçük hoparlör */
+  .rn-snd{display:flex;position:fixed;z-index:72;right:2px;top:calc(50% - 246px);width:44px;height:44px;padding:0;border:0;background:transparent;
+    align-items:center;justify-content:center;color:#fff;mix-blend-mode:difference;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    opacity:0;transform:translateX(10px);pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+  .rn-snd.show{opacity:.85;transform:none;pointer-events:auto}
+  .rn-snd svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+  .rn-snd svg path:first-child{stroke:none}
+  .rn-snd:focus-visible{outline:1px solid #fff;outline-offset:-6px;opacity:1}
   .rn.on .rn-glow{opacity:1;transform:none;transition:opacity .2s,transform .46s cubic-bezier(.18,.9,.25,1.04)}
   /* radyo kadranı: ince ölçek çizgileri, her bölümde uzun çizgi; yatay ibre */
   .rn{--ny:50%;--tk:0px}

@@ -147,6 +147,12 @@
     }
   };
   document.addEventListener('click', (e) => { const b = e.target.closest('.sound-btn'); if (b) toggleSound(); });
+  // ortak ses tercihi dışarıdan (mobil gezginin ses düğmesi) değiştirilebilsin
+  window.__gsSetSound = (v) => {
+    soundOn = !!v;
+    try { localStorage.setItem('gs-snake-sound', soundOn ? '1' : '0'); } catch (e) {}
+    sndUI();
+  };
   sndUI();
   new MutationObserver(sndUI).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   // mobil oyun penceresi (minigame.js) için

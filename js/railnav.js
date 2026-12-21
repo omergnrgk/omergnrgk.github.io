@@ -57,8 +57,10 @@
   // yumuşak bir tık ve bırakınca istasyonu bulmuş gibi kısa, kısık iki nota. Çevirme hızı parazitin şiddetini belirler.
   const R = { ctx: null, out: null, hiss: null, hissG: null, tone: null, toneG: null, lastTick: 0, on: false };
   const AC = window.AudioContext || window.webkitAudioContext;
+  // ortak ses tercihi: ziyaretçi sesi bilerek kapattıysa ('0') radyo da susar; hiç seçmediyse ya da açtıysa çalar
+  const muted = () => { try { return localStorage.getItem('gs-snake-sound') === '0'; } catch (er) { return false; } };
   const rWake = () => {
-    if (!AC || calm.matches) return null;
+    if (!AC || calm.matches || muted()) return null;
     try {
       if (!R.ctx) {
         const c = R.ctx = new AC();
@@ -119,6 +121,28 @@
     });
   };
 
+  // ---- ses düğmesi: gezgin açıkken (ve kapandıktan sonra kısa bir süre) şeridin üstünde görünür
+  const sb = document.createElement('button');
+  sb.type = 'button'; sb.className = 'rn-snd';
+  const ICON_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none"/></svg>';
+  const sbUI = () => {
+    const off = muted();
+    sb.innerHTML = off ? ICON_OFF : ICON_ON;
+    sb.setAttribute('aria-pressed', String(!off));
+    sb.setAttribute('aria-label', off ? (en ? 'Sound off. Turn on' : 'Ses kapalı. Aç') : (en ? 'Sound on. Turn off' : 'Ses açık. Kapat'));
+  };
+  let sbT = 0;
+  const sbShow = (ms) => { sbUI(); sb.classList.add('show'); clearTimeout(sbT); if (ms) sbT = setTimeout(() => sb.classList.remove('show'), ms); };
+  sb.addEventListener('click', () => {
+    const turnOn = muted();
+    if (window.__gsSetSound) window.__gsSetSound(turnOn);
+    else try { localStorage.setItem('gs-snake-sound', turnOn ? '1' : '0'); } catch (er) {}
+    if (!turnOn) rStop();
+    sbShow(3500);
+  });
+  document.body.append(sb);
+
   // ---- radyo kadranı: dokununca ölçek çizgileri belirir, ibre parmağı izler; bırakınca ibre en yakın bölüme
   // hafifçe taşıp geri gelerek oturur (istasyonu bulmuş gibi), seçilen ad kısa bir an parlar
   const dial = nav.querySelector('.rn-dial');
@@ -159,6 +183,7 @@
     if (!active) stage(y);
     active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true');
     window.__gsQuiet = true;
+    sbShow(0);
   };
   const hide = (delay = 0) => {
     clearTimeout(hideT);
@@ -166,6 +191,7 @@
       stage(null);
       active = false; nav.classList.remove('on'); rail.setAttribute('aria-expanded', 'false'); hot = -1; mark(cur, false);
       setTimeout(() => { if (!active) window.__gsQuiet = false; }, 400);
+      sbShow(3500);
     }, delay);
   };
 
