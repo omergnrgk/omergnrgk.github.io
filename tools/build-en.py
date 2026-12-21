@@ -41,3 +41,39 @@ first_script.insert_before(tag); first_script.insert_before('\n')
 out = '<!DOCTYPE html>\n<!-- OTOMATİK ÜRETİLDİ: tools/build-en.py — elle düzenlemeyin -->\n' + str(soup).replace('<!DOCTYPE html>\n', '', 1)
 (ROOT / 'en.html').write_text(out, encoding='utf-8')
 print('en.html yazıldı:', len(EN), 'çeviri,', len(TR), 'öğe')
+
+# ---- ambalaj.html → ambalaj-en.html (aynı yöntem)
+html = (ROOT / 'ambalaj.html').read_text(encoding='utf-8')
+soup = BeautifulSoup(html, 'html.parser')
+TR = {}
+for el in soup.select('[data-i18n]'):
+    k = el['data-i18n']; TR[k] = el.get_text()
+    if k in EN: el.string = EN[k]
+for el in soup.select('[data-i18n-alt]'):
+    k = el['data-i18n-alt']; TR[k] = el.get('alt', '')
+    if k in EN: el['alt'] = EN[k]
+soup.html['lang'] = 'en'
+T = 'tiny — Nomad product series · 3D packaging · Günergök Studio'
+D = 'Three boxes for chocolate, a portable speaker and a thermos cup; inspect them in 3D from every side and see how they unfold.'
+soup.title.string = T
+soup.find('meta', attrs={'name': 'description'})['content'] = D
+soup.find('meta', attrs={'property': 'og:title'})['content'] = T
+soup.find('meta', attrs={'property': 'og:description'})['content'] = D
+soup.find('meta', attrs={'property': 'og:url'})['content'] = SITE + 'ambalaj-en.html'
+soup.find('meta', attrs={'property': 'og:locale'})['content'] = 'en_US'
+soup.find('meta', attrs={'property': 'og:locale:alternate'})['content'] = 'tr_TR'
+soup.find('link', attrs={'rel': 'canonical'})['href'] = SITE + 'ambalaj-en.html'
+# İngilizce sayfadan ana sayfaya giden bağlantılar İngilizce ana sayfaya
+for a in soup.select('a[href]'):
+    h = a['href']
+    if h == 'index.html' or h.startswith('index.html#'): a['href'] = 'en.html' + h[len('index.html'):]
+first_script = soup.find('script', src=re.compile(r'js/main\.js'))
+tag = soup.new_tag('script'); tag.string = 'window.__TR = ' + json.dumps(TR, ensure_ascii=False) + ';'
+first_script.insert_before(tag); first_script.insert_before('\n')
+out = '<!DOCTYPE html>\n<!-- OTOMATİK ÜRETİLDİ: tools/build-en.py — elle düzenlemeyin -->\n' + str(soup).replace('<!DOCTYPE html>\n', '', 1)
+(ROOT / 'ambalaj-en.html').write_text(out, encoding='utf-8')
+print('ambalaj-en.html yazıldı')
+
+# en.html içindeki ambalaj bağlantısı İngilizce sayfaya
+p = ROOT / 'en.html'; t = p.read_text(encoding='utf-8')
+p.write_text(t.replace('href="ambalaj.html"', 'href="ambalaj-en.html"'), encoding='utf-8')

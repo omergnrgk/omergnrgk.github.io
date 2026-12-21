@@ -98,7 +98,8 @@
     return actx;
   };
   ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => { if (soundOn) ensureCtx(); }, { capture: true, passive: true }));
-  const audio = () => (soundOn ? ensureCtx() : null);
+  // mobil gezgin (radyo kadranı) kullanılırken yılan sesleri susar: window.__gsQuiet
+  const audio = () => (soundOn && !window.__gsQuiet ? ensureCtx() : null);
   const tone = (f, dur, { type = 'square', to = 0, at = 0, vol = 1 } = {}) => {
     const a = audio(); if (!a) return;
     const play = () => {
@@ -138,7 +139,7 @@
   const toggleSound = () => {
     soundOn = !soundOn;
     try { localStorage.setItem('gs-snake-sound', soundOn ? '1' : '0'); } catch (e) {}
-    sndUI();
+    sndUI(); if (window.__gsSoundUI) window.__gsSoundUI();
     if (soundOn) {
       SFX.start();
       // bulunduğu ortam sesi engelliyorsa düğmede belirt
@@ -146,6 +147,12 @@
     }
   };
   document.addEventListener('click', (e) => { const b = e.target.closest('.sound-btn'); if (b) toggleSound(); });
+  // ortak ses tercihi dışarıdan (mobil gezginin ses düğmesi) değiştirilebilsin
+  window.__gsSetSound = (v) => {
+    soundOn = !!v;
+    try { localStorage.setItem('gs-snake-sound', soundOn ? '1' : '0'); } catch (e) {}
+    sndUI();
+  };
   sndUI();
   new MutationObserver(sndUI).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   // mobil oyun penceresi (minigame.js) için

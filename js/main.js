@@ -61,7 +61,7 @@
     'c1-cat': 'Packaging design', 'c1-type': 'Concept', 'c1-t': 'tiny — Nomad product line',
     'c1-d': 'Three boxes for a chocolate, a portable speaker and a thermal cup. One-colour print, kraft paper and hand-drawn illustrations built around movement.',
     'c1-tags': 'Box design · Shipping box · Illustration', 'c-3d': 'Inspect in 3D', 'c1-n': '4 boxes', 'c-photos': 'Photos',
-    'pg-back': 'All work', 'pg-d': 'Turn each of the four boxes in any direction and see how they unfold. Click a box or choose "Inspect in 3D"; use the wheel to zoom and the unfold slider to open and close it.',
+    'pg-back': 'All work', 'pg-d': 'Turn each of the four boxes in any direction and see how they unfold. Click a box or choose "Inspect in 3D"; use the wheel to zoom and the unfold slider to open and close it.', 'pg-d-t': 'Turn each of the four boxes in any direction and see how they unfold. Tap a box or choose "Inspect in 3D"; pinch with two fingers to zoom and use the unfold slider to open and close it.',
     'f-all': 'All', 'e-k': 'New work', 'e-t': 'This space is set aside for new work.', 'e-soon': 'Coming soon',
     'f-note': 'Your name and email are used only to reply to you and are never shared. The form is sent via Formspree.',
     'w-more': 'All work on Behance', 'w-hint': 'Hover to paint it in colour',
