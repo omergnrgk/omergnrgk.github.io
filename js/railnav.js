@@ -171,7 +171,10 @@
   // o çizgi çekilip bırakılmış gibi titreşir, titreşim komşularına dalga olarak yayılır ve sürtünmeyle söner (sönümlü yay).
   // Rastgele kıpırtı yok: hareket yalnızca dokunuştan doğar. Android'de her çekişte çok kısa bir dokunsal titreşim de var.
   const tickBox = dial.querySelector('.rn-ticks'), TG = 7;
-  let ticks = [], U = [], V = [], tickOff = 0, lastY = null, tRaf = 0, tLast = 0, prevNeedle = null, lastBuzz = 0;
+  let ticks = [], U = [], V = [], tickOff = 0, lastY = null, tRaf = 0, tLast = 0, prevNeedle = null, lastBuzz = 0, lastStrong = 0;
+  const buzz = (ms) => { if (!navigator.vibrate || calm.matches) return; lastBuzz = performance.now(); try { navigator.vibrate(ms); } catch (er) {} };
+  // güçlü titreşim: ibre bir bölüm (bağlantı) çizgisine geldiğinde; çizgiler de daha sert çekilir
+  const strongHit = () => { lastStrong = performance.now(); buzz(22); tickWake(420); };
   const K = 2600, C = 1400, DMP = 7.5;                              // sertlik, komşu bağı, sönüm
   const buildTicks = () => {
     const h = tickBox.clientHeight || 300, n = Math.ceil(h / TG) + 2;
@@ -194,8 +197,10 @@
     // ibre bir çizginin üstünden geçtiyse o çizgiyi çek (hız kadar)
     if (prevNeedle !== null && Math.abs(nY - prevNeedle) > 0.5) {
       const lo = Math.min(nY, prevNeedle), hi = Math.max(nY, prevNeedle), sp = Math.min(1, Math.abs(nY - prevNeedle) / 18);
-      for (let k = 0; k < n; k++) { const y = (k - 1) * TG + off; if (y >= lo && y < hi) pluck(k, 230 * sp * (nY > prevNeedle ? 1 : -1)); }
-      if (sp > 0.15 && now - lastBuzz > 70 && navigator.vibrate && !calm.matches) { lastBuzz = now; try { navigator.vibrate(3); } catch (er) {} }
+      let crossed = false;
+      for (let k = 0; k < n; k++) { const y = (k - 1) * TG + off; if (y >= lo && y < hi) { pluck(k, 150 * sp * (nY > prevNeedle ? 1 : -1)); crossed = true; } }
+      // zayıf titreşim: sıradan radyo çizgisi geçişi (bölüm geçişindeki güçlü titreşimle çakışmasın)
+      if (crossed && pid !== null && now - lastBuzz > 45 && now - lastStrong > 120) buzz(4);
     }
     prevNeedle = nY;
     // yay zinciri (iki alt adım: kararlı kalsın)
@@ -343,7 +348,7 @@
     atEnd = f > SECS.length - 0.5;
     mark(i, e.clientY); needle(e.clientY, false); turn(e.clientY);
     if (local) aim(scrollFor(f));
-    if (i !== hot) { hot = i; rTick(true); if (navigator.vibrate) try { navigator.vibrate(5); } catch (er) {} }
+    if (i !== hot) { hot = i; rTick(true); strongHit(); }
   };
   const up = (e) => {
     if (e.pointerId !== pid) return; pid = null; lastY = null; rStop();
