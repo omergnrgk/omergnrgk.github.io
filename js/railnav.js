@@ -135,6 +135,16 @@
   const unlock = () => { if (rWake() && R.ctx.state === 'running') ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => removeEventListener(ev, unlock, true)); };
   ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => addEventListener(ev, unlock, { capture: true, passive: true }));
 
+  // koyu gölge üstteki buzlu menünün altına taşmasın: iki bulanıklık (backdrop-filter) üst üste binince hızlı kaydırmada
+  // menünün içinde beyaz bir kenar çizgisi beliriyordu. Gölge, menünün alt kenarında kesilir.
+  const glow = nav.querySelector('.rn-glow');
+  const clipGlow = () => {
+    const head = document.querySelector('.nav'), hb = head ? head.getBoundingClientRect().bottom : 0;
+    const gt = nav.getBoundingClientRect().top + glow.offsetTop;
+    glow.style.clipPath = hb > gt ? `inset(${Math.ceil(hb - gt)}px 0 0 0)` : '';
+  };
+  addEventListener('resize', clipGlow, { passive: true });
+
   // ---- ses düğmesi: gezgin açıkken (ve kapandıktan sonra kısa bir süre) şeridin üstünde görünür
   const sb = document.createElement('button');
   sb.type = 'button'; sb.className = 'rn-snd';
@@ -269,6 +279,7 @@
     clearTimeout(hideT);
     if (!active) { stage(y); gyCur = null; }
     requestAnimationFrame(() => tickWake(120));
+    clipGlow();
     active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true');
     window.__gsQuiet = true;
     sbShow();

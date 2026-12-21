@@ -1211,7 +1211,7 @@ html.inspecting .snake-layer{display:none}
   .rn-items a.lock .rn-t{animation:rnLock .55s ease-out}
   @keyframes rnLock{0%{filter:brightness(1.8) drop-shadow(0 0 6px rgba(255,255,255,.9))}100%{filter:none}}
 
-  .rn-veil{display:block;position:fixed;inset:0;z-index:69;background:#8d8d8a;opacity:0;pointer-events:none}
+  .rn-veil{display:block;position:fixed;inset:0;z-index:59;background:#8d8d8a;opacity:0;pointer-events:none}
   .rn.on .rn-items{pointer-events:auto}
   .rn-items a{--f:0;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:44px;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent}
   .rn-t{font:700 19px/1 var(--display);font-stretch:78%;text-transform:uppercase;letter-spacing:.01em;text-shadow:0 1px 3px rgba(0,0,0,.7);
