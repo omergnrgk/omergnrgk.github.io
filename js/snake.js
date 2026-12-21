@@ -99,7 +99,9 @@
   };
   ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => { if (soundOn) ensureCtx(); }, { capture: true, passive: true }));
   // mobil gezgin (radyo kadranı) kullanılırken yılan sesleri susar: window.__gsQuiet
-  const audio = () => (soundOn && !window.__gsQuiet ? ensureCtx() : null);
+  // 3D inceleme ya da fotoğraf görüntüleyici açıkken de susar
+  const busy = () => window.__gsQuiet || document.documentElement.classList.contains('inspecting') || !!document.querySelector('.lightbox[open]');
+  const audio = () => (soundOn && !busy() ? ensureCtx() : null);
   const tone = (f, dur, { type = 'square', to = 0, at = 0, vol = 1 } = {}) => {
     const a = audio(); if (!a) return;
     const play = () => {

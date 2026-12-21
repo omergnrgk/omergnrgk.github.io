@@ -29,7 +29,7 @@ const BOX = {
   hoparlor: { W: 518, D: 530, H: 190, work: 1, sticker: { edge: 'on-alt', x: -0.45, size: 0.27 } },        // siyah ön kanat ↔ alt yüz; logoyu kapatmasın diye solda
   cikolata: { W: 386, D: 54, H: 799, work: 0, sticker: { edge: 'arka-duz', x: 0.225, y: -0.02, size: 0.24, turn: true, flip: true, seam: true } } // arka yüz, kanatların birleşim çizgisindeki boş alan; 90° + 180° döndürülmüş (yazı doğru yönde)
 };
-const INSPECT_ORDER = ['termos', 'hoparlor', 'cikolata', 'termos2'];
+const INSPECT_ORDER = ['cikolata', 'hoparlor', 'termos', 'termos2']; // sayfadaki sırayla aynı
 
 function init() {
   const canvas = document.querySelector('canvas.gl');
@@ -502,6 +502,64 @@ vec3 aurora(vec2 uv, vec3 r, float t){
     let cur = 0, obj = null, fm = null, curKey = 'termos', dist = 6, homeD = 6, zoom = 1, rClosed = 1, target = null, vx = 0, vy = 0;
     let unfold = 0, unfoldT = 0, lastWheel = 0;
     const slider = overlay.querySelector('#unfold'), pct = overlay.querySelector('.insp-pct');
+
+    // ---- kraft kâğıdı sesi: açılım değiştikçe hıza bağlı hışırtı + kat yerlerinde çıtırtı (dosya yok, Web Audio)
+    const paper = (() => {
+      let ac = null, out = null, gain = null, bp = null, src = null, idle = 0;
+      const muted = () => { try { return localStorage.getItem('gs-snake-sound') === '0'; } catch (er) { return false; } };
+      const init = () => {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!ac) {
+          try { ac = new AC(); } catch (er) { return null; }
+          const sr = ac.sampleRate, n = Math.floor(sr * 2.6), buf = ac.createBuffer(1, n, sr), d = buf.getChannelData(0);
+          // hafif sürtünme + seyrek, sert çıtırtılar (kraft kâğıdı kalın ve lifli)
+          for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.05;
+          for (let t = 0; t < n;) {
+            t += Math.floor(sr * (0.004 + Math.random() * 0.03));
+            const len = Math.floor(sr * (0.002 + Math.random() * 0.014)), amp = Math.pow(Math.random(), 1.6) * 0.95;
+            for (let k = 0; k < len && t + k < n; k++) d[t + k] += (Math.random() * 2 - 1) * amp * Math.exp(-k / (len * 0.28));
+          }
+          const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 380;
+          bp = ac.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 1900; bp.gain.value = 5; bp.Q.value = 0.9;
+          const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
+          gain = ac.createGain(); gain.gain.value = 0;
+          out = ac.createGain(); out.gain.value = 0.55;
+          hp.connect(bp); bp.connect(lp); lp.connect(gain); gain.connect(out); out.connect(ac.destination);
+          src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(hp); src.start();
+          paper.buf = buf; paper.hp = hp;
+        }
+        if (ac.state !== 'running') ac.resume().catch(() => {});
+        return ac;
+      };
+      return {
+        // her karede: v = açılımın bu karedeki değişimi
+        step(v) {
+          const lvl = Math.min(1, Math.abs(v) * 38);
+          if (lvl < 0.01) {
+            if (ac && gain) { gain.gain.setTargetAtTime(0, ac.currentTime, 0.05); if (++idle > 90 && ac.state === 'running') ac.suspend().catch(() => {}); }
+            return;
+          }
+          if (muted() || !init()) return;
+          idle = 0;
+          const t = ac.currentTime;
+          gain.gain.setTargetAtTime(lvl * (0.75 + Math.random() * 0.5), t, 0.03);
+          src.playbackRate.setTargetAtTime(0.8 + lvl * 0.45, t, 0.05);
+          bp.frequency.setTargetAtTime(1500 + lvl * 1400, t, 0.05);
+        },
+        // kat yerinde tek bir kuru çıtırtı
+        crease(vol = 1) {
+          if (muted() || !init() || !paper.buf) return;
+          const t = ac.currentTime + 0.005, s = ac.createBufferSource(), g = ac.createGain();
+          s.buffer = paper.buf; s.playbackRate.value = 0.6 + Math.random() * 0.3;
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9 * vol, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+          s.connect(g); g.connect(paper.hp); s.start(t, Math.random() * 2, 0.12);
+        },
+        stop() { if (ac && gain) gain.gain.setTargetAtTime(0, ac.currentTime, 0.02); }
+      };
+    })();
+    let prevUnfold = 0;
     const fitDist = (r) => {
       const vf = THREE.MathUtils.degToRad(camera.fov) / 2;
       const rr = el.getBoundingClientRect();
@@ -523,7 +581,7 @@ vec3 aurora(vec2 uv, vec3 r, float t){
       obj = makeBox(key); pivot.add(obj);                       // kapalı kutu (etiketli)
       fm = folds[key] || (folds[key] = buildFold(key));         // açılım modeli
       pivot.add(fm.model);
-      curKey = key; unfold = unfoldT = 0; slider.value = 0; pct.textContent = '0%';
+      curKey = key; unfold = unfoldT = prevUnfold = 0; paper.stop(); slider.value = 0; pct.textContent = '0%';
       const { W, H, D } = dims(key);
       rClosed = 0.5 * Math.sqrt(W * W + H * H + D * D);
       zoom = 1; homeD = fitDist(rClosed); dist = homeD;
@@ -544,6 +602,7 @@ vec3 aurora(vec2 uv, vec3 r, float t){
     };
     const close = () => {
       overlay.hidden = true;
+      paper.stop();
       document.documentElement.classList.remove('inspecting');
       if (lastFocus && lastFocus.focus) lastFocus.focus();
     };
@@ -607,6 +666,14 @@ vec3 aurora(vec2 uv, vec3 r, float t){
         }
         // açılım: 0 = kapalı (etiketli kutu), 1 = düz dieline
         unfold = lerp(unfold, unfoldT, 0.12);
+        {
+          const dv = unfold - prevUnfold;
+          paper.step(dv);
+          // her 1/6 aralıkta bir kat sesi; tam kapanışta / tam açılışta biraz daha belirgin
+          const a = Math.floor(prevUnfold * 6 + 1e-4), b = Math.floor(unfold * 6 + 1e-4);
+          if (a !== b && Math.abs(dv) > 0.0015) paper.crease(b === 0 || b === 6 ? 1 : 0.6);
+          prevUnfold = unfold;
+        }
         if (fm) {
           const open = unfold > 0.003;
           obj.visible = !open; fm.model.visible = open;
