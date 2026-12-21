@@ -5,7 +5,15 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const en = (document.documentElement.lang || 'tr').startsWith('en');
   const home = en ? 'en.html' : 'index.html';
-  const SECS = [
+  // ambalaj sayfasında bölümler ürünlerdir (01–04); ana sayfada sayfanın bölümleri
+  const pack = !!document.getElementById('k0');
+  const SECS = pack ? [
+    ['top', en ? 'Top' : 'Başa dön'],
+    ['k0', en ? 'Chocolate' : 'Çikolata'],
+    ['k1', en ? 'Speaker' : 'Hoparlör'],
+    ['k2', en ? 'Thermal cup' : 'Termos'],
+    ['k3', en ? 'Thermal cup · Black' : 'Termos · Siyah'],
+  ] : [
     ['top', en ? 'Top' : 'Başa dön'],
     ['isler', en ? 'Work' : 'İşler'],
     ['hizmetler', en ? 'Services' : 'Hizmetler'],

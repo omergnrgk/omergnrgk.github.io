@@ -195,6 +195,7 @@ html:not(.gl-on) .view-svc{display:none}
 .inspect{position:fixed;inset:0;z-index:70;background:radial-gradient(75% 85% at 50% 45%,var(--insp-a) 0%,var(--insp-b) 60%,var(--insp-c) 100%);color:var(--ink)}
 .inspect[hidden]{display:none}
 html.inspecting{overflow:hidden}
+html.inspecting .rn,html.inspecting .rn-rail,html.inspecting .rn-snd,html.inspecting .rn-veil{display:none}
 html.inspecting .gl{z-index:75}
 .view-inspect{position:absolute;inset:0;cursor:grab;touch-action:none}
 .view-inspect:active{cursor:grabbing}
