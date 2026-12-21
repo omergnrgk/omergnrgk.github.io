@@ -44,6 +44,7 @@
       // perde yukarı kalkarken logo menüdeki yerine gider: perdenin hareketi telafi edilir
       if (b && a.width) logo.style.transform = `translate(${b.left - a.left}px, ${b.top - a.top + window.innerHeight}px) scale(${b.width / a.width})`;
       intro.classList.add('out');
+      window.__introLeaving = true; window.dispatchEvent(new Event('intro-leave')); // perde kalkarken sayfa girişleri başlar
       setTimeout(() => { root.classList.remove('intro-on'); done(); }, 980);
     }
 

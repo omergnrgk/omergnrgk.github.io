@@ -905,7 +905,8 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   window.addEventListener('load', measure);
   // giriş ve yazı animasyonları bitince duvarları yeniden ölç
-  const afterIntro = () => { measure(); resetSnake(); placeFood(); run(); setTimeout(measure, 300); setTimeout(measure, 1600); };
+  // açılıştan sonra yazı girişleri bitince başlar (ölçüm ağır bir iş; girişleri takıltmasın)
+  const afterIntro = () => setTimeout(() => { measure(); resetSnake(); placeFood(); run(); setTimeout(measure, 1100); }, 550);
   if (window.__introDone) afterIntro(); else window.addEventListener('intro-done', afterIntro, { once: true });
   // sayfada sınıf ya da öğe değişirse (beliren yazılar, açılan klasörler) duvarlar yeniden ölçülür; değişiklik yoksa ölçülmez
   let dirty = false;

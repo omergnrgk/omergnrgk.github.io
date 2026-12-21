@@ -309,11 +309,11 @@ kbd{display:grid;place-items:center;width:26px;height:26px;border:1px solid var(
 html.intro-on{overflow:hidden}
 .intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--paper);
   background-image:radial-gradient(circle,rgba(var(--ink-rgb),.07) 1px,transparent 1.4px);background-size:var(--cell) var(--cell);
-  transition:transform .95s cubic-bezier(.76,0,.24,1)}
+  transition:transform .95s cubic-bezier(.76,0,.24,1);will-change:transform}
 html:not(.intro-on) .intro{display:none}
 .intro.out{transform:translateY(-100%)}
 .intro-center{display:flex;flex-direction:column;align-items:center;gap:30px;transition:opacity .35s}
-.intro-logo{width:clamp(64px,6.4vw,92px);height:auto;color:var(--ink);overflow:visible;transform-origin:0 0;transition:transform .95s cubic-bezier(.76,0,.24,1)}
+.intro-logo{width:clamp(64px,6.4vw,92px);height:auto;color:var(--ink);overflow:visible;transform-origin:0 0;transition:transform .95s cubic-bezier(.76,0,.24,1);will-change:transform}
 .intro-lids rect{transform-box:fill-box;transform-origin:center;transform:scaleY(0)}
 .intro-logo.blink .intro-lids rect{animation:blink2 .3s ease-in-out 1}
 .intro-word{display:flex;align-items:center;gap:14px;margin:0;opacity:0;transform:translateY(6px);transition:opacity .7s ease,transform .7s ease}

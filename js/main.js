@@ -274,8 +274,10 @@
       gsap.from('.hero .kicker, .hero .lead, .hero .actions, .play-bar', { y: 20, opacity: 0, duration: 0.8, stagger: 0.1, delay: 0.35, ease: 'power3.out' });
       gsap.from('.nav > *:not(.logo)', { y: -16, opacity: 0, duration: 0.6, stagger: 0.05 });
     };
-    if (window.__introDone) { if (document.querySelector('.intro') && performance.now() < 2500) heroIn(); }
-    else window.addEventListener('intro-done', heroIn, { once: true });
+    // perde kalkmaya başlarken girer (perde bittikten sonra girerse görünen yazı kaybolup yeniden geliyordu)
+    let heroed = false; const heroOnce = () => { if (!heroed) { heroed = true; heroIn(); } };
+    if (window.__introDone || window.__introLeaving) { if (document.querySelector('.intro') && performance.now() < 2500) heroOnce(); }
+    else { window.addEventListener('intro-leave', heroOnce, { once: true }); window.addEventListener('intro-done', heroOnce, { once: true }); }
     gsap.utils.toArray('.reveal, .svc, .product-text, .works-head, .case, .page-head > *').forEach((el) => {
       if (el.getBoundingClientRect().top < innerHeight) return; // ekranda olanı sonradan gizleme
       gsap.from(el, { y: 36, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
