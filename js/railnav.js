@@ -19,7 +19,7 @@
 
   const nav = document.createElement('nav');
   nav.className = 'rn'; nav.setAttribute('aria-label', en ? 'Sections' : 'Bölümler');
-  nav.innerHTML = `<div class="rn-glow" aria-hidden="true"></div>
+  nav.innerHTML = `<div class="rn-glow" aria-hidden="true"></div><canvas class="rn-px" aria-hidden="true"></canvas>
     <div class="rn-dial" aria-hidden="true"><i class="rn-ticks"></i><i class="rn-needle"></i></div>
     <ol class="rn-items">${SECS.map(([id, t], i) => `<li><a href="${sec(id) ? '' : home}#${id}" data-i="${i}" tabindex="-1"><span class="rn-t">${t}</span><span class="rn-n">${two(i)}</span></a></li>`).join('')}</ol>`;
   // şerit ayrı öğe: sayfanın rengine göre tersine dönebilsin (açık zeminde koyu, koyu zeminde açık)
@@ -149,6 +149,7 @@
   const dial = nav.querySelector('.rn-dial');
   const navY = (y) => y - nav.getBoundingClientRect().top;
   const needle = (y, snap) => {
+    pY = snap ? null : y;
     dial.classList.toggle('snap', !!snap);
     nav.style.setProperty('--ny', `${navY(y).toFixed(1)}px`);
   };
@@ -172,6 +173,55 @@
   // açılış / kapanış: gölge parmağın değdiği noktadan büyür (kapanırken oraya toplanır); adlar o noktadan uzaklığına göre
   // sırayla kayarak gelir (kapanırken sırayla çekilir)
   let animT = 0;
+
+  // ---- piksel katman: bulanık gölge yerine sitenin ızgara/yılan diliyle, 13 px'lik kare hücrelerden oluşan koyu bir zemin.
+  // Açılırken hücreler sağ kenardan sola doğru, yılan uzar gibi sırayla dolar; her bölüm adının arkasında bir şerit oluşur,
+  // şeridin ucu dama deseniyle (kesik piksellerle) biter. Kapanınca hücreler sağ kenara doğru sırayla söner.
+  const pc = nav.querySelector('.rn-px'), px = pc.getContext('2d');
+  const CELL = 13;
+  let pRaf = 0, pT0 = 0, pOpen = false, pY = null, pW = 0, pH = 0, pDpr = 1;
+  const pSize = () => {
+    const r = nav.getBoundingClientRect(); pDpr = Math.min(2, devicePixelRatio || 1);
+    pW = Math.ceil(r.width / CELL) * CELL + CELL * 2; pH = Math.ceil((r.height + 80) / CELL) * CELL;
+    pc.width = pW * pDpr; pc.height = pH * pDpr; pc.style.width = pW + 'px'; pc.style.height = pH + 'px';
+  };
+  const pFrame = (now) => {
+    const nb = nav.getBoundingClientRect(), el = (now - pT0) / 1000, still = calm.matches;
+    if (pc.width !== Math.round(pW * pDpr) || !pW) pSize();
+    const ox = nb.right - pW, oy = nb.top - 40;                 // kanvasın ekrandaki sol-üstü
+    px.setTransform(pDpr, 0, 0, pDpr, 0, 0); px.clearRect(0, 0, pW, pH);
+    const cols = pW / CELL, cs = centers(); let alive = false;
+    const fyAbs = pY != null ? pY : cs[hot >= 0 ? hot : cur];
+    // hücre: (c = sağdan sütun, r = satır) → gecikme ve görünürlük
+    const cell = (c, r, delay, shade) => {
+      const t = pOpen ? el - delay : el - (0.26 - Math.min(0.26, delay * 0.55));
+      const p = still ? (pOpen ? 1 : 0) : Math.min(1, Math.max(0, pOpen ? t / 0.09 : 1 - t / 0.09));
+      if (p <= 0) return; alive = alive || (pOpen ? p < 1 : p > 0);
+      const s = (CELL - 1) * p, x = pW - (c + 1) * CELL + (CELL - s) / 2, y = r * CELL + (CELL - s) / 2;
+      px.fillStyle = shade; px.fillRect(x, y, s, s);
+    };
+    const DARK = 'rgba(13,13,13,.9)', DIM = 'rgba(13,13,13,.55)';
+    // kenar sütunu: listenin boyunca 2 hücre genişliğinde
+    const r0 = Math.floor((cs[0] - 24 - oy) / CELL), r1 = Math.ceil((cs[cs.length - 1] + 24 - oy) / CELL);
+    const fr = Math.round((fyAbs - oy) / CELL);
+    for (let r = r0; r <= r1; r++) for (let c = 0; c < 2; c++) cell(c, r, Math.abs(r - fr) * 0.012 + c * 0.02, DARK);
+    // her bölüm adının arkasında şerit
+    items.forEach((a, k) => {
+      const lr = a.querySelector('.rn-t').getBoundingClientRect();
+      const rr = Math.round((cs[k] - oy) / CELL) - 1;             // 3 satırlık şerit
+      const need = Math.ceil((nb.right - lr.left + 10) / CELL);    // sağ kenardan adın soluna kadar
+      const base = (+(a.style.getPropertyValue('--d') || 0)) * 0.045;
+      for (let r = rr; r < rr + 3; r++) for (let c = 2; c <= Math.min(cols - 1, need); c++) {
+        const edge = c >= need - 1, chk = (c + r) % 2 === 0;
+        if (edge && !chk) continue;                               // uçta dama deseni: kesik pikseller
+        cell(c, r, base + c * 0.011, edge ? DIM : DARK);
+      }
+    });
+    pRaf = (alive || pOpen) ? requestAnimationFrame(pFrame) : 0;
+    if (!pRaf) px.clearRect(0, 0, pW, pH);
+  };
+  const pixel = (open) => { pOpen = open; pT0 = performance.now(); if (!pRaf) pRaf = requestAnimationFrame(pFrame); };
+  addEventListener('resize', () => { pW = 0; });
   const stage = (y) => {
     if (y != null) nav.style.setProperty('--oy', `${navY(y).toFixed(1)}px`);
     const oy = y != null ? y : centerOf(hot >= 0 ? hot : cur);
@@ -182,6 +232,7 @@
   const show = (y) => {
     clearTimeout(hideT);
     if (!active) stage(y);
+    if (!active) pixel(true);
     active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true');
     window.__gsQuiet = true;
     sbShow();
@@ -189,7 +240,7 @@
   const hide = (delay = 0) => {
     clearTimeout(hideT);
     hideT = setTimeout(() => {
-      stage(null);
+      stage(null); pixel(false); pY = null;
       active = false; nav.classList.remove('on'); rail.setAttribute('aria-expanded', 'false'); hot = -1; mark(cur, false);
       setTimeout(() => { if (!active) window.__gsQuiet = false; }, 400);
       sbShow();
