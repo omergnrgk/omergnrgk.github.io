@@ -1161,6 +1161,7 @@ html.inspecting .snake-layer{display:none}
 .foot a:hover,.foot a:focus-visible{color:#F2F2F0}
 @media (max-width:720px){.foot{--fgut:var(--gut)}}
 
+@property --gy{syntax:'<length-percentage>';inherits:true;initial-value:50%}
 /* ---- mobil bölüm gezgini: sağ kenar şeridi; kaydırınca sayfa anında o bölüme gider ---- */
 .rn,.rn-rail,.rn-veil,.rn-snd{display:none}
 @media (max-width:880px){
@@ -1174,10 +1175,12 @@ html.inspecting .snake-layer{display:none}
   /* parmak değince: sağ kenarda yuvarlak, hafif koyu gölge ve bölüm adları; sayfa görünür kalır */
   .rn{display:block;position:fixed;z-index:70;right:0;top:calc(50% - 195px);width:min(62vw,250px);height:390px;pointer-events:none}
   .rn-glow{position:absolute;top:-110px;bottom:-110px;right:-40px;left:-10px;
-    background:radial-gradient(ellipse 100% 50% at 100% 50%,rgba(14,14,14,.86) 0%,rgba(14,14,14,.74) 40%,rgba(14,14,14,.36) 68%,rgba(14,14,14,0) 100%);
+    /* iki katman: tüm listeyi okunur tutan hafif zemin + başparmağı izleyen koyu merkez (--gy) */
+    background:radial-gradient(ellipse 110% 26% at 100% var(--gy),rgba(10,10,10,.62) 0%,rgba(10,10,10,.34) 50%,rgba(10,10,10,0) 100%),
+      radial-gradient(ellipse 100% 50% at 100% 50%,rgba(14,14,14,.66) 0%,rgba(14,14,14,.54) 40%,rgba(14,14,14,.26) 68%,rgba(14,14,14,0) 100%);
     -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
     -webkit-mask-image:radial-gradient(ellipse 100% 50% at 100% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 100% 50% at 100% 50%,#000 55%,transparent 100%);
-    opacity:0;transform:scale(.18);transform-origin:100% calc(var(--oy, 50%) + 110px);transition:opacity .3s,transform .34s cubic-bezier(.5,0,.75,0)}
+    opacity:0;transform:scale(.18);transform-origin:100% calc(var(--oy, 50%) + 110px);transition:opacity .3s,transform .34s cubic-bezier(.5,0,.75,0),--gy .14s ease-out}
   .rn-items{position:absolute;inset:0;margin:0;padding:0 16px 34px 0;list-style:none;display:flex;flex-direction:column;justify-content:space-evenly;touch-action:none;-webkit-user-select:none;user-select:none}
   /* gezgin ses düğmesi: şeridin üstünde küçük hoparlör */
   .rn-snd{display:flex;position:fixed;z-index:72;right:-7px;top:calc(50% - 121px);width:44px;height:44px;padding:0;border:0;background:transparent;
@@ -1187,9 +1190,9 @@ html.inspecting .snake-layer{display:none}
   .rn-snd svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
   .rn-snd svg path:first-child{stroke:none}
   .rn-snd:focus-visible{outline:1px solid #fff;outline-offset:-6px;opacity:1}
-  .rn.on .rn-glow{opacity:1;transform:none;transition:opacity .2s,transform .46s cubic-bezier(.18,.9,.25,1.04)}
+  .rn.on .rn-glow{opacity:1;transform:none;transition:opacity .2s,transform .46s cubic-bezier(.18,.9,.25,1.04),--gy .14s ease-out}
   /* radyo kadranı: ince ölçek çizgileri, her bölümde uzun çizgi; yatay ibre */
-  .rn{--ny:50%;--tk:0px}
+  .rn{--ny:50%;--tk:0px;--gy:50%}
   .rn-dial{position:absolute;top:0;bottom:0;right:0;width:100%;pointer-events:none}
   .rn-ticks{position:absolute;top:9%;bottom:9%;right:3px;width:9px;opacity:0;
     background:repeating-linear-gradient(to bottom,rgba(255,255,255,.55) 0 1px,transparent 1px 7px);background-position:0 var(--tk);

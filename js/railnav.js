@@ -151,6 +151,7 @@
   const needle = (y, snap) => {
     dial.classList.toggle('snap', !!snap);
     nav.style.setProperty('--ny', `${navY(y).toFixed(1)}px`);
+    nav.style.setProperty('--gy', `${(navY(y) + 110).toFixed(1)}px`);   // koyu gölgenin merkezi başparmağı izler
   };
   let tickOff = 0, lastY = null;
   const turn = (y) => {             // kadran ölçeği parmağın tersine kayar, çevirme tuşu gibi
