@@ -1195,10 +1195,11 @@ html.inspecting .snake-layer{display:none}
   .rn{--ny:50%;--tk:0px;--gy:50%}
   .rn-dial{position:absolute;top:0;bottom:0;right:0;width:100%;pointer-events:none}
   .rn-ticks{position:absolute;top:9%;bottom:9%;right:3px;width:9px;opacity:0;
-    background:repeating-linear-gradient(to bottom,rgba(255,255,255,.55) 0 1px,transparent 1px 7px);background-position:0 var(--tk);
+    overflow:hidden;
     -webkit-mask:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent);
     transform:scaleY(.15);transform-origin:50% var(--ny);transition:opacity .25s,transform .38s cubic-bezier(.2,.8,.2,1)}
   .rn.on .rn-ticks{opacity:1;transform:none}
+  .rn-ticks b{position:absolute;right:0;width:9px;height:1px;background:rgba(255,255,255,.75);transform-origin:right center;will-change:transform}
   .rn-needle{position:absolute;right:0;top:0;width:46px;height:2px;margin-top:-1px;opacity:0;
     background:linear-gradient(to left,#fff 0,#fff 22px,rgba(255,255,255,0) 100%);
     box-shadow:0 0 8px rgba(255,255,255,.35);transform:translateY(var(--ny));transition:opacity .2s}

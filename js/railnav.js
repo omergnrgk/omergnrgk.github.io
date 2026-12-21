@@ -167,11 +167,37 @@
     nav.style.setProperty('--ny', `${navY(y).toFixed(1)}px`);
     glide(navY(y) + 110);                                              // koyu gölgenin merkezi başparmağı izler
   };
-  let tickOff = 0, lastY = null;
+  // ölçek çizgileri: her biri ayrı öğe; ibrenin çevresindekiler sinyal alıyormuş gibi uzar ve titrer.
+  // Çevirme hızı titreşimin şiddetini belirler; parmak dururken ibrenin yanında hafif bir kıpırtı sürer.
+  const tickBox = dial.querySelector('.rn-ticks'), TG = 7;
+  let ticks = [], tickOff = 0, lastY = null, energy = 0, tRaf = 0;
+  const buildTicks = () => {
+    const h = tickBox.clientHeight || 300, n = Math.ceil(h / TG) + 2;
+    if (ticks.length === n) return;
+    tickBox.innerHTML = ''; ticks = [];
+    for (let k = 0; k < n; k++) { const t = document.createElement('b'); t.style.top = `${(k - 1) * TG}px`; tickBox.appendChild(t); ticks.push(t); }
+  };
+  const tickFrame = () => {
+    const off = ((tickOff % TG) + TG) % TG, tb = tickBox.getBoundingClientRect();
+    const ny = parseFloat(nav.style.getPropertyValue('--ny')) || 0, nTop = nav.getBoundingClientRect().top;
+    const needleY = nTop + ny - tb.top;                             // ibrenin şerit içindeki yüksekliği
+    energy *= 0.9; const e = Math.max(energy, active ? 0.12 : 0);
+    ticks.forEach((t, k) => {
+      const y = (k - 1) * TG + off, d = (y - needleY) / 40;
+      const near = Math.exp(-d * d), wide = Math.exp(-d * d / 4);
+      const jit = calm.matches ? 0 : (Math.random() - 0.5) * 2 * (0.5 + 3.2 * e) * wide;
+      const w = 5 + near * (3 + 6 * e) + jit;
+      t.style.transform = `translateY(${off.toFixed(1)}px) scaleX(${Math.max(0.4, w / 9).toFixed(3)})`;
+      t.style.opacity = (0.45 + 0.55 * near).toFixed(2);
+    });
+    tRaf = (active || energy > 0.02) ? requestAnimationFrame(tickFrame) : 0;
+  };
+  const tickWake = (boost = 0) => { energy = Math.min(1, energy + boost); buildTicks(); if (!tRaf) tRaf = requestAnimationFrame(tickFrame); };
   const turn = (y) => {             // kadran ölçeği parmağın tersine kayar, çevirme tuşu gibi
     if (lastY !== null) {
       const before = Math.floor(tickOff / 7);
-      tickOff -= (y - lastY) * 0.8; nav.style.setProperty('--tk', `${tickOff.toFixed(1)}px`);
+      tickOff -= (y - lastY) * 0.8;
+      tickWake(Math.min(0.5, Math.abs(y - lastY) / 40));
       if (Math.floor(tickOff / 7) !== before) rTick(false);   // her ölçek çizgisi geçişinde ince tıkırtı
       const box = nav.getBoundingClientRect();
       rTurn(Math.abs(y - lastY), Math.min(1, Math.max(0, (y - box.top) / box.height)));
@@ -180,7 +206,7 @@
   };
   const lock = (i) => {
     const a = items[i]; if (!a) return;
-    a.classList.remove('lock'); void a.offsetWidth; a.classList.add('lock'); rLock();
+    a.classList.remove('lock'); void a.offsetWidth; a.classList.add('lock'); rLock(); tickWake(0.8);
     if (navigator.vibrate) try { navigator.vibrate([4, 40, 8]); } catch (er) {}
   };
   const centerOf = (i) => { const r = items[i].getBoundingClientRect(); return r.top + r.height / 2; };
@@ -197,6 +223,7 @@
   const show = (y) => {
     clearTimeout(hideT);
     if (!active) { stage(y); gyCur = null; }
+    requestAnimationFrame(() => tickWake(0.35));
     active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true');
     window.__gsQuiet = true;
     sbShow();
