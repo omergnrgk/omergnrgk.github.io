@@ -1166,6 +1166,8 @@ html.inspecting .snake-layer{display:none}
 /* ---- mobil bölüm gezgini: sağ kenar şeridi; kaydırınca sayfa anında o bölüme gider ---- */
 .rn,.rn-rail,.rn-veil,.rn-snd{display:none}
 @media (max-width:880px){
+  /* yan gezginin "00 Başa dön" maddesi aynı işi görür: alt bilgideki bağlantı telefonda gizli */
+  .to-top{display:none}
   .rn-rail{display:flex;position:fixed;z-index:71;right:0;top:calc(50% - 75px);width:30px;height:150px;padding:0 6px 0 0;border:0;background:transparent;color:#fff;mix-blend-mode:difference;
     flex-direction:column;align-items:flex-end;gap:8px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;opacity:.55;transition:opacity .25s}
   .rn-rail:focus-visible{opacity:1;outline:1px solid #fff;outline-offset:2px}
