@@ -146,6 +146,8 @@ html:not(.gl-on) .product-actions .insp-open{display:none}
 
 .foot{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:26px max(5vw,18px);font-size:14px;background:var(--dark)}
 .foot-links{display:flex;flex-wrap:wrap;gap:8px 20px}
+/* sosyal bağlantılar her zaman tek satırda, birlikte */
+.foot-social{display:flex;gap:8px 20px;white-space:nowrap}
 .foot a{text-decoration:none}
 .foot a:hover{color:var(--sand)}
 
