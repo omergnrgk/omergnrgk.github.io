@@ -20,6 +20,9 @@
   const nav = document.createElement('nav');
   nav.className = 'rn'; nav.setAttribute('aria-label', en ? 'Sections' : 'Bölümler');
   nav.innerHTML = `<div class="rn-glow" aria-hidden="true"></div>
+    <svg class="rn-venom" aria-hidden="true" focusable="false"><defs><filter id="rn-goo" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"/></filter></defs>
+      <g filter="url(#rn-goo)"></g></svg>
     <div class="rn-dial" aria-hidden="true"><i class="rn-ticks"></i><i class="rn-needle"></i></div>
     <ol class="rn-items">${SECS.map(([id, t], i) => `<li><a href="${sec(id) ? '' : home}#${id}" data-i="${i}" tabindex="-1"><span class="rn-t">${t}</span><span class="rn-n">${two(i)}</span></a></li>`).join('')}</ol>`;
   // şerit ayrı öğe: sayfanın rengine göre tersine dönebilsin (açık zeminde koyu, koyu zeminde açık)
@@ -149,6 +152,7 @@
   const dial = nav.querySelector('.rn-dial');
   const navY = (y) => y - nav.getBoundingClientRect().top;
   const needle = (y, snap) => {
+    vY = snap ? null : y;
     dial.classList.toggle('snap', !!snap);
     nav.style.setProperty('--ny', `${navY(y).toFixed(1)}px`);
   };
@@ -172,6 +176,53 @@
   // açılış / kapanış: gölge parmağın değdiği noktadan büyür (kapanırken oraya toplanır); adlar o noktadan uzaklığına göre
   // sırayla kayarak gelir (kapanırken sırayla çekilir)
   let animT = 0;
+
+  // ---- venom: bulanık gölge yerine kenardan sızan, canlı gibi dalgalanan siyah sıvı. Her bölüm adının arkasına
+  // bir damla uzanır (yazı okunur kalır), parmağın olduğu yerde kenar şişer; kapanınca sıvı kenara geri çekilir.
+  const VN = 'http://www.w3.org/2000/svg';
+  const vg = nav.querySelector('.rn-venom g');
+  const mk = (tag) => { const el = document.createElementNS(VN, tag); vg.appendChild(el); return el; };
+  const vBase = mk('rect'), vFinger = mk('ellipse');
+  const vDrops = items.map(() => ({ neck: mk('rect'), body: mk('ellipse') }));
+  let vRaf = 0, vT0 = 0, vOpen = false, vY = null;
+  const vEase = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3));
+  const vFrame = (now) => {
+    const nb = nav.getBoundingClientRect(), W = nb.width, still = calm.matches;
+    const el = (now - vT0) / 1000, wob = (k, a) => (still ? 0 : Math.sin(now / 1000 * 2.6 + k * 1.7) * a);
+    let alive = vOpen;
+    const cs = centers();
+    // kenar gövdesi
+    const prog0 = vOpen ? vEase(el / 0.32) : 1 - vEase(el / 0.34);
+    const top = cs[0] - nb.top - 26, bot = cs[cs.length - 1] - nb.top + 26;
+    const bw = 16 * prog0 + wob(9, 1.2);
+    vBase.setAttribute('x', W - bw); vBase.setAttribute('width', Math.max(0, bw + 20));
+    vBase.setAttribute('y', top); vBase.setAttribute('height', bot - top); vBase.setAttribute('rx', 10);
+    if (prog0 > 0.001) alive = true;
+    // parmak şişkinliği
+    const fy = (vY != null ? vY : (cs[hot >= 0 ? hot : cur])) - nb.top;
+    const fr = (34 + wob(3, 2.5)) * prog0;
+    vFinger.setAttribute('cx', W + 6); vFinger.setAttribute('cy', fy); vFinger.setAttribute('rx', fr); vFinger.setAttribute('ry', fr * 1.25);
+    // her ada uzanan damla
+    items.forEach((a, k) => {
+      const d = +(a.style.getPropertyValue('--d') || 0), f = +(a.style.getPropertyValue('--f') || 0);
+      const t = vOpen ? el - d * 0.045 : el - (5 - d) * 0.028;
+      const p = vOpen ? vEase(t / 0.42) : 1 - vEase(t / 0.3);
+      if (p > 0.001) alive = true;
+      const r = a.querySelector('.rn-t').getBoundingClientRect();
+      const cy = cs[k] - nb.top, halfW = (r.width / 2 + 14) * p, cx = (r.left + r.width / 2) - nb.left + (1 - p) * (W - r.left + nb.left);
+      const D = vDrops[k];
+      D.body.setAttribute('cx', cx); D.body.setAttribute('cy', cy + wob(k, 1.5));
+      D.body.setAttribute('rx', Math.max(0, halfW + wob(k + 3, 3))); D.body.setAttribute('ry', Math.max(0, (16 + 5 * f + wob(k + 6, 1.4)) * p));
+      const nh = (7 + 7 * f + wob(k + 1, 1.5)) * p;
+      D.neck.setAttribute('x', cx); D.neck.setAttribute('width', Math.max(0, W - cx + 10));
+      D.neck.setAttribute('y', cy - nh / 2); D.neck.setAttribute('height', Math.max(0, nh));
+    });
+    vRaf = alive ? requestAnimationFrame(vFrame) : 0;
+  };
+  const venom = (open) => {
+    vOpen = open; vT0 = performance.now();
+    if (!vRaf) vRaf = requestAnimationFrame(vFrame);
+  };
   const stage = (y) => {
     if (y != null) nav.style.setProperty('--oy', `${navY(y).toFixed(1)}px`);
     const oy = y != null ? y : centerOf(hot >= 0 ? hot : cur);
@@ -182,6 +233,7 @@
   const show = (y) => {
     clearTimeout(hideT);
     if (!active) stage(y);
+    if (!active) venom(true);
     active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true');
     window.__gsQuiet = true;
     sbShow();
@@ -189,7 +241,7 @@
   const hide = (delay = 0) => {
     clearTimeout(hideT);
     hideT = setTimeout(() => {
-      stage(null);
+      stage(null); venom(false); vY = null;
       active = false; nav.classList.remove('on'); rail.setAttribute('aria-expanded', 'false'); hot = -1; mark(cur, false);
       setTimeout(() => { if (!active) window.__gsQuiet = false; }, 400);
       sbShow();
