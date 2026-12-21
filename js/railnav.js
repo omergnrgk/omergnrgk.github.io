@@ -167,37 +167,63 @@
     nav.style.setProperty('--ny', `${navY(y).toFixed(1)}px`);
     glide(navY(y) + 110);                                              // koyu gölgenin merkezi başparmağı izler
   };
-  // ölçek çizgileri: her biri ayrı öğe; ibrenin çevresindekiler sinyal alıyormuş gibi uzar ve titrer.
-  // Çevirme hızı titreşimin şiddetini belirler; parmak dururken ibrenin yanında hafif bir kıpırtı sürer.
+  // ölçek çizgileri: her biri, birbirine yayla bağlı küçük bir dil (tel) gibi davranır. İbre bir çizginin üstünden geçince
+  // o çizgi çekilip bırakılmış gibi titreşir, titreşim komşularına dalga olarak yayılır ve sürtünmeyle söner (sönümlü yay).
+  // Rastgele kıpırtı yok: hareket yalnızca dokunuştan doğar. Android'de her çekişte çok kısa bir dokunsal titreşim de var.
   const tickBox = dial.querySelector('.rn-ticks'), TG = 7;
-  let ticks = [], tickOff = 0, lastY = null, energy = 0, tRaf = 0;
+  let ticks = [], U = [], V = [], tickOff = 0, lastY = null, tRaf = 0, tLast = 0, prevNeedle = null, lastBuzz = 0;
+  const K = 2600, C = 1400, DMP = 7.5;                              // sertlik, komşu bağı, sönüm
   const buildTicks = () => {
     const h = tickBox.clientHeight || 300, n = Math.ceil(h / TG) + 2;
     if (ticks.length === n) return;
-    tickBox.innerHTML = ''; ticks = [];
+    tickBox.innerHTML = ''; ticks = []; U = new Float32Array(n); V = new Float32Array(n);
     for (let k = 0; k < n; k++) { const t = document.createElement('b'); t.style.top = `${(k - 1) * TG}px`; tickBox.appendChild(t); ticks.push(t); }
   };
-  const tickFrame = () => {
-    const off = ((tickOff % TG) + TG) % TG, tb = tickBox.getBoundingClientRect();
-    const ny = parseFloat(nav.style.getPropertyValue('--ny')) || 0, nTop = nav.getBoundingClientRect().top;
-    const needleY = nTop + ny - tb.top;                             // ibrenin şerit içindeki yüksekliği
-    energy *= 0.9; const e = Math.max(energy, active ? 0.12 : 0);
-    ticks.forEach((t, k) => {
-      const y = (k - 1) * TG + off, d = (y - needleY) / 40;
-      const near = Math.exp(-d * d), wide = Math.exp(-d * d / 4);
-      const jit = calm.matches ? 0 : (Math.random() - 0.5) * 2 * (0.5 + 3.2 * e) * wide;
-      const w = 5 + near * (3 + 6 * e) + jit;
-      t.style.transform = `translateY(${off.toFixed(1)}px) scaleX(${Math.max(0.4, w / 9).toFixed(3)})`;
-      t.style.opacity = (0.45 + 0.55 * near).toFixed(2);
-    });
-    tRaf = (active || energy > 0.02) ? requestAnimationFrame(tickFrame) : 0;
+  const needleInBox = () => {
+    const ny = parseFloat(nav.style.getPropertyValue('--ny')) || 0;
+    return nav.getBoundingClientRect().top + ny - tickBox.getBoundingClientRect().top;
   };
-  const tickWake = (boost = 0) => { energy = Math.min(1, energy + boost); buildTicks(); if (!tRaf) tRaf = requestAnimationFrame(tickFrame); };
+  const pluck = (k, amt) => { if (k >= 0 && k < V.length) V[k] += amt; };
+  const strike = (amt) => {                                         // ibrenin olduğu yere vuruş (açılış, istasyon bulma)
+    const off = ((tickOff % TG) + TG) % TG, k = Math.round((needleInBox() - off) / TG) + 1;
+    pluck(k, amt); pluck(k - 1, amt * 0.6); pluck(k + 1, amt * 0.6);
+  };
+  const tickFrame = (now) => {
+    const dt = Math.min(1 / 30, (now - (tLast || now)) / 1000 || 1 / 60); tLast = now;
+    const off = ((tickOff % TG) + TG) % TG, nY = needleInBox(), n = ticks.length;
+    // ibre bir çizginin üstünden geçtiyse o çizgiyi çek (hız kadar)
+    if (prevNeedle !== null && Math.abs(nY - prevNeedle) > 0.5) {
+      const lo = Math.min(nY, prevNeedle), hi = Math.max(nY, prevNeedle), sp = Math.min(1, Math.abs(nY - prevNeedle) / 18);
+      for (let k = 0; k < n; k++) { const y = (k - 1) * TG + off; if (y >= lo && y < hi) pluck(k, 230 * sp * (nY > prevNeedle ? 1 : -1)); }
+      if (sp > 0.15 && now - lastBuzz > 70 && navigator.vibrate && !calm.matches) { lastBuzz = now; try { navigator.vibrate(3); } catch (er) {} }
+    }
+    prevNeedle = nY;
+    // yay zinciri (iki alt adım: kararlı kalsın)
+    let energy = 0;
+    for (let sub = 0; sub < 2; sub++) {
+      const h = dt / 2;
+      for (let k = 0; k < n; k++) {
+        const l = k > 0 ? U[k - 1] : 0, r = k < n - 1 ? U[k + 1] : 0;
+        V[k] += (-K * U[k] + C * (l + r - 2 * U[k]) - DMP * V[k]) * h;
+      }
+      for (let k = 0; k < n; k++) { U[k] += V[k] * h; }
+    }
+    for (let k = 0; k < n; k++) {
+      energy += Math.abs(U[k]) + Math.abs(V[k]) * 0.01;
+      const y = (k - 1) * TG + off, d = (y - nY) / 40, near = Math.exp(-d * d);
+      const len = 5 + near * 3 + (calm.matches ? 0 : U[k]);      // çizgi boyu: taban + ibre yakını + titreşim
+      ticks[k].style.transform = `translateY(${off.toFixed(1)}px) scaleX(${Math.max(0.25, len / 9).toFixed(3)})`;
+      ticks[k].style.opacity = (0.45 + 0.55 * Math.min(1, near + Math.abs(U[k]) / 6)).toFixed(2);
+    }
+    tRaf = (active || energy > 0.05) ? requestAnimationFrame(tickFrame) : 0;
+    if (!tRaf) { prevNeedle = null; tLast = 0; }
+  };
+  const tickWake = (hit = 0) => { buildTicks(); if (hit) strike(hit); if (!tRaf) { tLast = 0; tRaf = requestAnimationFrame(tickFrame); } };
   const turn = (y) => {             // kadran ölçeği parmağın tersine kayar, çevirme tuşu gibi
     if (lastY !== null) {
       const before = Math.floor(tickOff / 7);
       tickOff -= (y - lastY) * 0.8;
-      tickWake(Math.min(0.5, Math.abs(y - lastY) / 40));
+      tickWake(0);
       if (Math.floor(tickOff / 7) !== before) rTick(false);   // her ölçek çizgisi geçişinde ince tıkırtı
       const box = nav.getBoundingClientRect();
       rTurn(Math.abs(y - lastY), Math.min(1, Math.max(0, (y - box.top) / box.height)));
@@ -206,7 +232,7 @@
   };
   const lock = (i) => {
     const a = items[i]; if (!a) return;
-    a.classList.remove('lock'); void a.offsetWidth; a.classList.add('lock'); rLock(); tickWake(0.8);
+    a.classList.remove('lock'); void a.offsetWidth; a.classList.add('lock'); rLock(); tickWake(260);
     if (navigator.vibrate) try { navigator.vibrate([4, 40, 8]); } catch (er) {}
   };
   const centerOf = (i) => { const r = items[i].getBoundingClientRect(); return r.top + r.height / 2; };
@@ -223,7 +249,7 @@
   const show = (y) => {
     clearTimeout(hideT);
     if (!active) { stage(y); gyCur = null; }
-    requestAnimationFrame(() => tickWake(0.35));
+    requestAnimationFrame(() => tickWake(120));
     active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true');
     window.__gsQuiet = true;
     sbShow();
