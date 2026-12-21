@@ -30,20 +30,33 @@
     const t = q.textContent;
     q.setAttribute('aria-label', t);
     q.innerHTML = t.split(/(\s+)/).map((w) => (/^\s+$/.test(w) ? w : `<span class="qw" aria-hidden="true">${w}</span>`)).join('');
-    words = [...q.querySelectorAll('.qw')]; paint();
+    words = [...q.querySelectorAll('.qw')]; remeasure();
   };
+  // Kaydırırken her karede sayfa ölçülmez (eskiden her karede ölçüp tüm kelimelere yazıyordu: telefonda parmak
+  // ekrandayken yılan dahil her şey takılıyordu). Sözün sayfadaki yeri yalnızca düzen değişince ölçülür; kelimelere
+  // yalnızca değeri değişince yazılır; söz ekrandan uzaktayken hiçbir şey yapılmaz.
+  let absTop = 0, lastP = -1;
+  const remeasure = () => { if (q) { absTop = q.getBoundingClientRect().top + scrollY; lastP = -1; paint(); } };
   const paint = () => {
     if (!q || !words.length) return;
     if (reduce) { words.forEach((w) => w.style.opacity = 1); return; }
-    const r = q.getBoundingClientRect(), vh = innerHeight;
+    const top = absTop - scrollY, vh = innerHeight;
     // söz ekranın altından %85'e girince başlar, %35'e gelince tamamlanır
-    const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.5)));
+    const p = Math.min(1, Math.max(0, (vh * 0.85 - top) / (vh * 0.5)));
+    if (p === lastP) return;
+    lastP = p;
     const lit = p * words.length;
-    words.forEach((w, i) => { w.style.opacity = (0.16 + 0.84 * Math.min(1, Math.max(0, lit - i))).toFixed(3); });
+    words.forEach((w, i) => {
+      const v = (0.16 + 0.84 * Math.min(1, Math.max(0, lit - i))).toFixed(3);
+      if (w._o !== v) { w._o = v; w.style.opacity = v; }
+    });
   };
   let tk = 0;
   addEventListener('scroll', () => { if (!tk) tk = requestAnimationFrame(() => { tk = 0; paint(); }); }, { passive: true });
-  addEventListener('resize', paint);
+  let rm = 0; const soon = () => { cancelAnimationFrame(rm); rm = requestAnimationFrame(remeasure); };
+  addEventListener('resize', soon);
+  if ('ResizeObserver' in window) new ResizeObserver(soon).observe(document.body);
+  addEventListener('load', soon);
 
   rollAll(); split();
   // dil değişince metinler yenilenir: yeniden kur
@@ -102,18 +115,29 @@
     const l = document.documentElement.lang === 'en' ? 'en' : 'tr';
     sec.setAttribute('aria-label', TXT[l].map((w) => w[0]).join(' '));
     el.innerHTML = TXT[l].map(([w, g]) => `<span class="sw${g ? ' g' : ''}">${w}</span>`).join(' ');
-    ws = [...el.querySelectorAll('.sw')]; paint();
+    ws = [...el.querySelectorAll('.sw')]; remeasure();
   };
+  // (söz bölümündeki gibi: kaydırırken ölçüm yok, yalnızca değişen değer yazılır)
+  let absTop = 0, hgt = 1, lastP = -1;
   const paint = () => {
     if (reduce) { ws.forEach((w) => w.classList.add('on')); return; }
-    const r = sec.getBoundingClientRect(), vh = innerHeight;
-    const p = Math.min(1, Math.max(0, (vh * 0.8 - r.top) / (r.height * 0.75)));
+    const top = absTop - scrollY, vh = innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * 0.8 - top) / (hgt * 0.75)));
+    if (p === lastP) return;
+    lastP = p;
     const lit = p * ws.length;
-    ws.forEach((w, i) => w.style.setProperty('--k', Math.min(1, Math.max(0, lit - i)).toFixed(3)));
+    ws.forEach((w, i) => {
+      const v = Math.min(1, Math.max(0, lit - i)).toFixed(3);
+      if (w._k !== v) { w._k = v; w.style.setProperty('--k', v); }
+    });
   };
+  const remeasure = () => { const r = sec.getBoundingClientRect(); absTop = r.top + scrollY; hgt = r.height || 1; lastP = -1; paint(); };
   let tk = 0;
   addEventListener('scroll', () => { if (!tk) tk = requestAnimationFrame(() => { tk = 0; paint(); }); }, { passive: true });
-  addEventListener('resize', paint);
+  let rm = 0; const soon = () => { cancelAnimationFrame(rm); rm = requestAnimationFrame(remeasure); };
+  addEventListener('resize', soon);
+  if ('ResizeObserver' in window) new ResizeObserver(soon).observe(document.body);
+  addEventListener('load', soon);
   build();
   new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();

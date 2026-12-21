@@ -52,14 +52,25 @@
   };
 
   // ---- bulunulan bölüm ve ilerleme
-  const track = () => {
-    const y = scrollY + innerHeight * 0.4; let c = 0;
-    SECS.forEach(([id], i) => { if (id === 'top') return; const s = sec(id); if (s && s.getBoundingClientRect().top + scrollY <= y) c = i; });
-    cur = c; num.textContent = two(c);
-    const max = document.documentElement.scrollHeight - innerHeight;
-    fill.style.transform = `scaleY(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
-    if (!active) mark(c, false);
+  // bölümlerin sayfadaki yerleri yalnızca düzen değişince ölçülür; kaydırırken ölçüm yapılmaz, yalnızca değişen yazılır
+  let secTops = [], maxS = 1, lastC = -1, lastF = '';
+  const remeasure = () => {
+    secTops = SECS.map(([id]) => { if (id === 'top') return 0; const s = sec(id); return s ? s.getBoundingClientRect().top + scrollY : Infinity; });
+    maxS = document.documentElement.scrollHeight - innerHeight; lastC = -1; paintTrack();
   };
+  const paintTrack = () => {
+    const y = scrollY + innerHeight * 0.4; let c = 0;
+    secTops.forEach((t, i) => { if (i && t <= y) c = i; });
+    cur = c;
+    if (c !== lastC) { lastC = c; num.textContent = two(c); if (!active) mark(c, false); }
+    const f = `scaleY(${maxS > 0 ? Math.min(1, scrollY / maxS).toFixed(4) : 0})`;
+    if (f !== lastF) { lastF = f; fill.style.transform = f; }
+  };
+  let tr = 0;
+  const track = () => { if (!tr) tr = requestAnimationFrame(() => { tr = 0; paintTrack(); }); };
+  let rmT = 0; const reTrack = () => { cancelAnimationFrame(rmT); rmT = requestAnimationFrame(remeasure); };
+  if ('ResizeObserver' in window) new ResizeObserver(reTrack).observe(document.body);
+  addEventListener('load', reTrack);
 
   // ---- radyo sesi: yalnızca gezgine dokunulurken. Kısık bir parazit, kadran döndükçe ince tıkırtılar, bölüm geçişinde
   // yumuşak bir tık ve bırakınca istasyonu bulmuş gibi kısa, kısık iki nota. Çevirme hızı parazitin şiddetini belirler.
@@ -404,5 +415,5 @@
     if (!nav.contains(document.activeElement)) { items.forEach((a) => { a.tabIndex = -1; }); if (pid === null) hide(300); }
   }, 0));
 
-  addEventListener('scroll', track, { passive: true }); addEventListener('resize', track); track();
+  addEventListener('scroll', track, { passive: true }); addEventListener('resize', reTrack); remeasure();
 })();

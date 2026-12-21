@@ -320,6 +320,9 @@
 // masa lambası: ışık fareyi (bilgisayar) ya da kaydırmayı (telefon) yumuşak ve gecikmeli izler; tüm sayfalarda
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // ışık katmanı temada gizliyse hiç çalışmaz: kökteki değişkenleri her karede değiştirmek tüm sayfanın stilini
+  // yeniden hesaplatıyordu (telefonda kaydırırken yılan dahil her şey takılıyordu)
+  if (getComputedStyle(document.body, '::before').display === 'none') return;
   const root = document.documentElement;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   let tx = 70, ty = 38, x = 70, y = 38, raf = 0;

@@ -893,10 +893,17 @@
   });
 
   // kaydırma: oyundan çıkınca oyun biter; durunca duvarlar yeniden ölçülür
-  let st = 0;
+  // Ölçüm ağır bir iş: parmak ekrandayken (kaydırma duraklasa da) yapılmaz, parmak kalkınca boş bir anda yapılır.
+  // (Eskiden parmak basılıyken kaydırma 220 ms durunca ölçülüyor, yılan o an takılıyordu.)
+  let st = 0, touching = false;
+  const measureSoon = () => { clearTimeout(st); if (touching) return; st = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(measure, { timeout: 700 }) : measure()), 220); };
+  addEventListener('touchstart', () => { touching = true; clearTimeout(st); }, { passive: true, capture: true });
+  const lift = (e) => { if (!e.touches || !e.touches.length) { touching = false; measureSoon(); } };
+  addEventListener('touchend', lift, { passive: true, capture: true });
+  addEventListener('touchcancel', lift, { passive: true, capture: true });
   window.addEventListener('scroll', () => {
     if (mode === 'play' && !heroInView()) toAuto();
-    clearTimeout(st); st = setTimeout(measure, 220);
+    measureSoon();
   }, { passive: true });
   document.addEventListener('visibilitychange', run);
   let rt = 0; const soon = () => { clearTimeout(rt); rt = setTimeout(measure, 150); };
@@ -913,6 +920,6 @@
   // (kaydırmayla beliren yazıların stil değişimi de sayılır; imleç katmanı sayılmaz)
   new MutationObserver((ms) => { if (ms.some((m) => !(m.target.closest && m.target.closest('canvas, .q, .intro, .caret, .cur')))) dirty = true; })
     .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open', 'style'] });
-  setInterval(() => { if (dirty && !document.hidden && !document.documentElement.classList.contains('intro-on')) { dirty = false; measure(); } }, 2000);
+  setInterval(() => { if (dirty && !touching && !document.hidden && !document.documentElement.classList.contains('intro-on')) { dirty = false; measure(); } }, 2000);
   measure(); run();
 }
