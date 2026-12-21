@@ -516,15 +516,15 @@ vec3 aurora(vec2 uv, vec3 r, float t){
           // hafif sürtünme + seyrek, sert çıtırtılar (kraft kâğıdı kalın ve lifli)
           for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.05;
           for (let t = 0; t < n;) {
-            t += Math.floor(sr * (0.004 + Math.random() * 0.03));
-            const len = Math.floor(sr * (0.002 + Math.random() * 0.014)), amp = Math.pow(Math.random(), 1.6) * 0.95;
-            for (let k = 0; k < len && t + k < n; k++) d[t + k] += (Math.random() * 2 - 1) * amp * Math.exp(-k / (len * 0.28));
+            t += Math.floor(sr * (0.008 + Math.random() * 0.05));
+            const len = Math.floor(sr * (0.002 + Math.random() * 0.014)), amp = Math.pow(Math.random(), 2.4) * 0.45;
+            for (let k = 0; k < len && t + k < n; k++) d[t + k] += (Math.random() * 2 - 1) * amp * Math.exp(-k / (len * 0.4));
           }
-          const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 380;
-          bp = ac.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 1900; bp.gain.value = 5; bp.Q.value = 0.9;
-          const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
+          const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 260;
+          bp = ac.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 1200; bp.gain.value = 1.5; bp.Q.value = 0.7;
+          const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600;
           gain = ac.createGain(); gain.gain.value = 0;
-          out = ac.createGain(); out.gain.value = 0.55;
+          out = ac.createGain(); out.gain.value = 0.22;
           hp.connect(bp); bp.connect(lp); lp.connect(gain); gain.connect(out); out.connect(ac.destination);
           src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(hp); src.start();
           paper.buf = buf; paper.hp = hp;
@@ -535,7 +535,7 @@ vec3 aurora(vec2 uv, vec3 r, float t){
       return {
         // her karede: v = açılımın bu karedeki değişimi
         step(v) {
-          const lvl = Math.min(1, Math.abs(v) * 38);
+          const lvl = Math.min(1, Math.abs(v) * 30);
           if (lvl < 0.01) {
             if (ac && gain) { gain.gain.setTargetAtTime(0, ac.currentTime, 0.05); if (++idle > 90 && ac.state === 'running') ac.suspend().catch(() => {}); }
             return;
@@ -543,18 +543,18 @@ vec3 aurora(vec2 uv, vec3 r, float t){
           if (muted() || !init()) return;
           idle = 0;
           const t = ac.currentTime;
-          gain.gain.setTargetAtTime(lvl * (0.75 + Math.random() * 0.5), t, 0.03);
-          src.playbackRate.setTargetAtTime(0.8 + lvl * 0.45, t, 0.05);
-          bp.frequency.setTargetAtTime(1500 + lvl * 1400, t, 0.05);
+          gain.gain.setTargetAtTime(lvl * (0.85 + Math.random() * 0.15), t, 0.08);
+          src.playbackRate.setTargetAtTime(0.75 + lvl * 0.2, t, 0.08);
+          bp.frequency.setTargetAtTime(1000 + lvl * 500, t, 0.08);
         },
         // kat yerinde tek bir kuru çıtırtı
         crease(vol = 1) {
           if (muted() || !init() || !paper.buf) return;
           const t = ac.currentTime + 0.005, s = ac.createBufferSource(), g = ac.createGain();
           s.buffer = paper.buf; s.playbackRate.value = 0.6 + Math.random() * 0.3;
-          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9 * vol, t + 0.006);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-          s.connect(g); g.connect(paper.hp); s.start(t, Math.random() * 2, 0.12);
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35 * vol, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+          s.connect(g); g.connect(paper.hp); s.start(t, Math.random() * 2, 0.16);
         },
         stop() { if (ac && gain) gain.gain.setTargetAtTime(0, ac.currentTime, 0.02); }
       };
@@ -671,7 +671,7 @@ vec3 aurora(vec2 uv, vec3 r, float t){
           paper.step(dv);
           // her 1/6 aralıkta bir kat sesi; tam kapanışta / tam açılışta biraz daha belirgin
           const a = Math.floor(prevUnfold * 6 + 1e-4), b = Math.floor(unfold * 6 + 1e-4);
-          if (a !== b && Math.abs(dv) > 0.0015) paper.crease(b === 0 || b === 6 ? 1 : 0.6);
+          if (a !== b && Math.abs(dv) > 0.0015) paper.crease(b === 0 || b === 6 ? 0.8 : 0.5);
           prevUnfold = unfold;
         }
         if (fm) {
