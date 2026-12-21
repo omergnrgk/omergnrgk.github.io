@@ -1239,3 +1239,7 @@ html.inspecting .snake-layer{display:none}
   .socials a{min-height:44px}
   .chips label{min-height:44px;align-items:center}
 }
+
+/* telefonda sayfa yakınlaştırılmaz (iki parmak / çift dokunuş); yakınlaştırma yalnızca fotoğraf görüntüleyicide ve
+   3D incelemede çalışır (orada kendi hareketleri var: touch-action:none) */
+@media (pointer:coarse){html{touch-action:pan-x pan-y}}

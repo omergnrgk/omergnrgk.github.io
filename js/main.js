@@ -341,3 +341,12 @@
     }, { passive: true });
   }
 })();
+
+// iPhone Safari görüntü ayarındaki yakınlaştırma yasağını yok sayar: sayfadaki iki parmak hareketini durdur, fotoğraf
+// görüntüleyici ve 3D inceleme hariç
+(() => {
+  if (!matchMedia('(pointer:coarse)').matches) return;
+  const ok = (t) => t && t.closest && t.closest('.lightbox, .inspect, .view-inspect, .insp-ui');
+  ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => { if (!ok(e.target)) e.preventDefault(); }, { passive: false }));
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !ok(e.target) && e.cancelable) e.preventDefault(); }, { passive: false });
+})();
