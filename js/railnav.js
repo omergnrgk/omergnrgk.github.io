@@ -280,6 +280,7 @@
     if (!active) { stage(y); gyCur = null; }
     requestAnimationFrame(() => tickWake(120));
     clipGlow();
+    document.documentElement.classList.add('rn-scrub');
     active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true');
     window.__gsQuiet = true;
     sbShow();
@@ -288,6 +289,7 @@
     clearTimeout(hideT);
     hideT = setTimeout(() => {
       stage(null);
+      document.documentElement.classList.remove('rn-scrub');
       active = false; nav.classList.remove('on'); rail.setAttribute('aria-expanded', 'false'); hot = -1; mark(cur, false);
       setTimeout(() => { if (!active) window.__gsQuiet = false; }, 400);
       sbShow();
