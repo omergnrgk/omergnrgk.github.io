@@ -148,10 +148,24 @@
   // hafifçe taşıp geri gelerek oturur (istasyonu bulmuş gibi), seçilen ad kısa bir an parlar
   const dial = nav.querySelector('.rn-dial');
   const navY = (y) => y - nav.getBoundingClientRect().top;
+  // gölge merkezi parmağa yumuşakça kayar (her karede hedefe doğru yaklaşır; ani sıçrama yok)
+  let gyCur = null, gyGoal = 0, gyRaf = 0, gyLast = 0;
+  const gyStep = (now) => {
+    const dt = Math.min(64, now - (gyLast || now)); gyLast = now;
+    gyCur += (gyGoal - gyCur) * (calm.matches ? 1 : 1 - Math.exp(-dt / 130));
+    if (Math.abs(gyGoal - gyCur) < 0.3) gyCur = gyGoal;
+    nav.style.setProperty('--gy', `${gyCur.toFixed(1)}px`);
+    gyRaf = gyCur !== gyGoal ? requestAnimationFrame(gyStep) : 0;
+  };
+  const glide = (to) => {
+    gyGoal = to;
+    if (gyCur === null || !active) { gyCur = to; nav.style.setProperty('--gy', `${to.toFixed(1)}px`); return; }
+    if (!gyRaf) { gyLast = 0; gyRaf = requestAnimationFrame(gyStep); }
+  };
   const needle = (y, snap) => {
     dial.classList.toggle('snap', !!snap);
     nav.style.setProperty('--ny', `${navY(y).toFixed(1)}px`);
-    nav.style.setProperty('--gy', `${(navY(y) + 110).toFixed(1)}px`);   // koyu gölgenin merkezi başparmağı izler
+    glide(navY(y) + 110);                                              // koyu gölgenin merkezi başparmağı izler
   };
   let tickOff = 0, lastY = null;
   const turn = (y) => {             // kadran ölçeği parmağın tersine kayar, çevirme tuşu gibi
@@ -182,7 +196,7 @@
   };
   const show = (y) => {
     clearTimeout(hideT);
-    if (!active) stage(y);
+    if (!active) { stage(y); gyCur = null; }
     active = true; nav.classList.add('on'); rail.setAttribute('aria-expanded', 'true');
     window.__gsQuiet = true;
     sbShow();
